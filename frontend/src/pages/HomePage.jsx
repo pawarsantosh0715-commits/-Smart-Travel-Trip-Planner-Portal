@@ -57,7 +57,7 @@ export default function HomePage() {
               <>
                 <AlertCircle className="h-5 w-5 text-amber-500" />
                 <span className="text-slate-600">
-                  Backend offline — start <code className="rounded bg-slate-100 px-1.5 py-0.5">server/</code> on port 5000
+                  Backend offline — start <code className="rounded bg-slate-100 px-1.5 py-0.5">backend/</code> on port 5000
                 </span>
               </>
             )}
