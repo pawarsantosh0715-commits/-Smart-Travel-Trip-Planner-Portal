@@ -391,45 +391,111 @@
   color: #6b7280;
 }
 
-/* Tablet */
 
+/* ============================= */
+/* RESPONSIVE TOUR PACKAGES PAGE */
+/* ============================= */
+
+/* Laptop and smaller desktops */
 @media (max-width: 1200px) {
-  .package-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .packages-layout {
+    gap: 20px;
   }
 
   .filter-sidebar {
-    flex-basis: 230px;
+    flex: 0 0 220px;
+    padding: 20px;
+  }
+
+  .package-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .package-image {
+    height: 190px;
+  }
+}
+
+/* Tablet */
+@media (max-width: 992px) {
+  .tour-hero {
+    min-height: 350px;
+    padding: 50px 5%;
+  }
+
+  .tour-hero-content {
+    max-width: 100%;
+  }
+
+  .packages-section {
+    padding: 45px 4%;
+  }
+
+  .packages-layout {
+    gap: 18px;
+  }
+
+  .filter-sidebar {
+    flex: 0 0 200px;
+    padding: 18px;
+  }
+
+  .package-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .package-info {
+    padding: 15px;
+  }
+
+  .package-info h3 {
+    font-size: 16px;
+  }
+
+  .package-price h4 {
+    font-size: 16px;
+  }
+
+  .package-btn {
+    padding: 9px 10px;
   }
 }
 
 /* Mobile */
-
 @media (max-width: 768px) {
   .tour-hero {
-    min-height: 300px;
-    padding: 40px 6%;
+    min-height: 320px;
+    padding: 40px 5%;
+    background-position: center;
   }
 
   .tour-hero h1 {
-    font-size: 34px;
+    font-size: clamp(28px, 6vw, 36px);
+  }
+
+  .tour-hero p {
+    font-size: 14px;
   }
 
   .packages-section {
-    padding: 40px 5%;
+    padding: 35px 4%;
   }
 
   .packages-header {
-    align-items: flex-start;
     flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
   }
 
   .packages-header h2 {
-    font-size: 27px;
+    font-size: 26px;
   }
 
   .packages-layout {
     flex-direction: column;
+    width: 100%;
   }
 
   .filter-sidebar {
@@ -439,6 +505,7 @@
 
   .packages-content {
     width: 100%;
+    min-width: 0;
   }
 
   .package-grid {
@@ -447,11 +514,117 @@
   }
 
   .package-image {
-    height: 170px;
+    height: 160px;
   }
 
   .package-info {
-    padding: 15px;
+    padding: 12px;
+  }
+
+  .package-info h3 {
+    font-size: 15px;
+  }
+
+  .package-info p {
+    font-size: 12px;
+  }
+
+  .package-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .package-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* Small Mobile */
+@media (max-width: 480px) {
+  .tour-hero {
+    min-height: 280px;
+    padding: 30px 5%;
+  }
+
+  .tour-hero h1 {
+    font-size: 28px;
+  }
+
+  .tour-tag {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+  }
+
+  .tour-hero p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .packages-section {
+    padding: 30px 4%;
+  }
+
+  .packages-header h2 {
+    font-size: 23px;
+  }
+
+  /* One card per row on small phones */
+  .package-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .package-image {
+    height: 220px;
+  }
+
+  .package-info {
+    padding: 18px;
+  }
+
+  .package-info h3 {
+    font-size: 18px;
+  }
+
+  .package-bottom {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .package-btn {
+    width: auto;
+  }
+
+  .duration-badge {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+
+  .rating-badge {
+    font-size: 11px;
+  }
+}
+
+/* Very Small Devices */
+@media (max-width: 360px) {
+  .tour-hero h1 {
+    font-size: 25px;
+  }
+
+  .package-price h4 {
+    font-size: 15px;
+  }
+
+  .package-bottom {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .package-btn {
+    font-size: 11px;
+    padding: 9px;
   }
 }
 
