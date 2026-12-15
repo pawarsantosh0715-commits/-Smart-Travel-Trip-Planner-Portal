@@ -1,98 +1,101 @@
-
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Navbar from "./Navbar";
 import "./TourPackages.css";
 
+const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:5000";
+
 function TourPackages() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialSearch = searchParams.get("search") || "";
+
   const [showFilters, setShowFilters] = useState(true);
-  const [selectedDestination, setSelectedDestination] = useState("All");
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [selectedDestination, setSelectedDestination] = useState(
+    initialSearch || "All"
+  );
   const [maxPrice, setMaxPrice] = useState(50000);
   const [selectedDuration, setSelectedDuration] = useState("All");
 
-  const packages = [
-    {
-      id: 1,
-      name: "Goa Beach Escape",
-      destination: "Goa",
-      image: "/home/goa.jpg",
-      price: 8999,
-      duration: "3 Days / 2 Nights",
-      days: 3,
-      rating: 4.8,
-      description: "Enjoy beautiful beaches and relaxing moments."
-    },
-    {
-      id: 2,
-      name: "Dubai Luxury Tour",
-      destination: "Dubai",
-      image: "/home/du1.jpg",
-      price: 24999,
-      duration: "5 Days / 4 Nights",
-      days: 5,
-      rating: 4.9,
-      description: "Explore luxury, shopping, and desert adventures."
-    },
-    {
-      id: 3,
-      name: "Manali Mountain Trip",
-      destination: "Manali",
-      image: "/home/manali.jpg",
-      price: 12999,
-      duration: "4 Days / 3 Nights",
-      days: 4,
-      rating: 4.7,
-      description: "Discover mountains and beautiful snowy views."
-    },
-    {
-      id: 4,
-      name: "Bali Tropical Holiday",
-      destination: "Bali",
-      image: "/home/bali.webp",
-      price: 29999,
-      duration: "6 Days / 5 Nights",
-      days: 6,
-      rating: 4.9,
-      description: "Experience tropical beaches and island beauty."
-    },
-    {
-      id: 5,
-      name: "Kashmir Paradise",
-      destination: "Kashmir",
-      image: "/home/kashmir.jpg",
-      price: 15999,
-      duration: "5 Days / 4 Nights",
-      days: 5,
-      rating: 4.8,
-      description: "Enjoy scenic valleys and unforgettable landscapes."
-    },
-    {
-      id: 6,
-      name: "Switzerland Dream Tour",
-      destination: "Switzerland",
-      image: "/home/swit.jpg",
-      price: 49999,
-      duration: "7 Days / 6 Nights",
-      days: 7,
-      rating: 5.0,
-      description: "Explore stunning mountains and beautiful cities."
+  const [packages, setPackages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const paramSearch = searchParams.get("search") || "";
+    setSearchQuery(paramSearch);
+    if (paramSearch) {
+      setSelectedDestination("All");
     }
-  ];
+  }, [searchParams]);
 
-  const filteredPackages = packages.filter((pkg) => {
-    const destinationMatch =
-      selectedDestination === "All" ||
-      pkg.destination === selectedDestination;
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
 
-    const priceMatch = pkg.price <= maxPrice;
+    const params = new URLSearchParams();
+    const activeSearch =
+      selectedDestination !== "All" ? selectedDestination : searchQuery.trim();
+    if (activeSearch) params.set("search", activeSearch);
+    params.set("maxBudget", String(maxPrice));
 
-    const durationMatch =
-      selectedDuration === "All" ||
-      (selectedDuration === "Short" && pkg.days <= 3) ||
-      (selectedDuration === "Medium" && pkg.days >= 4 && pkg.days <= 5) ||
-      (selectedDuration === "Long" && pkg.days >= 6);
+    if (selectedDuration === "Short") {
+      params.set("minDuration", "1");
+      params.set("maxDuration", "3");
+    } else if (selectedDuration === "Medium") {
+      params.set("minDuration", "4");
+      params.set("maxDuration", "5");
+    } else if (selectedDuration === "Long") {
+      params.set("minDuration", "6");
+    }
 
-    return destinationMatch && priceMatch && durationMatch;
-  });
+    params.set("sort", "popularity");
+    params.set("limit", "50");
+
+    fetch(`${API_BASE}/api/trips?${params.toString()}`, {
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to fetch packages (${res.status})`);
+        return res.json();
+      })
+      .then((data) => {
+        const mapped = (data.trips || []).map((trip) => ({
+          id: trip._id,
+          name: trip.title,
+          destination: trip.destination?.name || "Unknown",
+          image: trip.destination?.imageUrl || "/home/goa.jpg",
+          price: trip.pricePerPerson,
+          duration: `${trip.durationDays} Days / ${Math.max(1, trip.durationDays - 1)} Nights`,
+          days: trip.durationDays,
+          popularity: trip.popularity ?? 0,
+          description: trip.description || trip.destination?.description || "",
+        }));
+        setPackages(mapped);
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") {
+          setError(err.message || "Unable to load tour packages.");
+          setPackages([]);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [searchQuery, selectedDestination, maxPrice, selectedDuration]);
+
+  const handleReset = () => {
+    setSearchQuery("");
+    setSelectedDestination("All");
+    setMaxPrice(50000);
+    setSelectedDuration("All");
+    setSearchParams({});
+  };
 
   return (
     <div className="tour-page">
@@ -133,21 +136,12 @@ function TourPackages() {
         </div>
 
         <div className="packages-layout">
-
           {/* Filter Sidebar */}
           {showFilters && (
             <aside className="filter-sidebar">
               <div className="filter-heading">
                 <h3>Filters</h3>
-                <button
-                  onClick={() => {
-                    setSelectedDestination("All");
-                    setMaxPrice(50000);
-                    setSelectedDuration("All");
-                  }}
-                >
-                  Reset
-                </button>
+                <button onClick={handleReset}>Reset</button>
               </div>
 
               {/* Destination Filter */}
@@ -157,9 +151,10 @@ function TourPackages() {
                 <select
                   className="form-select"
                   value={selectedDestination}
-                  onChange={(e) =>
-                    setSelectedDestination(e.target.value)
-                  }
+                  onChange={(e) => {
+                    setSelectedDestination(e.target.value);
+                    setSearchQuery("");
+                  }}
                 >
                   <option value="All">All Destinations</option>
                   <option value="Goa">Goa</option>
@@ -182,9 +177,7 @@ function TourPackages() {
                   max="50000"
                   step="1000"
                   value={maxPrice}
-                  onChange={(e) =>
-                    setMaxPrice(Number(e.target.value))
-                  }
+                  onChange={(e) => setMaxPrice(Number(e.target.value))}
                 />
 
                 <div className="price-values">
@@ -201,7 +194,7 @@ function TourPackages() {
                   { label: "All Durations", value: "All" },
                   { label: "1–3 Days", value: "Short" },
                   { label: "4–5 Days", value: "Medium" },
-                  { label: "6+ Days", value: "Long" }
+                  { label: "6+ Days", value: "Long" },
                 ].map((duration) => (
                   <label className="duration-option" key={duration.value}>
                     <input
@@ -209,9 +202,7 @@ function TourPackages() {
                       name="duration"
                       value={duration.value}
                       checked={selectedDuration === duration.value}
-                      onChange={(e) =>
-                        setSelectedDuration(e.target.value)
-                      }
+                      onChange={(e) => setSelectedDuration(e.target.value)}
                     />
                     <span>{duration.label}</span>
                   </label>
@@ -224,58 +215,75 @@ function TourPackages() {
           <div className="packages-content">
             <div className="results-info">
               <p>
-                Showing <strong>{filteredPackages.length}</strong> packages
+                {loading ? (
+                  "Loading packages..."
+                ) : (
+                  <>
+                    Showing <strong>{packages.length}</strong> packages
+                    {searchQuery ? ` for "${searchQuery}"` : ""}
+                  </>
+                )}
               </p>
             </div>
 
-            <div className="package-grid">
-              {filteredPackages.map((pkg) => (
-                <div className="package-card" key={pkg.id}>
-                  <div className="package-image">
-                    <img src={pkg.image} alt={pkg.destination} />
+            {error && (
+              <div className="no-packages">
+                <i className="bi bi-exclamation-triangle"></i>
+                <h3>Unable to load packages</h3>
+                <p>{error}</p>
+              </div>
+            )}
 
-                    <span className="duration-badge">
-                      <i className="bi bi-clock"></i>
-                      {pkg.duration}
-                    </span>
+            {!loading && !error && (
+              <div className="package-grid">
+                {packages.map((pkg) => (
+                  <div className="package-card" key={pkg.id}>
+                    <div className="package-image">
+                      <img src={pkg.image} alt={pkg.destination} />
 
-                    <span className="rating-badge">
-                      <i className="bi bi-star-fill"></i>
-                      {pkg.rating}
-                    </span>
-                  </div>
+                      <span className="duration-badge">
+                        <i className="bi bi-clock"></i>
+                        {pkg.duration}
+                      </span>
 
-                  <div className="package-info">
-                    <span className="package-location">
-                      <i className="bi bi-geo-alt"></i>
-                      {pkg.destination}
-                    </span>
+                      <span className="rating-badge">
+                        <i className="bi bi-fire"></i>
+                        {pkg.popularity} booked
+                      </span>
+                    </div>
 
-                    <h3>{pkg.name}</h3>
-                    <p>{pkg.description}</p>
+                    <div className="package-info">
+                      <span className="package-location">
+                        <i className="bi bi-geo-alt"></i>
+                        {pkg.destination}
+                      </span>
 
-                    <div className="package-bottom">
-                      <div className="package-price">
-                        <span>Starting from</span>
-                        <h4>
-                          ₹{pkg.price.toLocaleString("en-IN")}
-                          <small> / person</small>
-                        </h4>
+                      <h3>{pkg.name}</h3>
+                      <p>{pkg.description}</p>
+
+                      <div className="package-bottom">
+                        <div className="package-price">
+                          <span>Starting from</span>
+                          <h4>
+                            ₹{pkg.price.toLocaleString("en-IN")}
+                            <small> / person</small>
+                          </h4>
+                        </div>
+
+                        <a
+                          href={`/booking/${pkg.destination.toLowerCase()}`}
+                          className="package-btn"
+                        >
+                          Explore <i className="bi bi-arrow-right"></i>
+                        </a>
                       </div>
-
-                      <a
-                        href={`/booking/${pkg.destination.toLowerCase()}`}
-                        className="package-btn"
-                      >
-                        Explore <i className="bi bi-arrow-right"></i>
-                      </a>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
 
-            {filteredPackages.length === 0 && (
+            {!loading && !error && packages.length === 0 && (
               <div className="no-packages">
                 <i className="bi bi-search"></i>
                 <h3>No Packages Found</h3>
