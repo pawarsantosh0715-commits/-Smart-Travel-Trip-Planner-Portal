@@ -1,0 +1,169 @@
+.aviora-navbar {
+  background: #ffffff;
+  padding: 15px 0;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
+  position: relative;
+  z-index: 1000;
+}
+
+/* Logo */
+
+.aviora-logo {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.aviora-logo span {
+  font-size: 27px;
+  font-weight: 800;
+  color: #071b49;
+  letter-spacing: 2px;
+}
+
+.aviora-logo small {
+  font-size: 10px;
+  color: #2d8cff;
+  letter-spacing: 4px;
+  text-align: center;
+  margin-top: 5px;
+}
+
+/* Navigation Links */
+
+.aviora-navbar .nav-link {
+  color: #071b49;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 10px;
+  transition: 0.3s;
+}
+
+.aviora-navbar .nav-link:hover,
+.aviora-navbar .nav-link.active {
+  color: #2d8cff;
+}
+
+/* Buttons */
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.login-btn {
+  text-decoration: none;
+  color: #071b49;
+  font-weight: 600;
+  padding: 10px 18px;
+}
+
+.signup-btn {
+  text-decoration: none;
+  background: #2d8cff;
+  color: white;
+  padding: 11px 22px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.signup-btn:hover {
+  background: #071b49;
+  color: white;
+}
+
+/* Mobile Navbar */
+
+@media (max-width: 991px) {
+  .aviora-navbar .navbar-collapse {
+    padding: 20px 0;
+  }
+
+  .aviora-navbar .nav-link {
+    margin: 5px 0;
+  }
+
+  .navbar-actions {
+    margin-top: 15px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .signup-btn {
+    display: inline-block;
+  }
+}
+.aviora-navbar {
+  background: #ffffff;
+  padding: 15px 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
+  animation: slideDown 0.8s ease-in-out;
+}
+
+/* Navbar Animation */
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Logo */
+.aviora-logo {
+  font-size: 28px;
+  font-weight: bold;
+  color: #071b49;
+}
+
+.aviora-logo small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+/* Navbar Links */
+.aviora-navbar .nav-link {
+  color: #071b49;
+  font-weight: 500;
+  margin: 0 12px;
+  transition: 0.3s;
+}
+
+.aviora-navbar .nav-link:hover {
+  color: #2d8cff;
+}
+
+/* Login Button */
+.login-btn {
+  text-decoration: none;
+  color: #071b49;
+  margin-right: 15px;
+  font-weight: 600;
+}
+
+/* Signup Button */
+.signup-btn {
+  background: #2d8cff;
+  color: white;
+  padding: 10px 22px;
+  border-radius: 25px;
+  text-decoration: none;
+}
+
+/* Mobile Responsive */
+@media (max-width: 991px) {
+  .navbar-actions {
+    padding: 15px 0;
+  }
+}
