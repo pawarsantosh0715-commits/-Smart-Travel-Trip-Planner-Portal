@@ -24,9 +24,8 @@ const SEASON_OPTIONS = [
   { label: "Summer", value: "Summer" },
   { label: "Spring", value: "Spring" },
   { label: "Autumn", value: "Autumn" },
-  { label: "Monsoon", value: "Monsoon" },
+  { label: "Monsoon", value: "Monsoon" }
 ];
-
 const CATEGORY_OPTIONS = [
   { label: "All Categories", value: "all" },
   { label: "Beach", value: "Beach" },
@@ -51,12 +50,20 @@ function formatDurationRange(minDays, maxDays) {
   return `${minDays}–${maxDays} Days`;
 }
 
+function getQueryParam(searchParams) {
+  return (
+    searchParams.get("q") ||
+    searchParams.get("search") ||
+    searchParams.get("destination") ||
+    ""
+  );
+}
+
 function TourPackages() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [showFilters, setShowFilters] = useState(true);
 
-  const initialQuery =
-    searchParams.get("q") || searchParams.get("destination") || "";
+  const initialQuery = getQueryParam(searchParams);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
   const [selectedBudget, setSelectedBudget] = useState(
@@ -80,23 +87,16 @@ function TourPackages() {
   const [error, setError] = useState("");
   const [reloadToken, setReloadToken] = useState(0);
 
-  // Sync local query if URL changes externally (e.g. from Navbar or Home link)
+  // Sync local state if URL query params change externally
   useEffect(() => {
-    const urlQuery =
-      searchParams.get("q") || searchParams.get("destination") || "";
-    const urlBudget = searchParams.get("budget") || "all";
-    const urlDuration = searchParams.get("duration") || "all";
-    const urlSeason = searchParams.get("season") || "all";
-    const urlCategory = searchParams.get("category") || "all";
-    const urlSort = searchParams.get("sort") || "recommended";
-
+    const urlQuery = getQueryParam(searchParams);
     setSearchQuery(urlQuery);
     setDebouncedQuery(urlQuery);
-    setSelectedBudget(urlBudget);
-    setSelectedDuration(urlDuration);
-    setSelectedSeason(urlSeason);
-    setSelectedCategory(urlCategory);
-    setSortBy(urlSort);
+    setSelectedBudget(searchParams.get("budget") || "all");
+    setSelectedDuration(searchParams.get("duration") || "all");
+    setSelectedSeason(searchParams.get("season") || "all");
+    setSelectedCategory(searchParams.get("category") || "all");
+    setSortBy(searchParams.get("sort") || "recommended");
   }, [searchParams]);
 
   // Debounce text search input
@@ -113,11 +113,13 @@ function TourPackages() {
       const params = new URLSearchParams();
       if (next.q && next.q.trim()) params.set("q", next.q.trim());
       if (next.budget && next.budget !== "all") params.set("budget", next.budget);
-      if (next.duration && next.duration !== "all")
+      if (next.duration && next.duration !== "all") {
         params.set("duration", next.duration);
+      }
       if (next.season && next.season !== "all") params.set("season", next.season);
-      if (next.category && next.category !== "all")
+      if (next.category && next.category !== "all") {
         params.set("category", next.category);
+      }
       if (next.sort && next.sort !== "recommended") params.set("sort", next.sort);
       setSearchParams(params, { replace: true });
     },
@@ -161,7 +163,9 @@ function TourPackages() {
       { signal: controller.signal }
     )
       .then((data) => {
-        setDestinations(Array.isArray(data.destinations) ? data.destinations : []);
+        setDestinations(
+          Array.isArray(data.destinations) ? data.destinations : []
+        );
         setLoading(false);
       })
       .catch((err) => {
@@ -403,9 +407,7 @@ function TourPackages() {
                           )}
                         </span>
 
-                        <span className="rating-badge">
-                          {dest.category}
-                        </span>
+                        <span className="rating-badge">{dest.category}</span>
                       </div>
 
                       <div className="package-info">
@@ -415,13 +417,12 @@ function TourPackages() {
                         </span>
 
                         <h3>{dest.name}</h3>
-                        <p>
-                          {featured ? featured.title : dest.description}
-                        </p>
+                        <p>{featured ? featured.title : dest.description}</p>
 
                         <div className="destination-meta">
                           <span>
-                            <i className="bi bi-sun"></i> {dest.best_time_to_visit}
+                            <i className="bi bi-sun"></i>{" "}
+                            {dest.best_time_to_visit}
                           </span>
                           <span>
                             {dest.package_count}{" "}
