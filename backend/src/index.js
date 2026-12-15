@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import healthRoutes from './routes/healthRoutes.js';
+import destinationRoutes from './routes/destinationRoutes.js';
 
 dotenv.config();
 
@@ -17,8 +18,9 @@ app.use(
 );
 app.use(express.json());
 
-// Day 1 health check route; feature routes (destinations, itineraries, bookings, auth) added on Days 2-8
+// Day 1 health check & Day 2 destination search routes; remaining feature routes added on Days 3-8
 app.use('/api/health', healthRoutes);
+app.use('/api/destinations', destinationRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ message: 'API route not found' });
