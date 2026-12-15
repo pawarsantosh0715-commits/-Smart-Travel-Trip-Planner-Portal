@@ -1,0 +1,35 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import healthRoutes from './routes/healthRoutes.js';
+import tripRoutes from './routes/tripRoutes.js';
+import itineraryRoutes from './routes/itineraryRoutes.js';
+
+const app = express();
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+
+app.use(
+  cors({
+    origin: CLIENT_URL,
+    credentials: true,
+  })
+);
+app.use(express.json());
+
+// Routes
+app.use('/api/health', healthRoutes);
+app.use('/api/trips', tripRoutes);
+app.use('/api/itineraries', itineraryRoutes);
+
+app.use((_req, res) => {
+  res.status(404).json({ message: 'API route not found' });
+});
+
+app.use((err, _req, res, _next) => {
+  const statusCode = err.statusCode || 500;
+  res.status(statusCode).json({
+    message: statusCode >= 500 ? 'Internal server error' : err.message,
+  });
+});
+
+export default app;
