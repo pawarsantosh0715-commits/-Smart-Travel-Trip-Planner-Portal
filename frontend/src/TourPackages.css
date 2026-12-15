@@ -207,6 +207,48 @@
   margin-bottom: 20px;
 }
 
+.results-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.results-toolbar p {
+  margin: 0;
+}
+
+.sort-select {
+  width: auto;
+  min-width: 190px;
+  border-radius: 8px;
+  border-color: #dce2ec;
+  font-size: 13px;
+}
+
+.catalog-search-input {
+  border-radius: 8px;
+  padding: 10px 12px;
+  border-color: #dce2ec;
+  font-size: 14px;
+}
+
+.destination-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #4b5563;
+  margin-top: 8px;
+}
+
+.destination-meta i {
+  color: #2d8cff;
+  margin-right: 4px;
+}
+
 .results-info p {
   color: #6b7280;
   font-size: 14px;

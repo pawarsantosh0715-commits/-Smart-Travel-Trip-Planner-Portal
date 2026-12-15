@@ -10,11 +10,8 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
-
-        <Route
-          path="/packages"
-          element={<TourPackages />}
-        />
+        <Route path="/explore" element={<TourPackages />} />
+        <Route path="/packages" element={<TourPackages />} />
       </Routes>
     </BrowserRouter>
   );

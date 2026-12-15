@@ -1,44 +1,32 @@
 import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import "./Home.css";
 import Navbar from "./Navbar";
 
 function Home() {
-    <div className="home-page">
-
-
-  {/* Hero Banner */}
-  <section className="hero-banner">
-    {/* Existing code */}
-  </section>
-
-  {/* Popular Destinations */}
-  <section className="popular-section">
-    {/* Existing code */}
-  </section>
-</div>
   const [destination, setDestination] = useState("");
+  const navigate = useNavigate();
 
   const popularDestinations = [
     { name: "Goa", image: "/home/goa.jpg" },
-    { name: "Dubai", image: '/home/du1.jpg' },
-    { name: "Manali", image: '/home/manali.jpg' },
-    { name: "Bali", image: '/home/bali.webp' },
-    { name: "Kashmir", image: '/home/kashmir.jpg' },
+    { name: "Dubai", image: "/home/du1.jpg" },
+    { name: "Manali", image: "/home/manali.jpg" },
+    { name: "Bali", image: "/home/bali.webp" },
+    { name: "Jaipur", image: "/home/kashmir.jpg" },
     { name: "Switzerland", image: "/home/swit.jpg" },
   ];
 
   const handleSearch = (e) => {
     e.preventDefault();
-
-    if (destination.trim()) {
-      window.location.href = `/explore?destination=${destination}`;
-    }
+    const query = destination.trim();
+    navigate(query ? `/explore?q=${encodeURIComponent(query)}` : "/explore");
   };
 
   return (
     <div className="home-page">
-        <Navbar/>
+      <Navbar />
+
       {/* Hero Search Banner */}
       <section className="hero-banner">
         <div className="hero-content">
@@ -62,6 +50,7 @@ function Home() {
               <input
                 type="text"
                 placeholder="Where do you want to go?"
+                aria-label="Search destinations"
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
               />
@@ -82,14 +71,28 @@ function Home() {
             <h2>Popular Destinations</h2>
           </div>
 
-          <a href="/explore" className="view-all">
+          <Link to="/explore" className="view-all">
             View All <i className="bi bi-arrow-right"></i>
-          </a>
+          </Link>
         </div>
 
         <div className="destination-strip">
-          {popularDestinations.map((place, index) => (
-            <div className="destination-card" key={index}>
+          {popularDestinations.map((place) => (
+            <div
+              className="destination-card"
+              key={place.name}
+              role="button"
+              tabIndex={0}
+              onClick={() =>
+                navigate(`/explore?q=${encodeURIComponent(place.name)}`)
+              }
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  navigate(`/explore?q=${encodeURIComponent(place.name)}`);
+                }
+              }}
+            >
               <img src={place.image} alt={place.name} />
 
               <div className="destination-overlay">
@@ -100,7 +103,6 @@ function Home() {
           ))}
         </div>
       </section>
-
     </div>
   );
 }

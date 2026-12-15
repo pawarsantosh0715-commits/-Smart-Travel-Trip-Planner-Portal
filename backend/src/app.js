@@ -4,13 +4,26 @@ import cors from 'cors';
 import healthRoutes from './routes/healthRoutes.js';
 import tripRoutes from './routes/tripRoutes.js';
 import itineraryRoutes from './routes/itineraryRoutes.js';
+import destinationRoutes from './routes/destinationRoutes.js';
 
 const app = express();
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+const ALLOWED_ORIGINS = Array.from(
+  new Set([
+    ...CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean),
+    'http://localhost:3000',
+    'http://localhost:5173',
+  ])
+);
 
 app.use(
   cors({
-    origin: CLIENT_URL,
+    origin(origin, callback) {
+      if (!origin || ALLOWED_ORIGINS.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     credentials: true,
   })
 );
@@ -20,6 +33,7 @@ app.use(express.json());
 app.use('/api/health', healthRoutes);
 app.use('/api/trips', tripRoutes);
 app.use('/api/itineraries', itineraryRoutes);
+app.use('/api/destinations', destinationRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ message: 'API route not found' });
