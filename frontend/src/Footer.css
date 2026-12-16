@@ -1,0 +1,53 @@
+
+.planner-footer {
+  background: #071b49;
+  color: #dbeafe;
+  padding: 60px 0 20px;
+}
+
+.footer-logo {
+  color: white;
+  font-size: 25px;
+  font-weight: 800;
+  margin-bottom: 20px;
+}
+
+.footer-logo span {
+  color: #48b4ff;
+}
+
+.planner-footer p {
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.planner-footer h5 {
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.planner-footer a {
+  display: block;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.planner-footer a:hover {
+  color: #48b4ff;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  margin-top: 35px;
+  padding-top: 20px;
+  text-align: center;
+}
+
+.footer-bottom p {
+  margin-bottom: 0;
+}

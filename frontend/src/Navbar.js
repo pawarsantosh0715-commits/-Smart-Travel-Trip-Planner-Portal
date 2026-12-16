@@ -1,76 +1,65 @@
+
 import React from "react";
+import { Link } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "./Navbar.css";
 
 function Navbar() {
   return (
-    <nav className="navbar navbar-expand-lg aviora-navbar">
-      <div className="container-fluid px-4 px-lg-5">
+    <nav className="navbar navbar-expand-lg planner-navbar">
+      <div className="container">
 
-        {/* Logo */}
-        <a className="navbar-brand aviora-logo" href="/">
-          <span>Smart</span>
-          <small>TRAVELS</small>
-        </a>
+        <Link className="navbar-brand planner-logo" to="/">
+          <span className="logo-icon">✈</span> Travel<span>Planner</span>
+        </Link>
 
-        {/* Mobile Toggle */}
         <button
           className="navbar-toggler"
           type="button"
           data-bs-toggle="collapse"
-          data-bs-target="#navbarContent"
-          aria-controls="navbarContent"
+          data-bs-target="#plannerNavbar"
+          aria-controls="plannerNavbar"
           aria-expanded="false"
           aria-label="Toggle navigation"
         >
           <span className="navbar-toggler-icon"></span>
         </button>
 
-        {/* Navbar Links */}
-        <div
-          className="collapse navbar-collapse"
-          id="navbarContent"
-        >
-          <ul className="navbar-nav mx-auto mb-2 mb-lg-0">
+        <div className="collapse navbar-collapse" id="plannerNavbar">
+          <ul className="navbar-nav ms-auto align-items-lg-center">
 
             <li className="nav-item">
-              <a className="nav-link active" href="/">
+              <Link className="nav-link" to="/">
                 Home
-              </a>
+              </Link>
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="/explore">
-                Explore Destinations
-              </a>
+              <Link className="nav-link" to="/destinations">
+                Destinations
+              </Link>
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="/packages">
-                Tour Packages
-              </a>
+              <Link className="nav-link" to="/packages">
+                Packages
+              </Link>
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="/contact">
-                Contact Us
-              </a>
+              <Link className="nav-link" to="/login">
+                Login
+              </Link>
+            </li>
+
+            <li className="nav-item ms-lg-3">
+              <Link className="btn navbar-register" to="/register">
+                Sign Up
+              </Link>
             </li>
 
           </ul>
-
-          {/* Login Button */}
-          <div className="navbar-actions">
-            <a href="/login" className="login-btn">
-              Login
-            </a>
-
-            <a href="/register" className="signup-btn">
-              Sign Up
-            </a>
-          </div>
-
         </div>
       </div>
     </nav>

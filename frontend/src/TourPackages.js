@@ -1,291 +1,224 @@
 
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "./Navbar";
+import Footer from "./Footer";
 import "./TourPackages.css";
 
+const packages = [
+  {
+    id: 1,
+    name: "Bali Paradise Escape",
+    location: "Bali, Indonesia",
+    category: "Beach",
+    duration: "5 Days / 4 Nights",
+    price: 24999,
+    rating: 4.9,
+    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=900",
+    description: "Enjoy beautiful beaches, tropical nature and unforgettable sunsets."
+  },
+  {
+    id: 2,
+    name: "Swiss Alps Adventure",
+    location: "Switzerland",
+    category: "Mountain",
+    duration: "7 Days / 6 Nights",
+    price: 65999,
+    rating: 4.8,
+    image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=900",
+    description: "Explore snowy mountains, scenic villages and beautiful landscapes."
+  },
+  {
+    id: 3,
+    name: "Dubai Luxury Tour",
+    location: "Dubai, UAE",
+    category: "City",
+    duration: "4 Days / 3 Nights",
+    price: 32999,
+    rating: 4.7,
+    image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=900",
+    description: "Experience luxury shopping, desert safari and modern attractions."
+  },
+  {
+    id: 4,
+    name: "Manali Mountain Trip",
+    location: "Manali, India",
+    category: "Mountain",
+    duration: "5 Days / 4 Nights",
+    price: 14999,
+    rating: 4.8,
+    image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=900",
+    description: "Discover snow-covered mountains, valleys and peaceful nature."
+  },
+  {
+    id: 5,
+    name: "Maldives Romantic Stay",
+    location: "Maldives",
+    category: "Beach",
+    duration: "4 Days / 3 Nights",
+    price: 45999,
+    rating: 4.9,
+    image: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=900",
+    description: "Relax in crystal-clear water and enjoy a beautiful island holiday."
+  },
+  {
+    id: 6,
+    name: "Paris City Experience",
+    location: "Paris, France",
+    category: "City",
+    duration: "6 Days / 5 Nights",
+    price: 54999,
+    rating: 4.8,
+    image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=900",
+    description: "Explore iconic landmarks, cafes and the romantic streets of Paris."
+  }
+];
+
 function TourPackages() {
-  const [showFilters, setShowFilters] = useState(true);
-  const [selectedDestination, setSelectedDestination] = useState("All");
-  const [maxPrice, setMaxPrice] = useState(50000);
-  const [selectedDuration, setSelectedDuration] = useState("All");
+  const [category, setCategory] = useState("All");
+  const [search, setSearch] = useState("");
 
-  const packages = [
-    {
-      id: 1,
-      name: "Goa Beach Escape",
-      destination: "Goa",
-      image: "/home/goa.jpg",
-      price: 8999,
-      duration: "3 Days / 2 Nights",
-      days: 3,
-      rating: 4.8,
-      description: "Enjoy beautiful beaches and relaxing moments."
-    },
-    {
-      id: 2,
-      name: "Dubai Luxury Tour",
-      destination: "Dubai",
-      image: "/home/du1.jpg",
-      price: 24999,
-      duration: "5 Days / 4 Nights",
-      days: 5,
-      rating: 4.9,
-      description: "Explore luxury, shopping, and desert adventures."
-    },
-    {
-      id: 3,
-      name: "Manali Mountain Trip",
-      destination: "Manali",
-      image: "/home/manali.jpg",
-      price: 12999,
-      duration: "4 Days / 3 Nights",
-      days: 4,
-      rating: 4.7,
-      description: "Discover mountains and beautiful snowy views."
-    },
-    {
-      id: 4,
-      name: "Bali Tropical Holiday",
-      destination: "Bali",
-      image: "/home/bali.webp",
-      price: 29999,
-      duration: "6 Days / 5 Nights",
-      days: 6,
-      rating: 4.9,
-      description: "Experience tropical beaches and island beauty."
-    },
-    {
-      id: 5,
-      name: "Kashmir Paradise",
-      destination: "Kashmir",
-      image: "/home/kashmir.jpg",
-      price: 15999,
-      duration: "5 Days / 4 Nights",
-      days: 5,
-      rating: 4.8,
-      description: "Enjoy scenic valleys and unforgettable landscapes."
-    },
-    {
-      id: 6,
-      name: "Switzerland Dream Tour",
-      destination: "Switzerland",
-      image: "/home/swit.jpg",
-      price: 49999,
-      duration: "7 Days / 6 Nights",
-      days: 7,
-      rating: 5.0,
-      description: "Explore stunning mountains and beautiful cities."
-    }
-  ];
+  const filteredPackages = packages.filter((item) => {
+    const matchesCategory =
+      category === "All" || item.category === category;
 
-  const filteredPackages = packages.filter((pkg) => {
-    const destinationMatch =
-      selectedDestination === "All" ||
-      pkg.destination === selectedDestination;
+    const matchesSearch =
+      item.name.toLowerCase().includes(search.toLowerCase()) ||
+      item.location.toLowerCase().includes(search.toLowerCase());
 
-    const priceMatch = pkg.price <= maxPrice;
-
-    const durationMatch =
-      selectedDuration === "All" ||
-      (selectedDuration === "Short" && pkg.days <= 3) ||
-      (selectedDuration === "Medium" && pkg.days >= 4 && pkg.days <= 5) ||
-      (selectedDuration === "Long" && pkg.days >= 6);
-
-    return destinationMatch && priceMatch && durationMatch;
+    return matchesCategory && matchesSearch;
   });
 
   return (
-    <div className="tour-page">
+    <>
       <Navbar />
 
-      {/* Page Hero */}
-      <section className="tour-hero">
-        <div className="tour-hero-content">
-          <span className="tour-tag">EXPLORE OUR PACKAGES</span>
-          <h1>
-            Find Your Perfect
-            <br />
-            <span>Travel Experience</span>
-          </h1>
-          <p>
-            Discover amazing destinations and unforgettable
-            journeys with AVIORA.
-          </p>
-        </div>
-      </section>
+      <main className="tour-packages-page">
 
-      {/* Packages Section */}
-      <section className="packages-section">
-        <div className="packages-header">
-          <div>
-            <span className="section-tag">TRAVEL COLLECTION</span>
-            <h2>Tour Packages</h2>
-            <p>Discover your next adventure with us.</p>
+        {/* Hero Section */}
+        <section className="packages-hero">
+          <div className="packages-hero-overlay">
+            <div className="container">
+              <span className="packages-tag">TRAVEL • EXPLORE • REPEAT</span>
+              <h1>Find Your Perfect <span>Tour Package</span></h1>
+              <p>
+                Discover amazing destinations and create unforgettable
+                travel memories with us.
+              </p>
+
+              <div className="package-search">
+                <input
+                  type="text"
+                  placeholder="Search destination or package..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+                <button type="button">Search Packages</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Packages Section */}
+        <section className="packages-section container">
+
+          <div className="packages-heading">
+            <div>
+              <span className="section-label">EXPLORE OUR COLLECTION</span>
+              <h2>Popular Tour Packages</h2>
+              <p>Choose your next destination and start your journey.</p>
+            </div>
+            <span className="package-count">
+              {filteredPackages.length} Packages
+            </span>
           </div>
 
-          <button
-            className="filter-toggle"
-            onClick={() => setShowFilters(!showFilters)}
-          >
-            <i className="bi bi-sliders"></i>
-            {showFilters ? "Hide Filters" : "Show Filters"}
-          </button>
-        </div>
-
-        <div className="packages-layout">
-
-          {/* Filter Sidebar */}
-          {showFilters && (
-            <aside className="filter-sidebar">
-              <div className="filter-heading">
-                <h3>Filters</h3>
-                <button
-                  onClick={() => {
-                    setSelectedDestination("All");
-                    setMaxPrice(50000);
-                    setSelectedDuration("All");
-                  }}
-                >
-                  Reset
-                </button>
-              </div>
-
-              {/* Destination Filter */}
-              <div className="filter-group">
-                <h4>Destination</h4>
-
-                <select
-                  className="form-select"
-                  value={selectedDestination}
-                  onChange={(e) =>
-                    setSelectedDestination(e.target.value)
-                  }
-                >
-                  <option value="All">All Destinations</option>
-                  <option value="Goa">Goa</option>
-                  <option value="Dubai">Dubai</option>
-                  <option value="Manali">Manali</option>
-                  <option value="Bali">Bali</option>
-                  <option value="Kashmir">Kashmir</option>
-                  <option value="Switzerland">Switzerland</option>
-                </select>
-              </div>
-
-              {/* Price Filter */}
-              <div className="filter-group">
-                <h4>Price Range</h4>
-
-                <input
-                  type="range"
-                  className="form-range"
-                  min="5000"
-                  max="50000"
-                  step="1000"
-                  value={maxPrice}
-                  onChange={(e) =>
-                    setMaxPrice(Number(e.target.value))
-                  }
-                />
-
-                <div className="price-values">
-                  <span>₹5,000</span>
-                  <strong>₹{maxPrice.toLocaleString("en-IN")}</strong>
-                </div>
-              </div>
-
-              {/* Duration Filter */}
-              <div className="filter-group">
-                <h4>Trip Duration</h4>
-
-                {[
-                  { label: "All Durations", value: "All" },
-                  { label: "1–3 Days", value: "Short" },
-                  { label: "4–5 Days", value: "Medium" },
-                  { label: "6+ Days", value: "Long" }
-                ].map((duration) => (
-                  <label className="duration-option" key={duration.value}>
-                    <input
-                      type="radio"
-                      name="duration"
-                      value={duration.value}
-                      checked={selectedDuration === duration.value}
-                      onChange={(e) =>
-                        setSelectedDuration(e.target.value)
-                      }
-                    />
-                    <span>{duration.label}</span>
-                  </label>
-                ))}
-              </div>
-            </aside>
-          )}
+          {/* Category Filter */}
+          <div className="package-filters">
+            {["All", "Beach", "Mountain", "City"].map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={category === item ? "active" : ""}
+                onClick={() => setCategory(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
 
           {/* Package Cards */}
-          <div className="packages-content">
-            <div className="results-info">
-              <p>
-                Showing <strong>{filteredPackages.length}</strong> packages
-              </p>
-            </div>
+          <div className="row g-4">
+            {filteredPackages.length > 0 ? (
+              filteredPackages.map((item) => (
+                <div className="col-lg-4 col-md-6" key={item.id}>
+                  <div className="tour-package-card">
 
-            <div className="package-grid">
-              {filteredPackages.map((pkg) => (
-                <div className="package-card" key={pkg.id}>
-                  <div className="package-image">
-                    <img src={pkg.image} alt={pkg.destination} />
+                    <div className="package-image">
+                      <img src={item.image} alt={item.name} />
+                      <span className="package-category">
+                        {item.category}
+                      </span>
+                      <span className="package-rating">
+                        ★ {item.rating}
+                      </span>
+                    </div>
 
-                    <span className="duration-badge">
-                      <i className="bi bi-clock"></i>
-                      {pkg.duration}
-                    </span>
+                    <div className="package-content">
+                      <span className="package-location">
+                        📍 {item.location}
+                      </span>
 
-                    <span className="rating-badge">
-                      <i className="bi bi-star-fill"></i>
-                      {pkg.rating}
-                    </span>
-                  </div>
+                      <h3>{item.name}</h3>
 
-                  <div className="package-info">
-                    <span className="package-location">
-                      <i className="bi bi-geo-alt"></i>
-                      {pkg.destination}
-                    </span>
+                      <p>{item.description}</p>
 
-                    <h3>{pkg.name}</h3>
-                    <p>{pkg.description}</p>
-
-                    <div className="package-bottom">
-                      <div className="package-price">
-                        <span>Starting from</span>
-                        <h4>
-                          ₹{pkg.price.toLocaleString("en-IN")}
-                          <small> / person</small>
-                        </h4>
+                      <div className="package-duration">
+                        <span>🕒 {item.duration}</span>
+                        <span>🏨 Hotel Included</span>
                       </div>
 
-                      <a
-                        href={`/booking/${pkg.destination.toLowerCase()}`}
-                        className="package-btn"
-                      >
-                        Explore <i className="bi bi-arrow-right"></i>
-                      </a>
+                      <div className="package-bottom">
+                        <div>
+                          <small>Starting from</small>
+                          <h4>₹{item.price.toLocaleString("en-IN")}</h4>
+                          <small>Per person</small>
+                        </div>
+
+                        <Link
+                          to={`/booking/${item.id}`}
+                          className="package-book-btn"
+                        >
+                          Book Now →
+                        </Link>
+                      </div>
                     </div>
+
                   </div>
                 </div>
-              ))}
-            </div>
-
-            {filteredPackages.length === 0 && (
+              ))
+            ) : (
               <div className="no-packages">
-                <i className="bi bi-search"></i>
-                <h3>No Packages Found</h3>
-                <p>Try changing your filters to find a package.</p>
+                <h3>No packages found</h3>
+                <p>Try another destination or category.</p>
               </div>
             )}
           </div>
-        </div>
-      </section>
-    </div>
+        </section>
+
+        {/* Bottom CTA */}
+        <section className="package-cta">
+          <div className="container">
+            <h2>Your Next Adventure Starts Here!</h2>
+            <p>Explore new places and make memories that last forever.</p>
+            <Link to="/destinations">Explore Destinations →</Link>
+          </div>
+        </section>
+
+      </main>
+
+      <Footer />
+    </>
   );
 }
 
