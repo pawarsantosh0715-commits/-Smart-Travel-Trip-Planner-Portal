@@ -1,741 +1,366 @@
 
-import React, {
-  useEffect,
-  useMemo,
-  useState,
-  useCallback
-} from "react";
-
-import {
-  Link,
-  useSearchParams
-} from "react-router-dom";
-
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import "./Home.css";
-import "./TourPackages.css";
 
-import { fetchDestinations } from "./api/destinationsApi";
+const API_URL = "http://localhost:5000/api/trips";
 
-// BUDGET OPTIONS
-const BUDGET_OPTIONS = [
-  { label: "All Budgets", value: "all" },
-  { label: "Budget (Up to $500)", value: "budget" },
-  { label: "Mid-Range ($501 – $1,200)", value: "mid" },
-  { label: "Luxury ($1,200+)", value: "luxury" },
+const FALLBACK_DESTINATIONS = [
+  { name: "Goa", country: "India", image: "/home/goa.jpg" },
+  { name: "Dubai", country: "UAE", image: "/home/dubai.avif" },
+  { name: "Manali", country: "India", image: "/home/manali.jpg" },
+  { name: "Bali", country: "Indonesia", image: "/home/bali.jpg" },
+  { name: "Kashmir", country: "India", image: "/home/kashmir.jpg" },
+  { name: "Switzerland", country: "Europe", image: "/home/switzerland.jpg" },
 ];
 
-// DURATION OPTIONS
-const DURATION_OPTIONS = [
-  { label: "All Durations", value: "all" },
-  { label: "1–3 Days (Short)", value: "short" },
-  { label: "4–6 Days (Medium)", value: "medium" },
-  { label: "7+ Days (Long)", value: "long" },
-];
+function Home() {
+  const navigate = useNavigate();
 
-// SEASON OPTIONS
-const SEASON_OPTIONS = [
-  { label: "All Seasons", value: "all" },
-  { label: "Winter", value: "Winter" },
-  { label: "Summer", value: "Summer" },
-  { label: "Spring", value: "Spring" },
-  { label: "Autumn", value: "Autumn" },
-  { label: "Monsoon", value: "Monsoon" }
-];
+  const [location, setLocation] = useState("");
+  const [travelDate, setTravelDate] = useState("");
+  const [travellers, setTravellers] = useState("2");
 
-// CATEGORY OPTIONS
-const CATEGORY_OPTIONS = [
-  { label: "All Categories", value: "all" },
-  { label: "Beach", value: "Beach" },
-  { label: "Mountain", value: "Mountain" },
-  { label: "Heritage", value: "Heritage" },
-  { label: "Adventure", value: "Adventure" },
-  { label: "City", value: "City" },
-];
-
-// SORT OPTIONS
-const SORT_OPTIONS = [
-  { label: "Recommended", value: "recommended" },
-  { label: "Price: Low to High", value: "price_asc" },
-  { label: "Price: High to Low", value: "price_desc" },
-  { label: "Duration: Shortest", value: "duration_asc" },
-  { label: "Duration: Longest", value: "duration_desc" },
-];
-
-// FORMAT DURATION
-function formatDurationRange(minDays, maxDays) {
-  if (minDays === maxDays) {
-    return `${minDays} ${minDays === 1 ? "Day" : "Days"}`;
-  }
-
-  return `${minDays}–${maxDays} Days`;
-}
-
-// GET QUERY PARAMETER
-function getQueryParam(searchParams) {
-  return (
-    searchParams.get("q") ||
-    searchParams.get("search") ||
-    searchParams.get("destination") ||
-    ""
-  );
-}
-
-function TourPackages() {
-
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const [showFilters, setShowFilters] = useState(true);
-
-  const initialQuery = getQueryParam(searchParams);
-
-  const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
-
-  const [selectedBudget, setSelectedBudget] = useState(
-    searchParams.get("budget") || "all"
-  );
-
-  const [selectedDuration, setSelectedDuration] = useState(
-    searchParams.get("duration") || "all"
-  );
-
-  const [selectedSeason, setSelectedSeason] = useState(
-    searchParams.get("season") || "all"
-  );
-
-  const [selectedCategory, setSelectedCategory] = useState(
-    searchParams.get("category") || "all"
-  );
-
-  const [sortBy, setSortBy] = useState(
-    searchParams.get("sort") || "recommended"
-  );
-
-  const [destinations, setDestinations] = useState([]);
+  const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [reloadToken, setReloadToken] = useState(0);
-
-  // SYNC URL PARAMETERS
-  useEffect(() => {
-
-    const urlQuery = getQueryParam(searchParams);
-
-    setSearchQuery(urlQuery);
-    setDebouncedQuery(urlQuery);
-
-    setSelectedBudget(searchParams.get("budget") || "all");
-    setSelectedDuration(searchParams.get("duration") || "all");
-    setSelectedSeason(searchParams.get("season") || "all");
-    setSelectedCategory(searchParams.get("category") || "all");
-    setSortBy(searchParams.get("sort") || "recommended");
-
-  }, [searchParams]);
-
-  // DEBOUNCE SEARCH
-  useEffect(() => {
-
-    const timer = setTimeout(() => {
-      setDebouncedQuery(searchQuery);
-    }, 250);
-
-    return () => clearTimeout(timer);
-
-  }, [searchQuery]);
-
-  // UPDATE URL PARAMETERS
-  const syncUrlParams = useCallback(
-    (next) => {
-
-      const params = new URLSearchParams();
-
-      if (next.q && next.q.trim()) {
-        params.set("q", next.q.trim());
-      }
-
-      if (next.budget && next.budget !== "all") {
-        params.set("budget", next.budget);
-      }
-
-      if (next.duration && next.duration !== "all") {
-        params.set("duration", next.duration);
-      }
-
-      if (next.season && next.season !== "all") {
-        params.set("season", next.season);
-      }
-
-      if (next.category && next.category !== "all") {
-        params.set("category", next.category);
-      }
-
-      if (next.sort && next.sort !== "recommended") {
-        params.set("sort", next.sort);
-      }
-
-      setSearchParams(params, { replace: true });
-
-    },
-    [setSearchParams]
-  );
+  const [searchApplied, setSearchApplied] = useState(false);
 
   useEffect(() => {
+    const fetchTrips = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-    syncUrlParams({
-      q: debouncedQuery,
-      budget: selectedBudget,
-      duration: selectedDuration,
-      season: selectedSeason,
-      category: selectedCategory,
-      sort: sortBy,
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+          throw new Error("Unable to load trips.");
+        }
+
+        const data = await response.json();
+
+        const tripList = Array.isArray(data)
+          ? data
+          : data.trips || data.data || [];
+
+        setTrips(tripList);
+      } catch (err) {
+        setError(err.message || "Something went wrong.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTrips();
+  }, []);
+
+  const filteredTrips = useMemo(() => {
+    if (!searchApplied || !location.trim()) {
+      return trips;
+    }
+
+    return trips.filter((trip) => {
+      const destination =
+        trip.destination?.name ||
+        trip.destination ||
+        trip.location ||
+        trip.title ||
+        "";
+
+      return String(destination)
+        .toLowerCase()
+        .includes(location.trim().toLowerCase());
     });
+  }, [trips, location, searchApplied]);
 
-  }, [
-    debouncedQuery,
-    selectedBudget,
-    selectedDuration,
-    selectedSeason,
-    selectedCategory,
-    sortBy,
-    syncUrlParams,
-  ]);
+  const handleSearch = (e) => {
+    e.preventDefault();
+    setSearchApplied(true);
 
-  // FETCH DESTINATIONS FROM API
-  useEffect(() => {
+    const params = new URLSearchParams();
 
-    const controller = new AbortController();
+    if (location.trim()) params.set("location", location.trim());
+    if (travelDate) params.set("date", travelDate);
+    if (travellers) params.set("travellers", travellers);
 
-    setLoading(true);
-    setError("");
-
-    fetchDestinations(
-      {
-        q: debouncedQuery,
-        budget: selectedBudget,
-        duration: selectedDuration,
-        season: selectedSeason,
-        category: selectedCategory,
-        sort: sortBy,
-      },
-      { signal: controller.signal }
-    )
-
-      .then((data) => {
-
-        setDestinations(
-          Array.isArray(data.destinations)
-            ? data.destinations
-            : []
-        );
-
-        setLoading(false);
-
-      })
-
-      .catch((err) => {
-
-        if (err.name === "AbortError") return;
-
-        setError(err.message || "Unable to load destinations.");
-        setLoading(false);
-
-      });
-
-    return () => controller.abort();
-
-  }, [
-    debouncedQuery,
-    selectedBudget,
-    selectedDuration,
-    selectedSeason,
-    selectedCategory,
-    sortBy,
-    reloadToken,
-  ]);
-
-  // RESET FILTERS
-  const handleResetFilters = () => {
-
-    setSearchQuery("");
-    setDebouncedQuery("");
-
-    setSelectedBudget("all");
-    setSelectedDuration("all");
-    setSelectedSeason("all");
-    setSelectedCategory("all");
-    setSortBy("recommended");
-
+    navigate(`/tour-packages?${params.toString()}`);
   };
 
+  const clearSearch = () => {
+    setLocation("");
+    setTravelDate("");
+    setTravellers("2");
+    setSearchApplied(false);
+  };
+
+  const getTripName = (trip) =>
+    trip.title ||
+    trip.name ||
+    trip.destination?.name ||
+    trip.destination ||
+    "Explore Destination";
+
+  const getTripImage = (trip) =>
+    trip.image ||
+    trip.imageUrl ||
+    trip.destination?.image ||
+    "/home/dubai.avif";
+
+  const getTripPrice = (trip) =>
+    trip.price || trip.amount || trip.startingPrice || "Contact for price";
+
+  const getTripDuration = (trip) =>
+    trip.duration || trip.days || "Explore the destination";
+
   return (
-
     <>
-
       <Navbar />
 
-      <main className="tour-packages-page">
+      <main className="home-page">
 
-        {/* PACKAGES SECTION */}
-        <section className="packages-section">
+        {/* HERO SECTION */}
+        <section className="home-hero">
+          <div className="hero-overlay">
+            <div className="container hero-content">
+              <span className="hero-tag">DISCOVER THE WORLD</span>
 
-          <div className="packages-header">
-
-            <div>
-              <span className="section-tag">
-                TRAVEL COLLECTION
-              </span>
-
-              <h2>Destinations & Tour Packages</h2>
+              <h1>
+                Explore The World,
+                <br />
+                Create <span>Memories</span>
+              </h1>
 
               <p>
-                Search and filter curated destinations by budget,
-                duration, and season.
+                Discover beautiful destinations and plan your perfect
+                journey with Smart Travel Trip Planner.
               </p>
-            </div>
 
-            <button
-              className="filter-toggle"
-              onClick={() => setShowFilters(!showFilters)}
-            >
-              <i className="bi bi-sliders"></i>{" "}
-              {showFilters ? "Hide Filters" : "Show Filters"}
-            </button>
-
-          </div>
-
-          <div className="packages-layout">
-
-            {/* FILTER SIDEBAR */}
-            {showFilters && (
-
-              <aside className="filter-sidebar">
-
-                <div className="filter-heading">
-
-                  <h3>Filters</h3>
-
-                  <button
-                    type="button"
-                    onClick={handleResetFilters}
-                  >
-                    Reset
-                  </button>
-
-                </div>
-
-                {/* SEARCH FILTER */}
-                <div className="filter-group">
-
-                  <h4>Search Destination</h4>
-
+              {/* SEARCH FORM */}
+              <form className="hero-search-form" onSubmit={handleSearch}>
+                <div className="search-field">
+                  <label>Where to go?</label>
                   <input
                     type="text"
-                    className="form-control catalog-search-input"
-                    placeholder="City, country, or keyword..."
-                    aria-label="Filter by keyword"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Enter destination"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
                   />
-
                 </div>
 
-                {/* BUDGET FILTER */}
-                <div className="filter-group">
+                <div className="search-field">
+                  <label>Travel Date</label>
+                  <input
+                    type="date"
+                    value={travelDate}
+                    min={new Date().toISOString().split("T")[0]}
+                    onChange={(e) => setTravelDate(e.target.value)}
+                  />
+                </div>
 
-                  <h4>Budget</h4>
-
+                <div className="search-field">
+                  <label>Travellers</label>
                   <select
-                    className="form-select"
-                    aria-label="Filter by budget"
-                    value={selectedBudget}
-                    onChange={(e) => setSelectedBudget(e.target.value)}
+                    value={travellers}
+                    onChange={(e) => setTravellers(e.target.value)}
                   >
-
-                    {BUDGET_OPTIONS.map((option) => (
-
-                      <option
-                        key={option.value}
-                        value={option.value}
-                      >
-                        {option.label}
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((number) => (
+                      <option key={number} value={number}>
+                        {number} {number === 1 ? "Person" : "People"}
                       </option>
-
                     ))}
-
                   </select>
-
                 </div>
 
-                {/* DURATION FILTER */}
-                <div className="filter-group">
+                <button type="submit" className="search-btn">
+                  Search Trips
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
 
-                  <h4>Trip Duration</h4>
+        {/* INTRO SECTION */}
+        <section className="home-intro container">
+          <span className="section-label">START YOUR JOURNEY</span>
+          <h2>Find Your Next Adventure</h2>
+          <p>
+            From peaceful beaches to beautiful mountains, discover
+            destinations that make every journey special.
+          </p>
+        </section>
 
-                  {DURATION_OPTIONS.map((duration) => (
+        {/* POPULAR DESTINATIONS */}
+        <section className="destination-section container">
+          <div className="section-heading">
+            <div>
+              <span className="section-label">POPULAR PLACES</span>
+              <h2>Explore Popular Destinations</h2>
+            </div>
 
-                    <label
-                      className="duration-option"
-                      key={duration.value}
-                    >
+            <Link to="/explore" className="view-all-link">
+              View All Destinations →
+            </Link>
+          </div>
 
-                      <input
-                        type="radio"
-                        name="duration"
-                        value={duration.value}
-                        checked={selectedDuration === duration.value}
-                        onChange={(e) =>
-                          setSelectedDuration(e.target.value)
-                        }
-                      />
+          <div className="destination-grid">
+            {FALLBACK_DESTINATIONS.map((destination, index) => (
+              <Link
+                to={`/explore?destination=${encodeURIComponent(destination.name)}`}
+                className="destination-card"
+                key={index}
+              >
+                <img src={destination.image} alt={destination.name} />
 
-                      <span>{duration.label}</span>
-
-                    </label>
-
-                  ))}
-
+                <div className="destination-info">
+                  <h3>{destination.name}</h3>
+                  <p>{destination.country}</p>
                 </div>
+              </Link>
+            ))}
+          </div>
+        </section>
 
-                {/* SEASON FILTER */}
-                <div className="filter-group">
-
-                  <h4>Best Season</h4>
-
-                  <select
-                    className="form-select"
-                    aria-label="Filter by season"
-                    value={selectedSeason}
-                    onChange={(e) => setSelectedSeason(e.target.value)}
-                  >
-
-                    {SEASON_OPTIONS.map((option) => (
-
-                      <option
-                        key={option.value}
-                        value={option.value}
-                      >
-                        {option.label}
-                      </option>
-
-                    ))}
-
-                  </select>
-
-                </div>
-
-                {/* CATEGORY FILTER */}
-                <div className="filter-group">
-
-                  <h4>Category</h4>
-
-                  <select
-                    className="form-select"
-                    aria-label="Filter by category"
-                    value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
-                  >
-
-                    {CATEGORY_OPTIONS.map((option) => (
-
-                      <option
-                        key={option.value}
-                        value={option.value}
-                      >
-                        {option.label}
-                      </option>
-
-                    ))}
-
-                  </select>
-
-                </div>
-
-              </aside>
-
-            )}
-
-            {/* DESTINATION CONTENT */}
-            <div className="packages-content">
-
-              <div className="results-info results-toolbar">
-
-                <p>
-
-                  {loading ? (
-
-                    "Searching destinations..."
-
-                  ) : (
-
-                    <>
-                      Showing <strong>{destinations.length}</strong>{" "}
-
-                      {destinations.length === 1
-                        ? "destination"
-                        : "destinations"}
-
-                      {debouncedQuery.trim() && (
-                        <>
-                          {" "}for{" "}
-                          <strong>"{debouncedQuery.trim()}"</strong>
-                        </>
-                      )}
-
-                    </>
-
-                  )}
-
-                </p>
-
-                <select
-                  className="form-select sort-select"
-                  aria-label="Sort destinations"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                >
-
-                  {SORT_OPTIONS.map((option) => (
-
-                    <option
-                      key={option.value}
-                      value={option.value}
-                    >
-                      {option.label}
-                    </option>
-
-                  ))}
-
-                </select>
-
+        {/* FEATURED TRIPS */}
+        <section className="featured-section">
+          <div className="container">
+            <div className="section-heading">
+              <div>
+                <span className="section-label">CHOOSE YOUR EXPERIENCE</span>
+                <h2>
+                  {searchApplied ? "Search Results" : "Featured Tour Packages"}
+                </h2>
               </div>
 
-              {/* ERROR */}
-              {error && (
-
-                <div className="no-packages">
-
-                  <i className="bi bi-exclamation-triangle"></i>
-
-                  <h3>Could Not Load Destinations</h3>
-
-                  <p>{error}</p>
-
-                  <button
-                    type="button"
-                    className="package-btn border-0 mt-2"
-                    onClick={() => setReloadToken((c) => c + 1)}
-                  >
-                    Retry
-                  </button>
-
-                </div>
-
-              )}
-
-              {/* LOADING */}
-              {!error && loading && (
-
-                <div className="no-packages">
-
-                  <i className="bi bi-hourglass-split"></i>
-
-                  <h3>Loading Destinations...</h3>
-
-                  <p>
-                    Fetching matching packages from the catalog.
-                  </p>
-
-                </div>
-
-              )}
-
-              {/* DESTINATION CARDS */}
-              {!error && !loading && destinations.length > 0 && (
-
-                <div className="package-grid">
-
-                  {destinations.map((dest) => {
-
-                    const featured = dest.featured_package;
-
-                    return (
-
-                      <div
-                        className="package-card"
-                        key={dest.destination_id}
-                      >
-
-                        <div className="package-image">
-
-                          <img
-                            src={dest.image_url}
-                            alt={dest.name}
-                            onError={(e) => {
-                              e.currentTarget.src = "/tour/hero.png";
-                            }}
-                          />
-
-                          <span className="duration-badge">
-
-                            <i className="bi bi-clock"></i>
-
-                            {formatDurationRange(
-                              dest.min_duration_days,
-                              dest.max_duration_days
-                            )}
-
-                          </span>
-
-                          <span className="rating-badge">
-                            {dest.category}
-                          </span>
-
-                        </div>
-
-                        <div className="package-info">
-
-                          <span className="package-location">
-
-                            <i className="bi bi-geo-alt"></i>
-
-                            {dest.city}, {dest.country}
-
-                          </span>
-
-                          <h3>{dest.name}</h3>
-
-                          <p>
-                            {featured
-                              ? featured.title
-                              : dest.description}
-                          </p>
-
-                          <div className="destination-meta">
-
-                            <span>
-
-                              <i className="bi bi-sun"></i>{" "}
-
-                              {dest.best_time_to_visit}
-
-                            </span>
-
-                            <span>
-
-                              {dest.package_count}{" "}
-
-                              {dest.package_count === 1
-                                ? "package"
-                                : "packages"}
-
-                            </span>
-
-                          </div>
-
-                          <div className="package-bottom">
-
-                            <div className="package-price">
-
-                              <span>Starting from</span>
-
-                              <h4>
-
-                                ${Number(
-                                  dest.starting_price || 0
-                                ).toLocaleString("en-US")}
-
-                                <small> / person</small>
-
-                              </h4>
-
-                            </div>
-
-                            <Link
-                              to={`/itinerary-builder?destinationId=${dest.destination_id}`}
-                              className="package-btn"
-                            >
-                              Plan Trip{" "}
-                              <i className="bi bi-arrow-right"></i>
-                            </Link>
-
-                          </div>
-
-                        </div>
-
-                      </div>
-
-                    );
-
-                  })}
-
-                </div>
-
-              )}
-
-              {/* EMPTY STATE */}
-              {!error && !loading && destinations.length === 0 && (
-
-                <div className="no-packages">
-
-                  <i className="bi bi-search"></i>
-
-                  <h3>No Destinations Found</h3>
-
-                  <p>
-                    Try adjusting your search keyword, budget,
-                    duration, or season filters.
-                  </p>
-
-                  <button
-                    type="button"
-                    className="package-btn border-0 mt-2"
-                    onClick={handleResetFilters}
-                  >
-                    Reset Filters
-                  </button>
-
-                </div>
-
-              )}
-
+              <Link to="/tour-packages" className="view-all-link">
+                View All Trips →
+              </Link>
             </div>
-            {/* END PACKAGES CONTENT */}
 
+            {loading && (
+              <div className="home-message">
+                <p>Loading amazing trips...</p>
+              </div>
+            )}
+
+            {!loading && error && (
+              <div className="home-message error-message">
+                <p>{error}</p>
+                <button onClick={() => window.location.reload()}>
+                  Try Again
+                </button>
+              </div>
+            )}
+
+            {!loading && !error && filteredTrips.length === 0 && (
+              <div className="home-message">
+                <h3>No trips available</h3>
+                <p>
+                  {searchApplied
+                    ? "No trips match your search. Try another destination."
+                    : "New trips will be available soon."}
+                </p>
+
+                {searchApplied && (
+                  <button onClick={clearSearch}>Clear Search</button>
+                )}
+              </div>
+            )}
+
+            {!loading && !error && filteredTrips.length > 0 && (
+              <div className="trip-grid">
+                {filteredTrips.slice(0, 6).map((trip, index) => (
+                  <div className="trip-card" key={trip._id || trip.id || index}>
+                    <div className="trip-image">
+                      <img src={getTripImage(trip)} alt={getTripName(trip)} />
+                      <span className="trip-badge">Popular</span>
+                    </div>
+
+                    <div className="trip-details">
+                      <h3>{getTripName(trip)}</h3>
+
+                      <p className="trip-duration">
+                        {getTripDuration(trip)}
+                      </p>
+
+                      <div className="trip-card-bottom">
+                        <div>
+                          <small>Starting from</small>
+                          <h4>₹{getTripPrice(trip)}</h4>
+                        </div>
+
+                        <Link
+                          to={`/trip/${trip._id || trip.id}`}
+                          className="trip-view-btn"
+                        >
+                          View Trip
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-          {/* END PACKAGES LAYOUT */}
-
         </section>
-        {/* END PACKAGES SECTION */}
 
-        {/* BOTTOM CTA */}
-        <section className="package-cta">
-
-          <div className="container">
-
-            <h2>Your Next Adventure Starts Here!</h2>
-
+        {/* WHY CHOOSE US */}
+        <section className="why-section container">
+          <div className="why-heading">
+            <span className="section-label">WHY SMART TRAVEL?</span>
+            <h2>Travel With Confidence</h2>
             <p>
-              Explore new places and make memories that last forever.
+              We make your travel planning simple, convenient and memorable.
             </p>
-
-            <Link to="/destinations">
-              Explore Destinations →
-            </Link>
-
           </div>
 
+          <div className="why-grid">
+            <div className="why-card">
+              <div className="why-icon">🌍</div>
+              <h3>Best Destinations</h3>
+              <p>Discover amazing destinations around the world.</p>
+            </div>
+
+            <div className="why-card">
+              <div className="why-icon">💰</div>
+              <h3>Affordable Packages</h3>
+              <p>Find travel packages that suit your budget.</p>
+            </div>
+
+            <div className="why-card">
+              <div className="why-icon">📅</div>
+              <h3>Easy Planning</h3>
+              <p>Plan your trip with a simple and user-friendly experience.</p>
+            </div>
+
+            <div className="why-card">
+              <div className="why-icon">🤝</div>
+              <h3>Travel Support</h3>
+              <p>Get helpful information for a comfortable journey.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* CALL TO ACTION */}
+        <section className="home-cta">
+          <div className="container cta-content">
+            <h2>Your Next Adventure Starts Here!</h2>
+            <p>
+              Stop dreaming about your next trip. Start planning it today.
+            </p>
+            <Link to="/tour-packages" className="cta-btn">
+              Explore Tour Packages
+            </Link>
+          </div>
         </section>
 
       </main>
 
       <Footer />
-
     </>
-
   );
-
 }
 
-export default TourPackages;
+export default Home;
