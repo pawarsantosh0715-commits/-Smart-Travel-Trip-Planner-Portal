@@ -1,167 +1,168 @@
-.aviora-navbar {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
-  padding: 15px 0;
-  box-shadow: 0 8px 32px rgba(7, 27, 73, 0.08);
+
+.navbar {
   position: sticky;
-  top: 0;
-  z-index: 1000;
+  top: 12px;
+  z-index: 9999;
+
+  width: min(94%, 1450px);
+  margin: 12px auto -90px;
+  min-height: 76px;
+  padding: 12px 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  background: rgba(5, 37, 48, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  border: 1px solid rgba(87, 232, 216, 0.35);
+  border-radius: 20px;
+
+  box-shadow:
+    0 0 12px rgba(45, 226, 211, 0.20),
+    0 0 30px rgba(45, 226, 211, 0.12),
+    0 12px 35px rgba(0, 0, 0, 0.18);
+
+  container-type: inline-size;
 }
 
-/* Logo */
-
-.aviora-logo {
+.navbar-logo {
   display: flex;
-  flex-direction: row;
   align-items: center;
   gap: 10px;
-  text-decoration: none;
-  line-height: 1;
-}
-
-.aviora-logo-img {
-  height: 44px;
-  width: auto;
-  object-fit: contain;
-}
-
-.aviora-logo-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.aviora-logo span {
-  font-size: 27px;
+  color: #ffffff;
+  font-size: clamp(20px, 2vw, 25px);
   font-weight: 800;
-}
-
-.planner-logo span:last-child {
-  color: #168cff;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .logo-icon {
-  color: #168cff;
-  margin-right: 6px;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  color: #063b45;
+  background: #5ce8d5;
+  border-radius: 13px;
+  box-shadow: 0 0 18px rgba(92, 232, 213, 0.5);
 }
 
-.planner-navbar .nav-link {
-  color: #344054;
+.logo-highlight {
+  color: #5ce8d5;
+}
+
+.navbar-menu {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(15px, 3vw, 40px);
+  flex: 1;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2vw, 30px);
+  flex-wrap: wrap;
+}
+
+.navbar-links a,
+.navbar-login {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
   font-weight: 600;
-  padding: 10px 15px;
+  transition: 0.3s ease;
 }
 
-.planner-navbar .nav-link:hover {
-  color: #168cff;
+.navbar-links a:hover,
+.navbar-links a.active,
+.navbar-login:hover {
+  color: #5ce8d5;
+  text-shadow: 0 0 12px rgba(92, 232, 213, 0.7);
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
 .navbar-register {
-  background: #168cff;
-  color: white;
-  padding: 10px 20px;
-  border-radius: 8px;
-  font-weight: 600;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: #5ce8d5;
+  color: #063b45;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 0 15px rgba(92, 232, 213, 0.3);
+  transition: 0.3s ease;
 }
 
 .navbar-register:hover {
-  background: #071b49;
-  color: white;
+  background: #ffffff;
+  box-shadow: 0 0 22px rgba(92, 232, 213, 0.7);
+  transform: translateY(-2px);
 }
 
-/* Mobile Navbar */
+.menu-toggle {
+  display: none;
+  color: #ffffff;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
 
-@media (max-width: 991px) {
-  .aviora-navbar .navbar-collapse {
-    padding: 20px 0;
+/* Responsive container query */
+@container (max-width: 760px) {
+  .menu-toggle {
+    display: block;
   }
 
-  .aviora-navbar .nav-link {
-    margin: 5px 0;
-  }
+  .navbar-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    right: 0;
+    padding: 24px;
 
-  .navbar-actions {
-    margin-top: 15px;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    gap: 25px;
+
+    background: rgba(5, 37, 48, 0.97);
+    backdrop-filter: blur(22px);
+    border: 1px solid rgba(87, 232, 216, 0.35);
+    border-radius: 18px;
+
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
   }
 
-  .signup-btn {
-    display: inline-block;
-  }
-}
-.aviora-navbar {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 8px 32px rgba(7, 27, 73, 0.08);
-  padding: 15px 0;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-
-  animation: slideDown 0.8s ease-in-out;
-}
-
-/* Navbar Animation */
-@keyframes slideDown {
-  from {
-    transform: translateY(-100%);
-    opacity: 0;
+  .navbar-menu.active {
+    display: flex;
   }
 
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-/* Logo */
-.aviora-logo {
-  font-size: 28px;
-  font-weight: bold;
-  color: #071b49;
-}
-
-.aviora-logo small {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 4px;
-}
-
-/* Navbar Links */
-.aviora-navbar .nav-link {
-  color: #071b49;
-  font-weight: 500;
-  margin: 0 12px;
-  transition: 0.3s;
-}
-
-.aviora-navbar .nav-link:hover {
-  color: #2d8cff;
-}
-
-/* Login Button */
-.login-btn {
-  text-decoration: none;
-  color: #071b49;
-  margin-right: 15px;
-  font-weight: 600;
-}
-
-/* Signup Button */
-.signup-btn {
-  background: #2d8cff;
-  color: white;
-  padding: 10px 22px;
-  border-radius: 25px;
-  text-decoration: none;
-}
-
-/* Mobile Responsive */
-@media (max-width: 991px) {
+  .navbar-links,
   .navbar-actions {
-    padding: 15px 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .navbar-links a,
+  .navbar-login {
+    padding: 8px;
+  }
+
+  .navbar-register {
+    text-align: center;
   }
 }
