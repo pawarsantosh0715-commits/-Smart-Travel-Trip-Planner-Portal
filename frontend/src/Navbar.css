@@ -1,8 +1,12 @@
 .aviora-navbar {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
   padding: 15px 0;
-  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
-  position: relative;
+  box-shadow: 0 8px 32px rgba(7, 27, 73, 0.08);
+  position: sticky;
+  top: 0;
   z-index: 1000;
 }
 
@@ -10,9 +14,22 @@
 
 .aviora-logo {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
   text-decoration: none;
   line-height: 1;
+}
+
+.aviora-logo-img {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+}
+
+.aviora-logo-text {
+  display: flex;
+  flex-direction: column;
 }
 
 .aviora-logo span {
@@ -97,7 +114,11 @@
   }
 }
 .aviora-navbar {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 32px rgba(7, 27, 73, 0.08);
   padding: 15px 0;
   position: sticky;
   top: 0;

@@ -10,8 +10,15 @@ function Navbar() {
 
         {/* Logo */}
         <a className="navbar-brand aviora-logo" href="/">
-          <span>Smart</span>
-          <small>TRAVELS</small>
+          <img
+            src="/logo.png"
+            alt="Smart Travels Logo"
+            className="aviora-logo-img"
+          />
+          <div className="aviora-logo-text">
+            <span>Smart</span>
+            <small>TRAVELS</small>
+          </div>
         </a>
 
         {/* Mobile Toggle */}
