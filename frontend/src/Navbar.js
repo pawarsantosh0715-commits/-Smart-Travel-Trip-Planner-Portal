@@ -7,11 +7,11 @@ import "./Navbar.css";
 
 function Navbar() {
   return (
-    <nav className="navbar navbar-expand-lg planner-navbar">
+    <nav className="navbar navbar-expand-lg aviora-navbar planner-navbar">
       <div className="container">
 
         {/* Logo */}
-        <a className="navbar-brand aviora-logo" href="/">
+        <Link className="navbar-brand aviora-logo" to="/">
           <img
             src="/logo.png"
             alt="Smart Travels Logo"
@@ -21,7 +21,7 @@ function Navbar() {
             <span>Smart</span>
             <small>TRAVELS</small>
           </div>
-        </a>
+        </Link>
 
         <button
           className="navbar-toggler"
@@ -57,15 +57,21 @@ function Navbar() {
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="/itinerary-builder">
+              <Link className="nav-link" to="/itinerary-builder">
                 Itinerary Builder
-              </a>
+              </Link>
             </li>
 
             <li className="nav-item">
-              <a className="nav-link" href="/contact">
-                Contact Us
-              </a>
+              <Link className="nav-link" to="/login">
+                Login
+              </Link>
+            </li>
+
+            <li className="nav-item ms-lg-2">
+              <Link className="signup-btn" to="/register">
+                Sign Up
+              </Link>
             </li>
 
           </ul>

@@ -13,10 +13,15 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/destinations" element={<Destination />} />
         <Route path="/explore" element={<TourPackages />} />
         <Route path="/packages" element={<TourPackages />} />
         <Route path="/itinerary-builder" element={<ItineraryBuilder />} />
         <Route path="/planner" element={<ItineraryBuilder />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/signup" element={<Register />} />
+        <Route path="*" element={<Home />} />
       </Routes>
     </BrowserRouter>
   );
