@@ -9,21 +9,12 @@ import destinationRoutes from './routes/destinationRoutes.js';
 const app = express();
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 const ALLOWED_ORIGINS = Array.from(
-  new Set([
-    ...CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean),
-    'http://localhost:3000',
-    'http://localhost:5173',
-  ])
+  new Set([CLIENT_URL, 'http://localhost:3000', 'http://localhost:5173'])
 );
 
 app.use(
   cors({
-    origin(origin, callback) {
-      if (!origin || ALLOWED_ORIGINS.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`Origin ${origin} not allowed by CORS`));
-    },
+    origin: ALLOWED_ORIGINS,
     credentials: true,
   })
 );

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "./Navbar";
 import { fetchDestinations } from "./api/destinationsApi";
 import "./TourPackages.css";
@@ -439,12 +439,12 @@ function TourPackages() {
                             </h4>
                           </div>
 
-                          <a
-                            href={`/booking/${dest.destination_id}`}
+                          <Link
+                            to={`/itinerary-builder?destinationId=${dest.destination_id}`}
                             className="package-btn"
                           >
-                            Explore <i className="bi bi-arrow-right"></i>
-                          </a>
+                            Plan Trip <i className="bi bi-arrow-right"></i>
+                          </Link>
                         </div>
                       </div>
                     </div>

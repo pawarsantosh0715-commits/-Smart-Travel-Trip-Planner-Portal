@@ -53,6 +53,12 @@ function Navbar() {
             </li>
 
             <li className="nav-item">
+              <a className="nav-link" href="/itinerary-builder">
+                Itinerary Builder
+              </a>
+            </li>
+
+            <li className="nav-item">
               <a className="nav-link" href="/contact">
                 Contact Us
               </a>
