@@ -10,9 +10,18 @@ function Navbar() {
     <nav className="navbar navbar-expand-lg planner-navbar">
       <div className="container">
 
-        <Link className="navbar-brand planner-logo" to="/">
-          <span className="logo-icon">✈</span> Travel<span>Planner</span>
-        </Link>
+        {/* Logo */}
+        <a className="navbar-brand aviora-logo" href="/">
+          <img
+            src="/logo.png"
+            alt="Smart Travels Logo"
+            className="aviora-logo-img"
+          />
+          <div className="aviora-logo-text">
+            <span>Smart</span>
+            <small>TRAVELS</small>
+          </div>
+        </a>
 
         <button
           className="navbar-toggler"
@@ -48,15 +57,15 @@ function Navbar() {
             </li>
 
             <li className="nav-item">
-              <Link className="nav-link" to="/login">
-                Login
-              </Link>
+              <a className="nav-link" href="/itinerary-builder">
+                Itinerary Builder
+              </a>
             </li>
 
-            <li className="nav-item ms-lg-3">
-              <Link className="btn navbar-register" to="/register">
-                Sign Up
-              </Link>
+            <li className="nav-item">
+              <a className="nav-link" href="/contact">
+                Contact Us
+              </a>
             </li>
 
           </ul>
