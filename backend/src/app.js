@@ -5,6 +5,7 @@ import healthRoutes from './routes/healthRoutes.js';
 import tripRoutes from './routes/tripRoutes.js';
 import itineraryRoutes from './routes/itineraryRoutes.js';
 import destinationRoutes from './routes/destinationRoutes.js';
+import pricingRoutes from './routes/pricingRoutes.js';
 
 const app = express();
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
@@ -25,6 +26,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/trips', tripRoutes);
 app.use('/api/itineraries', itineraryRoutes);
 app.use('/api/destinations', destinationRoutes);
+app.use('/api/pricing', pricingRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ message: 'API route not found' });
