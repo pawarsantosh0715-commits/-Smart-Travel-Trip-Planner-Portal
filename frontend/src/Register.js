@@ -1,34 +1,62 @@
-
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  User, Mail, Lock, Eye, EyeOff, Plane
-} from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { User, Mail, Lock, Eye, EyeOff, Plane } from "lucide-react";
+import { useAuth } from "./context/AuthContext";
 import "./Register.css";
 
 function Register() {
+  const { register, isAuthenticated, user } = useAuth();
+  const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
-    confirmPassword: ""
+    confirmPassword: "",
+    role: "customer",
   });
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(user?.role === "admin" ? "/admin" : "/dashboard", {
+        replace: true,
+      });
+    }
+  }, [isAuthenticated, navigate, user]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (error) setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
     if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match!");
+      setError("Passwords do not match!");
       return;
     }
 
-    // Connect your registration API here.
-    console.log("Registration data:", formData);
+    setSubmitting(true);
+    try {
+      const createdUser = await register({
+        fullName: formData.name,
+        email: formData.email,
+        password: formData.password,
+        role: formData.role,
+      });
+      navigate(createdUser.role === "admin" ? "/admin" : "/dashboard", {
+        replace: true,
+      });
+    } catch (err) {
+      setError(err.message || "Could not create account.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -48,6 +76,23 @@ function Register() {
         </div>
 
         <form className="register-form" onSubmit={handleSubmit}>
+          {error && (
+            <div
+              role="alert"
+              style={{
+                background: "#fef2f2",
+                color: "#991b1b",
+                border: "1px solid #fecaca",
+                borderRadius: "10px",
+                padding: "10px 12px",
+                fontSize: "13px",
+                marginBottom: "14px",
+              }}
+            >
+              {error}
+            </div>
+          )}
+
           <label>Full Name</label>
           <div className="register-input-wrap">
             <User size={19} />
@@ -72,6 +117,26 @@ function Register() {
               onChange={handleChange}
               required
             />
+          </div>
+
+          <label>Account Role</label>
+          <div className="register-input-wrap">
+            <select
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              style={{
+                width: "100%",
+                border: "none",
+                background: "transparent",
+                outline: "none",
+                color: "inherit",
+                fontSize: "14px",
+              }}
+            >
+              <option value="customer">Traveler (Customer)</option>
+              <option value="admin">Portal Admin</option>
+            </select>
           </div>
 
           <label>Password</label>
@@ -112,11 +177,11 @@ function Register() {
 
           <label className="register-terms">
             <input type="checkbox" required />
-            <span>I agree to the Terms & Conditions.</span>
+            <span>I agree to the Terms &amp; Conditions.</span>
           </label>
 
-          <button type="submit" className="register-submit">
-            Create My Account
+          <button type="submit" className="register-submit" disabled={submitting}>
+            {submitting ? "Creating Account..." : "Create My Account"}
           </button>
         </form>
 

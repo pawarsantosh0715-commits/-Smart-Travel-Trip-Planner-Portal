@@ -1,30 +1,27 @@
-<<<<<<< HEAD
-
-import React, { useEffect, useState } from "react";
-=======
 import React, { useEffect, useRef, useState } from "react";
->>>>>>> 447b65d374369dd1af9f4e3eabb1b2bc0256ab5e
-import { Link, NavLink } from "react-router-dom";
-import { Menu, X, Sun, Moon } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Plane, Menu, X, Sun, Moon, LogOut } from "lucide-react";
+import { useAuth } from "./context/AuthContext";
 import "./Navbar.css";
 
 function Navbar() {
+  const { isAuthenticated, isAdmin, user, logout } = useAuth();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-<<<<<<< HEAD
   const [darkMode, setDarkMode] = useState(
     () => localStorage.getItem("theme") === "dark"
   );
-
-  useEffect(() => {
-    const theme = darkMode ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
-  }, [darkMode]);
-=======
   const navRef = useRef(null);
->>>>>>> 447b65d374369dd1af9f4e3eabb1b2bc0256ab5e
 
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute(
+      "data-theme",
+      darkMode ? "dark" : "light"
+    );
+    localStorage.setItem("theme", darkMode ? "dark" : "light");
+  }, [darkMode]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -52,21 +49,12 @@ function Navbar() {
   return (
     <nav className="navbar" ref={navRef}>
       <Link to="/" className="navbar-logo" onClick={closeMenu}>
-<<<<<<< HEAD
-        <img
-          src="/logo.png"
-          alt="SmartTravels Logo"
-          style={{ height: "34px", width: "auto", objectFit: "contain" }}
-        />
-        <span>Smart<span className="logo-highlight">Travels</span></span>
-=======
         <span className="logo-icon">
           <Plane size={23} />
         </span>
         <span>
           Smart<span className="logo-highlight">Travels</span>
         </span>
->>>>>>> 447b65d374369dd1af9f4e3eabb1b2bc0256ab5e
       </Link>
 
       <button
@@ -100,15 +88,47 @@ function Navbar() {
           <NavLink to="/itinerary-builder" onClick={closeMenu}>
             Itinerary Builder
           </NavLink>
+          {isAuthenticated && (
+            <NavLink to="/dashboard" onClick={closeMenu}>
+              Dashboard
+            </NavLink>
+          )}
+          {isAdmin && (
+            <NavLink to="/admin" onClick={closeMenu}>
+              Admin
+            </NavLink>
+          )}
         </div>
 
         <div className="navbar-actions">
-          <Link to="/login" className="navbar-login" onClick={closeMenu}>
-            Login
-          </Link>
-          <Link to="/register" className="navbar-register" onClick={closeMenu}>
-            Get Started
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link to="/dashboard" className="navbar-login" onClick={closeMenu}>
+                {user?.fullName?.split(" ")[0] || "Account"}
+              </Link>
+              <button
+                type="button"
+                className="navbar-register"
+                style={{ border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "6px" }}
+                onClick={() => {
+                  closeMenu();
+                  logout();
+                  navigate("/login");
+                }}
+              >
+                <LogOut size={15} /> Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="navbar-login" onClick={closeMenu}>
+                Login
+              </Link>
+              <Link to="/register" className="navbar-register" onClick={closeMenu}>
+                Get Started
+              </Link>
+            </>
+          )}
           <button
             type="button"
             className={`theme-toggle ${darkMode ? "is-dark" : ""}`}
