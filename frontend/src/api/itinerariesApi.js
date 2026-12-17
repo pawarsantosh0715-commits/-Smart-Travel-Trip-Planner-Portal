@@ -9,9 +9,27 @@ export const ALLOWED_MEALS = [
 ];
 
 export const HOTEL_TIERS = [
-  { value: "Standard", label: "Standard (Included)", dailySurcharge: 0 },
-  { value: "Deluxe", label: "Deluxe (+$50 / day / person)", dailySurcharge: 50 },
-  { value: "Luxury", label: "Luxury (+$120 / day / person)", dailySurcharge: 120 },
+  {
+    value: "Standard",
+    label: "Standard (Included)",
+    badge: "Included",
+    dailySurcharge: 0,
+    description: "Comfortable 3-star stay with complimentary Wi-Fi.",
+  },
+  {
+    value: "Deluxe",
+    label: "Deluxe (+$50 / day / person)",
+    badge: "Popular",
+    dailySurcharge: 50,
+    description: "4-star resort stay with pool access & scenic rooms.",
+  },
+  {
+    value: "Luxury",
+    label: "Luxury (+$120 / day / person)",
+    badge: "Premium",
+    dailySurcharge: 120,
+    description: "5-star suite with spa credit & priority check-in.",
+  },
 ];
 
 export const CAB_ADDON_DAILY_RATE = 40;
@@ -40,6 +58,7 @@ export function calculateItineraryBreakdown({
   const hotelUpgradeCost =
     (HOTEL_SURCHARGE_MAP[hotelTier] ?? 0) * totalDays * safeTravelers;
   const cabAddonCost = cabAddon ? CAB_ADDON_DAILY_RATE * totalDays : 0;
+  const addonsTotal = hotelUpgradeCost + cabAddonCost;
   const activitiesCost = days.reduce(
     (sum, day) => sum + Math.max(0, Number(day.estimatedCost) || 0),
     0
@@ -54,9 +73,11 @@ export function calculateItineraryBreakdown({
     basePackagePricePerPerson,
     basePackageTotal,
     hotelTier,
+    hotelDailySurcharge: HOTEL_SURCHARGE_MAP[hotelTier] ?? 0,
     hotelUpgradeCost,
     cabAddon,
     cabAddonCost,
+    addonsTotal,
     activitiesCost,
     grandTotal,
     perPersonTotal: Math.round((grandTotal / safeTravelers) * 100) / 100,

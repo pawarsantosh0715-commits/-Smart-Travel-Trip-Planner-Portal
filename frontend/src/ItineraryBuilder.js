@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import Navbar from "./Navbar";
 import { fetchDestinations } from "./api/destinationsApi";
 import {
   ALLOWED_MEALS,
@@ -314,8 +313,6 @@ function ItineraryBuilder() {
 
   return (
     <div className="builder-page">
-      <Navbar />
-
       <section className="builder-hero">
         <div className="builder-hero-content">
           <span className="builder-tag">DAY 3 TRIP PLANNER</span>
@@ -397,35 +394,101 @@ function ItineraryBuilder() {
                     }
                   />
                 </div>
+              </div>
 
-                <div className="field-group">
-                  <label htmlFor="hotel-tier-select">Hotel Tier</label>
-                  <select
-                    id="hotel-tier-select"
-                    className="form-select"
-                    value={hotelTier}
-                    onChange={(e) => setHotelTier(e.target.value)}
-                  >
-                    {HOTEL_TIERS.map((tier) => (
-                      <option key={tier.value} value={tier.value}>
-                        {tier.label}
-                      </option>
-                    ))}
-                  </select>
+              {/* Day 4: Hotel Tier Upgrades (Standard, Deluxe, Luxury) */}
+              <div className="addons-section">
+                <div className="addons-header">
+                  <h4>
+                    <i className="bi bi-building"></i> Hotel Tier Upgrade
+                  </h4>
+                  <span>
+                    Calculated for {breakdown.totalDays}{" "}
+                    {breakdown.totalDays === 1 ? "day" : "days"} ×{" "}
+                    {breakdown.travelers}{" "}
+                    {breakdown.travelers === 1 ? "traveler" : "travelers"}
+                  </span>
+                </div>
+
+                <div
+                  className="hotel-tier-grid"
+                  role="radiogroup"
+                  aria-label="Hotel tier upgrade"
+                >
+                  {HOTEL_TIERS.map((tier) => {
+                    const isSelected = hotelTier === tier.value;
+                    const tierTotal =
+                      tier.dailySurcharge *
+                      breakdown.totalDays *
+                      breakdown.travelers;
+
+                    return (
+                      <button
+                        type="button"
+                        key={tier.value}
+                        role="radio"
+                        aria-checked={isSelected}
+                        className={`hotel-tier-card${isSelected ? " active" : ""}`}
+                        onClick={() => setHotelTier(tier.value)}
+                      >
+                        <div className="hotel-tier-top">
+                          <strong>{tier.value}</strong>
+                          <span className="tier-badge">{tier.badge}</span>
+                        </div>
+                        <p className="tier-desc">{tier.description}</p>
+                        <div className="hotel-tier-price">
+                          <span>
+                            {tier.dailySurcharge === 0
+                              ? "$0 / day / person"
+                              : `+$${tier.dailySurcharge} / day / person`}
+                          </span>
+                          <strong>
+                            {tierTotal === 0
+                              ? "Included"
+                              : `+$${tierTotal.toLocaleString("en-US")}`}
+                          </strong>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <label className="cab-toggle">
-                <input
-                  type="checkbox"
-                  checked={cabAddon}
-                  onChange={(e) => setCabAddon(e.target.checked)}
-                />
-                <span>
-                  Include Private Sightseeing Cab (+${CAB_ADDON_DAILY_RATE} /
-                  day)
-                </span>
-              </label>
+              {/* Day 4: Transport / Cab Add-On Toggle */}
+              <div className="addons-section">
+                <label className={`cab-addon-card${cabAddon ? " active" : ""}`}>
+                  <div className="cab-addon-info">
+                    <div className="cab-addon-title">
+                      <i className="bi bi-car-front-fill"></i>
+                      <div>
+                        <strong>Private Sightseeing Cab Add-On</strong>
+                        <p>
+                          Dedicated AC vehicle &amp; driver for daily
+                          sightseeing transfers (+${CAB_ADDON_DAILY_RATE} / day)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="cab-addon-control">
+                    <span className="cab-addon-price">
+                      {cabAddon
+                        ? `+$${breakdown.cabAddonCost.toLocaleString("en-US")}`
+                        : `+$${(CAB_ADDON_DAILY_RATE * breakdown.totalDays).toLocaleString("en-US")} (${breakdown.totalDays}d)`}
+                    </span>
+                    <span className="switch-control">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        aria-label="Include Private Sightseeing Cab"
+                        checked={cabAddon}
+                        onChange={(e) => setCabAddon(e.target.checked)}
+                      />
+                      <span className="switch-slider"></span>
+                    </span>
+                  </div>
+                </label>
+              </div>
             </div>
 
             {/* Day-by-Day Schedule */}
@@ -642,7 +705,13 @@ function ItineraryBuilder() {
                 </div>
 
                 <div className="breakdown-item">
-                  <span>Hotel Upgrade ({breakdown.hotelTier})</span>
+                  <span>
+                    Hotel Upgrade ({breakdown.hotelTier}
+                    {breakdown.hotelDailySurcharge > 0
+                      ? ` · $${breakdown.hotelDailySurcharge} × ${breakdown.totalDays}d × ${breakdown.travelers}`
+                      : ""}
+                    )
+                  </span>
                   <strong>
                     ${breakdown.hotelUpgradeCost.toLocaleString("en-US")}
                   </strong>
@@ -650,7 +719,11 @@ function ItineraryBuilder() {
 
                 <div className="breakdown-item">
                   <span>
-                    Cab Add-on ({breakdown.cabAddon ? "Included" : "None"})
+                    Cab Add-on (
+                    {breakdown.cabAddon
+                      ? `$${CAB_ADDON_DAILY_RATE} × ${breakdown.totalDays}d`
+                      : "Off"}
+                    )
                   </span>
                   <strong>
                     ${breakdown.cabAddonCost.toLocaleString("en-US")}
@@ -661,6 +734,13 @@ function ItineraryBuilder() {
                   <span>Sightseeing Activities</span>
                   <strong>
                     ${breakdown.activitiesCost.toLocaleString("en-US")}
+                  </strong>
+                </div>
+
+                <div className="breakdown-item addons-subtotal">
+                  <span>Hotel &amp; Cab Add-Ons Subtotal</span>
+                  <strong>
+                    ${breakdown.addonsTotal.toLocaleString("en-US")}
                   </strong>
                 </div>
               </div>
