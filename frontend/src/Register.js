@@ -1,22 +1,23 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { User, Mail, Lock, Eye, EyeOff, Plane } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, User, Shield } from "lucide-react";
 import { useAuth } from "./context/AuthContext";
-import "./Register.css";
+import "./Login.css";
 
 function Register() {
   const { register, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
+    role: "customer",
     password: "",
     confirmPassword: "",
-    role: "customer",
   });
 
   useEffect(() => {
@@ -41,13 +42,14 @@ function Register() {
       return;
     }
 
-    setSubmitting(true);
+    setLoading(true);
     try {
       const createdUser = await register({
         fullName: formData.name,
         email: formData.email,
-        password: formData.password,
+        phone: formData.phone || undefined,
         role: formData.role,
+        password: formData.password,
       });
       navigate(createdUser.role === "admin" ? "/admin" : "/dashboard", {
         replace: true,
@@ -55,97 +57,80 @@ function Register() {
     } catch (err) {
       setError(err.message || "Could not create account.");
     } finally {
-      setSubmitting(false);
+      setLoading(false);
     }
   };
 
   return (
-    <div className="register-page">
-      <div className="register-decoration register-decoration-one"></div>
-      <div className="register-decoration register-decoration-two"></div>
+    <div className="auth-page">
+      <div className="auth-card auth-card-compact">
+        <Link to="/" className="auth-back-link">
+          <ArrowLeft size={15} /> Go to Dashboard
+        </Link>
 
-      <div className="register-card">
-        <div className="register-heading">
-          <div className="register-icon"><Plane size={27} /></div>
-          <div className="register-brand">
-            Smart<span>Travels</span>
+        <div className="auth-heading">
+          <div className="auth-brand-row">
+            <img src="/logo.png" alt="SmartTravels Logo" className="auth-logo-img" />
+            <span className="auth-brand">
+              Smart<span>Travels</span>
+            </span>
           </div>
-          <p className="register-tagline">START YOUR JOURNEY</p>
-          <h1>Create Your <span>Account.</span></h1>
-          <p>Join SmartTravels and turn your travel dreams into memories.</p>
+          <h1 className="auth-subtitle">Create Your Account</h1>
         </div>
 
-        <form className="register-form" onSubmit={handleSubmit}>
-          {error && (
-            <div
-              role="alert"
-              style={{
-                background: "#fef2f2",
-                color: "#991b1b",
-                border: "1px solid #fecaca",
-                borderRadius: "10px",
-                padding: "10px 12px",
-                fontSize: "13px",
-                marginBottom: "14px",
-              }}
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="role-switcher" role="group" aria-label="Select role">
+            <button
+              type="button"
+              className={`role-pill ${formData.role === "customer" ? "active" : ""}`}
+              onClick={() => setFormData((prev) => ({ ...prev, role: "customer" }))}
             >
-              {error}
-            </div>
-          )}
-
-          <label>Full Name</label>
-          <div className="register-input-wrap">
-            <User size={19} />
-            <input
-              type="text"
-              name="name"
-              placeholder="Enter your full name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <label>Email Address</label>
-          <div className="register-input-wrap">
-            <Mail size={19} />
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <label>Account Role</label>
-          <div className="register-input-wrap">
-            <select
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              style={{
-                width: "100%",
-                border: "none",
-                background: "transparent",
-                outline: "none",
-                color: "inherit",
-                fontSize: "14px",
-              }}
+              <User size={15} /> Traveler
+            </button>
+            <button
+              type="button"
+              className={`role-pill ${formData.role === "admin" ? "active" : ""}`}
+              onClick={() => setFormData((prev) => ({ ...prev, role: "admin" }))}
             >
-              <option value="customer">Traveler (Customer)</option>
-              <option value="admin">Portal Admin</option>
-            </select>
+              <Shield size={15} /> Admin
+            </button>
           </div>
 
-          <label>Password</label>
-          <div className="register-input-wrap">
-            <Lock size={19} />
+          <input
+            type="text"
+            name="name"
+            className="auth-plain-input"
+            placeholder="Full Name"
+            value={formData.name}
+            onChange={handleChange}
+            required
+          />
+
+          <input
+            type="email"
+            name="email"
+            className="auth-plain-input"
+            placeholder="Email Address"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
+
+          <input
+            type="tel"
+            name="phone"
+            className="auth-plain-input"
+            placeholder="Phone Number (Optional)"
+            value={formData.phone}
+            onChange={handleChange}
+            maxLength={15}
+          />
+
+          <div className="auth-input-wrap">
             <input
               type={showPassword ? "text" : "password"}
               name="password"
-              placeholder="Create a password"
+              placeholder="Password"
               value={formData.password}
               onChange={handleChange}
               minLength="6"
@@ -153,40 +138,39 @@ function Register() {
             />
             <button
               type="button"
-              className="register-password-toggle"
+              className="password-toggle"
               onClick={() => setShowPassword(!showPassword)}
               aria-label="Toggle password visibility"
             >
-              {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
 
-          <label>Confirm Password</label>
-          <div className="register-input-wrap">
-            <Lock size={19} />
-            <input
-              type="password"
-              name="confirmPassword"
-              placeholder="Confirm your password"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              minLength="6"
-              required
-            />
-          </div>
+          <input
+            type="password"
+            name="confirmPassword"
+            className="auth-plain-input"
+            placeholder="Confirm Password"
+            value={formData.confirmPassword}
+            onChange={handleChange}
+            minLength="6"
+            required
+          />
 
-          <label className="register-terms">
+          <label className="remember-option" style={{ fontSize: "12px", marginTop: "2px" }}>
             <input type="checkbox" required />
             <span>I agree to the Terms &amp; Conditions.</span>
           </label>
 
-          <button type="submit" className="register-submit" disabled={submitting}>
-            {submitting ? "Creating Account..." : "Create My Account"}
+          {error && <p className="auth-error">{error}</p>}
+
+          <button type="submit" className="auth-submit" disabled={loading}>
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 
-        <p className="register-switch">
-          Already have an account? <Link to="/login">Login Here</Link>
+        <p className="auth-switch">
+          Already have an account? <Link to="/login">Login here</Link>
         </p>
       </div>
     </div>

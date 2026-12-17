@@ -16,11 +16,9 @@ function Navbar() {
   const closeMenu = () => setMenuOpen(false);
 
   useEffect(() => {
-    document.documentElement.setAttribute(
-      "data-theme",
-      darkMode ? "dark" : "light"
-    );
-    localStorage.setItem("theme", darkMode ? "dark" : "light");
+    const theme = darkMode ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
   }, [darkMode]);
 
   useEffect(() => {
@@ -109,7 +107,13 @@ function Navbar() {
               <button
                 type="button"
                 className="navbar-register"
-                style={{ border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "6px" }}
+                style={{
+                  border: "none",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
                 onClick={() => {
                   closeMenu();
                   logout();
@@ -129,6 +133,7 @@ function Navbar() {
               </Link>
             </>
           )}
+
           <button
             type="button"
             className={`theme-toggle ${darkMode ? "is-dark" : ""}`}

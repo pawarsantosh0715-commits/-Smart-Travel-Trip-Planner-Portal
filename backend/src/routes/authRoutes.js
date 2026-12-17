@@ -1,17 +1,28 @@
 import { Router } from 'express';
 import {
-  registerUser,
-  loginUser,
-  getCurrentUser,
+  register,
+  login,
+  getProfile,
+  verifySession,
 } from '../controllers/authController.js';
-import { requireAuth, requireRole } from '../middleware/authMiddleware.js';
+import { authenticateToken, requireRole } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-router.post('/register', registerUser);
-router.post('/login', loginUser);
-router.get('/me', requireAuth, getCurrentUser);
-router.get('/admin-check', requireAuth, requireRole('admin'), (req, res) => {
+// POST /api/auth/register - create new customer account with bcrypt password hash
+router.post('/register', register);
+
+// POST /api/auth/login - verify password and issue JWT session token
+router.post('/login', login);
+
+// GET /api/auth/me - fetch authenticated user profile
+router.get('/me', authenticateToken, getProfile);
+
+// GET /api/auth/verify - verify active JWT session token
+router.get('/verify', authenticateToken, verifySession);
+
+// GET /api/auth/admin-check - verify admin role access
+router.get('/admin-check', authenticateToken, requireRole('admin'), (req, res) => {
   res.json({ ok: true, user: req.user });
 });
 

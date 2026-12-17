@@ -90,16 +90,16 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = useCallback(async ({ email, password, rememberMe = true }) => {
-    const data = await loginRequest({ email, password });
+  const login = useCallback(async ({ email, password, role, rememberMe = true }) => {
+    const data = await loginRequest({ email, password, role });
     persistSession(data.token, data.user, rememberMe);
     setToken(data.token);
     setUser(data.user);
     return data.user;
   }, []);
 
-  const register = useCallback(async ({ fullName, email, password, role }) => {
-    const data = await registerRequest({ fullName, email, password, role });
+  const register = useCallback(async ({ fullName, email, password, phone, role }) => {
+    const data = await registerRequest({ fullName, email, password, phone, role });
     persistSession(data.token, data.user, true);
     setToken(data.token);
     setUser(data.user);

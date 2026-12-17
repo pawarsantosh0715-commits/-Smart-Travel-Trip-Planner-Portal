@@ -1,11 +1,18 @@
 import { describe, it, before, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import app from '../src/app.js';
-import { clearInMemoryUsers } from '../src/controllers/authController.js';
+import User from '../src/models/User.js';
+import { requireRole } from '../src/middleware/authMiddleware.js';
 
 let server;
 let baseUrl;
+
+const originalFindOne = User.findOne;
+const originalCreate = User.create;
+const originalFindById = User.findById;
 
 async function request(path, options = {}) {
   const response = await fetch(`${baseUrl}${path}`, {
@@ -16,7 +23,7 @@ async function request(path, options = {}) {
   return { status: response.status, body };
 }
 
-describe('Auth & Protected Route REST API endpoints (Day 5)', () => {
+describe('Auth & Password Security REST API (Day 5)', () => {
   before(async () => {
     server = http.createServer(app);
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -29,103 +36,226 @@ describe('Auth & Protected Route REST API endpoints (Day 5)', () => {
   });
 
   afterEach(() => {
-    clearInMemoryUsers();
+    User.findOne = originalFindOne;
+    User.create = originalCreate;
+    User.findById = originalFindById;
   });
 
-  it('POST /api/auth/register creates user, returns token, and rejects duplicates', async () => {
-    const res = await request('/api/auth/register', {
+  it('POST /api/auth/register hashes password with bcrypt and returns JWT token', async () => {
+    const userId = new mongoose.Types.ObjectId().toString();
+    let savedPayload;
+
+    User.findOne = () => ({ lean: async () => null });
+    User.create = async (payload) => {
+      savedPayload = payload;
+      return {
+        toObject: () => ({
+          _id: userId,
+          ...payload,
+          createdAt: new Date().toISOString(),
+        }),
+      };
+    };
+
+    const { status, body } = await request('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
-        fullName: 'Aarav Sharma',
-        email: 'aarav@example.com',
-        password: 'password123',
-      }),
-    });
-
-    assert.equal(res.status, 201);
-    assert.ok(res.body.token);
-    assert.equal(res.body.user.email, 'aarav@example.com');
-    assert.equal(res.body.user.role, 'customer');
-
-    const dup = await request('/api/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({
-        fullName: 'Aarav Sharma',
-        email: 'aarav@example.com',
-        password: 'password123',
-      }),
-    });
-    assert.equal(dup.status, 409);
-  });
-
-  it('POST /api/auth/login verifies credentials and GET /api/auth/me enforces Bearer token', async () => {
-    await request('/api/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({
-        fullName: 'Priya Patel',
-        email: 'priya@example.com',
-        password: 'secret123',
-      }),
-    });
-
-    const badLogin = await request('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({
-        email: 'priya@example.com',
-        password: 'wrongpassword',
-      }),
-    });
-    assert.equal(badLogin.status, 401);
-
-    const loginRes = await request('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({
-        email: 'priya@example.com',
-        password: 'secret123',
-      }),
-    });
-    assert.equal(loginRes.status, 200);
-    assert.ok(loginRes.body.token);
-
-    const unauth = await request('/api/auth/me');
-    assert.equal(unauth.status, 401);
-
-    const meRes = await request('/api/auth/me', {
-      headers: { Authorization: `Bearer ${loginRes.body.token}` },
-    });
-    assert.equal(meRes.status, 200);
-    assert.equal(meRes.body.user.email, 'priya@example.com');
-  });
-
-  it('GET /api/auth/admin-check enforces admin role', async () => {
-    const custRes = await request('/api/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({
-        fullName: 'Customer User',
-        email: 'cust@example.com',
-        password: 'password123',
-      }),
-    });
-
-    const forbidden = await request('/api/auth/admin-check', {
-      headers: { Authorization: `Bearer ${custRes.body.token}` },
-    });
-    assert.equal(forbidden.status, 403);
-
-    const adminRes = await request('/api/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({
-        fullName: 'Admin User',
-        email: 'admin@example.com',
-        password: 'password123',
+        fullName: 'Jash Narola',
+        email: 'Jash@Example.com',
+        password: 'strongPassword123',
+        phone: '9876543210',
         role: 'admin',
       }),
     });
 
-    const allowed = await request('/api/auth/admin-check', {
-      headers: { Authorization: `Bearer ${adminRes.body.token}` },
+    assert.equal(status, 201);
+    assert.ok(body.token);
+    assert.equal(body.user.email, 'jash@example.com');
+    assert.equal(body.user.role, 'admin');
+    assert.equal(body.user.passwordHash, undefined);
+    assert.notEqual(savedPayload.passwordHash, 'strongPassword123');
+    assert.equal(
+      await bcrypt.compare('strongPassword123', savedPayload.passwordHash),
+      true
+    );
+  });
+
+  it('POST /api/auth/register rejects duplicate email (409) and invalid inputs (400)', async () => {
+    User.findOne = () => ({
+      lean: async () => ({ _id: '1', email: 'existing@example.com' }),
     });
-    assert.equal(allowed.status, 200);
-    assert.equal(allowed.body.ok, true);
+
+    const conflict = await request('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        fullName: 'Existing User',
+        email: 'existing@example.com',
+        password: 'password123',
+      }),
+    });
+    assert.equal(conflict.status, 409);
+
+    const invalidPayloads = [
+      { fullName: 'A', email: 'a@b.com', password: 'password123' },
+      { fullName: 'Valid Name', email: 'bad-email', password: 'password123' },
+      { fullName: 'Valid Name', email: 'valid@example.com', password: '123' },
+      {
+        fullName: 'Valid Name',
+        email: 'valid@example.com',
+        password: 'password123',
+        phone: '1234567890123456',
+      },
+    ];
+
+    for (const payload of invalidPayloads) {
+      const { status, body } = await request('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      assert.equal(status, 400);
+      assert.ok(body.message);
+    }
+  });
+
+  it('POST /api/auth/login verifies bcrypt hash and rejects wrong credentials', async () => {
+    const userId = new mongoose.Types.ObjectId().toString();
+    const passwordHash = await bcrypt.hash('secretPass99', 10);
+
+    User.findOne = () => ({
+      lean: async () => ({
+        _id: userId,
+        fullName: 'Traveler One',
+        email: 'traveler@example.com',
+        passwordHash,
+        role: 'customer',
+      }),
+    });
+
+    const okRes = await request('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: 'traveler@example.com',
+        password: 'secretPass99',
+      }),
+    });
+    assert.equal(okRes.status, 200);
+    assert.ok(okRes.body.token);
+    assert.equal(okRes.body.user.email, 'traveler@example.com');
+    assert.equal(okRes.body.user.passwordHash, undefined);
+
+    const wrongRole = await request('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: 'traveler@example.com',
+        password: 'secretPass99',
+        role: 'admin',
+      }),
+    });
+    assert.equal(wrongRole.status, 403);
+
+    const wrongPass = await request('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: 'traveler@example.com',
+        password: 'wrongPassword',
+      }),
+    });
+    assert.equal(wrongPass.status, 401);
+
+    User.findOne = () => ({ lean: async () => null });
+    const unknownEmail = await request('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: 'nobody@example.com',
+        password: 'secretPass99',
+      }),
+    });
+    assert.equal(unknownEmail.status, 401);
+  });
+
+  it('GET /api/auth/verify and /api/auth/me enforce Bearer JWT verification', async () => {
+    const missingToken = await request('/api/auth/verify');
+    assert.equal(missingToken.status, 401);
+
+    const invalidToken = await request('/api/auth/me', {
+      headers: { Authorization: 'Bearer invalid.jwt.token' },
+    });
+    assert.equal(invalidToken.status, 401);
+
+    const userId = new mongoose.Types.ObjectId().toString();
+    const passwordHash = await bcrypt.hash('myPass123', 10);
+
+    User.findOne = () => ({
+      lean: async () => ({
+        _id: userId,
+        fullName: 'Verified User',
+        email: 'verified@example.com',
+        passwordHash,
+        role: 'customer',
+      }),
+    });
+
+    const loginRes = await request('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: 'verified@example.com',
+        password: 'myPass123',
+      }),
+    });
+    const token = loginRes.body.token;
+
+    const verifyRes = await request('/api/auth/verify', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(verifyRes.status, 200);
+    assert.equal(verifyRes.body.valid, true);
+    assert.equal(verifyRes.body.user.userId, userId);
+
+    User.findById = () => ({
+      select: () => ({
+        lean: async () => ({
+          _id: userId,
+          fullName: 'Verified User',
+          email: 'verified@example.com',
+          role: 'customer',
+        }),
+      }),
+    });
+
+    const meRes = await request('/api/auth/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(meRes.status, 200);
+    assert.equal(meRes.body.user.email, 'verified@example.com');
+  });
+
+  it('requireRole middleware blocks unauthorized roles with 403', () => {
+    const guard = requireRole('admin');
+    let statusCalled;
+    let nextCalled = false;
+
+    guard(
+      { user: { role: 'customer' } },
+      {
+        status(code) {
+          statusCalled = code;
+          return { json: () => {} };
+        },
+      },
+      () => {
+        nextCalled = true;
+      }
+    );
+    assert.equal(statusCalled, 403);
+    assert.equal(nextCalled, false);
+
+    guard(
+      { user: { role: 'admin' } },
+      { status: () => ({ json: () => {} }) },
+      () => {
+        nextCalled = true;
+      }
+    );
+    assert.equal(nextCalled, true);
   });
 });

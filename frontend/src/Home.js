@@ -94,7 +94,7 @@ function Home() {
           </p>
 
           <div className="hero-buttons">
-            <Link to="/destinations" className="primary-btn">
+            <Link to="/login" className="primary-btn">
               Explore Destinations <ArrowRight size={18} />
             </Link>
 

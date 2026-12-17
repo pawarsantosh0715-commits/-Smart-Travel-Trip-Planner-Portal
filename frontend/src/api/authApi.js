@@ -1,10 +1,14 @@
 const API_BASE_URL = (process.env.REACT_APP_API_URL || "").replace(/\/$/, "");
 
-export async function loginRequest({ email, password }) {
+export async function loginRequest({ email, password, role }) {
   const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({
+      email,
+      password,
+      ...(role ? { role } : {}),
+    }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -13,11 +17,17 @@ export async function loginRequest({ email, password }) {
   return data;
 }
 
-export async function registerRequest({ fullName, email, password, role }) {
+export async function registerRequest({ fullName, email, password, phone, role }) {
   const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ fullName, email, password, role }),
+    body: JSON.stringify({
+      fullName,
+      email,
+      password,
+      ...(phone ? { phone } : {}),
+      role,
+    }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {

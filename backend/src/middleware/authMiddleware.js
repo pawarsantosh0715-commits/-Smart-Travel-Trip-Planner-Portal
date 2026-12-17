@@ -1,34 +1,52 @@
-import { verifyAuthToken } from '../controllers/authController.js';
+import jwt from 'jsonwebtoken';
 
-export function requireAuth(req, res, next) {
-  const authHeader = req.headers.authorization || '';
-  const [scheme, token] = authHeader.split(' ');
-
-  if (scheme !== 'Bearer' || !token) {
-    return res.status(401).json({ message: 'Authentication required' });
-  }
-
-  const decoded = verifyAuthToken(token);
-  if (!decoded) {
-    return res.status(401).json({ message: 'Invalid or expired token' });
-  }
-
-  req.user = {
-    id: decoded.sub,
-    email: decoded.email,
-    fullName: decoded.fullName,
-    role: decoded.role || 'customer',
-  };
-  return next();
+export function getJwtSecret() {
+  return process.env.JWT_SECRET || 'smart_travel_dev_jwt_secret';
 }
 
-export function requireRole(...allowedRoles) {
+export function signAuthToken(user) {
+  const payload = {
+    userId: String(user._id),
+    email: user.email,
+    role: user.role || 'customer',
+    fullName: user.fullName,
+  };
+
+  return jwt.sign(payload, getJwtSecret(), {
+    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  });
+}
+
+/**
+ * Express middleware to verify Bearer JWT token and attach `req.user`.
+ */
+export function authenticateToken(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ message: 'Authorization token required' });
+  }
+
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    return res.status(401).json({ message: 'Authorization token required' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, getJwtSecret());
+    req.user = decoded;
+    return next();
+  } catch {
+    return res.status(401).json({ message: 'Invalid or expired token' });
+  }
+}
+
+/**
+ * Role-based authorization guard (e.g. `requireRole('admin')`).
+ */
+export function requireRole(...roles) {
   return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({ message: 'Authentication required' });
-    }
-    if (!allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({ message: 'Forbidden: insufficient permissions' });
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({ message: 'Insufficient permissions' });
     }
     return next();
   };

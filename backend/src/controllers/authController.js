@@ -1,200 +1,169 @@
-import crypto from 'node:crypto';
-import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import { signAuthToken } from '../middleware/authMiddleware.js';
 
-const TOKEN_SECRET =
-  process.env.JWT_SECRET || 'smart_travel_portal_dev_secret_key';
-const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_ROLES = ['customer', 'admin'];
+const BCRYPT_SALT_ROUNDS = 10;
 
-// In-memory fallback store used when MongoDB is not connected (e.g. local dev without DB)
-const inMemoryUsers = new Map();
-
-function base64UrlEncode(input) {
-  return Buffer.from(input)
-    .toString('base64')
-    .replace(/=/g, '')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_');
-}
-
-function base64UrlDecode(input) {
-  const padded = input.replace(/-/g, '+').replace(/_/g, '/');
-  const padLength = (4 - (padded.length % 4)) % 4;
-  return Buffer.from(padded + '='.repeat(padLength), 'base64').toString('utf8');
-}
-
-export function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${derived}`;
-}
-
-export function verifyPassword(password, storedHash) {
-  if (!storedHash || !storedHash.includes(':')) return false;
-  const [salt, keyHex] = storedHash.split(':');
-  const keyBuffer = Buffer.from(keyHex, 'hex');
-  const derivedBuffer = crypto.scryptSync(password, salt, 64);
-  if (keyBuffer.length !== derivedBuffer.length) return false;
-  return crypto.timingSafeEqual(keyBuffer, derivedBuffer);
-}
-
-export function signAuthToken(user) {
-  const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-  const now = Math.floor(Date.now() / 1000);
-  const payload = base64UrlEncode(
-    JSON.stringify({
-      sub: String(user.id || user._id),
-      email: user.email,
-      fullName: user.fullName,
-      role: user.role,
-      iat: now,
-      exp: now + TOKEN_TTL_SECONDS,
-    })
-  );
-  const signature = crypto
-    .createHmac('sha256', TOKEN_SECRET)
-    .update(`${header}.${payload}`)
-    .digest('base64')
-    .replace(/=/g, '')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_');
-
-  return `${header}.${payload}.${signature}`;
-}
-
-export function verifyAuthToken(token) {
-  const parts = String(token || '').split('.');
-  if (parts.length !== 3) return null;
-
-  const [header, payload, signature] = parts;
-  const expectedSig = crypto
-    .createHmac('sha256', TOKEN_SECRET)
-    .update(`${header}.${payload}`)
-    .digest('base64')
-    .replace(/=/g, '')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_');
-
-  const sigBuf = Buffer.from(signature);
-  const expBuf = Buffer.from(expectedSig);
-  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-    return null;
-  }
-
-  try {
-    const decoded = JSON.parse(base64UrlDecode(payload));
-    const now = Math.floor(Date.now() / 1000);
-    if (!decoded.exp || decoded.exp < now) return null;
-    return decoded;
-  } catch {
-    return null;
+class HttpError extends Error {
+  constructor(statusCode, message) {
+    super(message);
+    this.statusCode = statusCode;
   }
 }
 
 function sanitizeUser(user) {
   return {
-    id: String(user._id || user.id),
+    _id: user._id,
     fullName: user.fullName,
     email: user.email,
-    role: user.role || 'customer',
+    phone: user.phone ?? null,
+    role: user.role,
+    createdAt: user.createdAt,
   };
 }
 
-function isDbConnected() {
-  return mongoose.connection.readyState === 1;
-}
-
-export function clearInMemoryUsers() {
-  inMemoryUsers.clear();
-}
-
-export async function registerUser(req, res, next) {
+/**
+ * POST /api/auth/register
+ * Register a new traveler account with bcrypt password hashing and return a JWT token.
+ */
+export async function register(req, res, next) {
   try {
-    const { fullName, name, email, password, role } = req.body ?? {};
-    const resolvedName = String(fullName ?? name ?? '').trim();
-    const resolvedEmail = String(email ?? '').trim().toLowerCase();
-    const resolvedPassword = String(password ?? '');
+    const body = req.body ?? {};
+    const rawName = body.fullName ?? body.name;
+    const fullName = typeof rawName === 'string' ? rawName.trim() : '';
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    const phone = typeof body.phone === 'string' ? body.phone.trim() : undefined;
+    const role = body.role ? String(body.role).trim().toLowerCase() : 'customer';
 
-    if (!resolvedName) {
-      return res.status(400).json({ message: 'Full name is required' });
-    }
-    if (!resolvedEmail || !resolvedEmail.includes('@')) {
-      return res.status(400).json({ message: 'Valid email is required' });
-    }
-    if (resolvedPassword.length < 6) {
-      return res
-        .status(400)
-        .json({ message: 'Password must be at least 6 characters' });
+    if (!ALLOWED_ROLES.includes(role)) {
+      throw new HttpError(400, `role must be one of: ${ALLOWED_ROLES.join(', ')}`);
     }
 
-    const safeRole = role === 'admin' ? 'admin' : 'customer';
-    const passwordHash = hashPassword(resolvedPassword);
-
-    if (isDbConnected()) {
-      const existing = await User.findOne({ email: resolvedEmail }).lean();
-      if (existing) {
-        return res.status(409).json({ message: 'Email is already registered' });
-      }
-      const created = await User.create({
-        fullName: resolvedName,
-        email: resolvedEmail,
-        passwordHash,
-        role: safeRole,
-      });
-      const user = sanitizeUser(created);
-      const token = signAuthToken(user);
-      return res.status(201).json({ token, user });
+    if (!fullName || fullName.length < 2) {
+      throw new HttpError(400, 'fullName must be at least 2 characters');
+    }
+    if (fullName.length > 100) {
+      throw new HttpError(400, 'fullName cannot exceed 100 characters');
+    }
+    if (!email || !EMAIL_REGEX.test(email)) {
+      throw new HttpError(400, 'A valid email address is required');
+    }
+    if (email.length > 120) {
+      throw new HttpError(400, 'email cannot exceed 120 characters');
+    }
+    if (!password || password.length < 6) {
+      throw new HttpError(400, 'password must be at least 6 characters');
+    }
+    if (phone !== undefined && phone.length > 15) {
+      throw new HttpError(400, 'phone cannot exceed 15 characters');
     }
 
-    if (inMemoryUsers.has(resolvedEmail)) {
-      return res.status(409).json({ message: 'Email is already registered' });
+    const existingUser = await User.findOne({ email }).lean();
+    if (existingUser) {
+      throw new HttpError(409, 'An account with this email already exists');
     }
-    const created = {
-      id: crypto.randomUUID(),
-      fullName: resolvedName,
-      email: resolvedEmail,
+
+    const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+
+    const createdUser = await User.create({
+      fullName,
+      email,
       passwordHash,
-      role: safeRole,
-    };
-    inMemoryUsers.set(resolvedEmail, created);
-    const user = sanitizeUser(created);
-    const token = signAuthToken(user);
-    return res.status(201).json({ token, user });
+      ...(phone ? { phone } : {}),
+      role,
+    });
+
+    const userObj = createdUser.toObject ? createdUser.toObject() : createdUser;
+    const token = signAuthToken(userObj);
+
+    res.status(201).json({
+      message: 'User registered successfully',
+      token,
+      user: sanitizeUser(userObj),
+    });
   } catch (error) {
-    return next(error);
+    next(error);
   }
 }
 
-export async function loginUser(req, res, next) {
+/**
+ * POST /api/auth/login
+ * Authenticate user credentials with bcrypt and return a signed JWT token.
+ */
+export async function login(req, res, next) {
   try {
-    const resolvedEmail = String(req.body?.email ?? '').trim().toLowerCase();
-    const resolvedPassword = String(req.body?.password ?? '');
+    const body = req.body ?? {};
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    const requestedRole = body.role ? String(body.role).trim().toLowerCase() : undefined;
 
-    if (!resolvedEmail || !resolvedPassword) {
-      return res
-        .status(400)
-        .json({ message: 'Email and password are required' });
+    if (requestedRole && !ALLOWED_ROLES.includes(requestedRole)) {
+      throw new HttpError(400, `role must be one of: ${ALLOWED_ROLES.join(', ')}`);
     }
 
-    let record = null;
-    if (isDbConnected()) {
-      record = await User.findOne({ email: resolvedEmail }).lean();
-    } else {
-      record = inMemoryUsers.get(resolvedEmail) || null;
+    if (!email || !EMAIL_REGEX.test(email)) {
+      throw new HttpError(400, 'A valid email address is required');
+    }
+    if (!password) {
+      throw new HttpError(400, 'password is required');
     }
 
-    if (!record || !verifyPassword(resolvedPassword, record.passwordHash)) {
-      return res.status(401).json({ message: 'Invalid email or password' });
+    const user = await User.findOne({ email }).lean();
+    if (!user) {
+      throw new HttpError(401, 'Invalid email or password');
     }
 
-    const user = sanitizeUser(record);
+    const isMatch = await bcrypt.compare(password, user.passwordHash);
+    if (!isMatch) {
+      throw new HttpError(401, 'Invalid email or password');
+    }
+
+    if (requestedRole && user.role !== requestedRole) {
+      throw new HttpError(403, `This account is registered as ${user.role}, not ${requestedRole}`);
+    }
+
     const token = signAuthToken(user);
-    return res.json({ token, user });
+
+    res.json({
+      message: 'Login successful',
+      token,
+      user: sanitizeUser(user),
+    });
   } catch (error) {
-    return next(error);
+    next(error);
   }
 }
 
-export function getCurrentUser(req, res) {
-  return res.json({ user: req.user });
+/**
+ * GET /api/auth/me
+ * Return the authenticated user's profile (excluding passwordHash).
+ */
+export async function getProfile(req, res, next) {
+  try {
+    const user = await User.findById(req.user.userId)
+      .select('-passwordHash')
+      .lean();
+
+    if (!user) {
+      throw new HttpError(404, 'User not found');
+    }
+
+    res.json({ user: sanitizeUser(user) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * GET /api/auth/verify
+ * Verify that the caller's JWT session token is valid.
+ */
+export function verifySession(req, res) {
+  res.json({
+    valid: true,
+    user: req.user,
+  });
 }

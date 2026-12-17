@@ -1,8 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Mail, Lock, Eye, EyeOff, Plane } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, RefreshCw, User, Shield } from "lucide-react";
 import { useAuth } from "./context/AuthContext";
 import "./Login.css";
+
+function generateCaptcha() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 6; i += 1) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
 
 function Login() {
   const { login, isAuthenticated, user } = useAuth();
@@ -10,10 +19,12 @@ function Login() {
   const location = useLocation();
 
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  const [captchaCode, setCaptchaCode] = useState(() => generateCaptcha());
+  const [captchaInput, setCaptchaInput] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
+    role: "customer",
     email: "",
     password: "",
   });
@@ -33,83 +44,91 @@ function Login() {
     if (error) setError("");
   };
 
+  const refreshCaptcha = () => {
+    setCaptchaCode(generateCaptcha());
+    setCaptchaInput("");
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    setSubmitting(true);
 
+    if (captchaInput.trim().toUpperCase() !== captchaCode) {
+      setError("Invalid captcha code. Please try again.");
+      refreshCaptcha();
+      return;
+    }
+
+    setLoading(true);
     try {
       const loggedInUser = await login({
         email: formData.email,
         password: formData.password,
-        rememberMe,
+        role: formData.role,
+        rememberMe: true,
       });
       const target =
         location.state?.from?.pathname ||
         (loggedInUser.role === "admin" ? "/admin" : "/dashboard");
       navigate(target, { replace: true });
     } catch (err) {
-      setError(err.message || "Invalid email or password");
+      setError(err.message || "Unable to login. Please try again.");
+      refreshCaptcha();
     } finally {
-      setSubmitting(false);
+      setLoading(false);
     }
   };
 
   return (
     <div className="auth-page">
-      <div className="auth-decoration auth-decoration-one"></div>
-      <div className="auth-decoration auth-decoration-two"></div>
+      <div className="auth-card auth-card-compact">
+        <Link to="/" className="auth-back-link">
+          <ArrowLeft size={15} /> Go to Dashboard
+        </Link>
 
-      <div className="auth-card">
         <div className="auth-heading">
-          <div className="auth-icon"><Plane size={27} /></div>
-          <span className="auth-brand">Smart<span>Travels</span></span>
-          <p className="auth-tagline">YOUR JOURNEY STARTS HERE</p>
-          <h1>Welcome <span>Back.</span></h1>
-          <p className="auth-description">
-            Sign in to continue exploring beautiful destinations and
-            planning your next adventure.
-          </p>
+          <div className="auth-brand-row">
+            <img src="/logo.png" alt="SmartTravels Logo" className="auth-logo-img" />
+            <span className="auth-brand">
+              Smart<span>Travels</span>
+            </span>
+          </div>
+          <h1 className="auth-subtitle">Login to Your Account</h1>
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form">
-          {error && (
-            <div
-              role="alert"
-              style={{
-                background: "#fef2f2",
-                color: "#991b1b",
-                border: "1px solid #fecaca",
-                borderRadius: "10px",
-                padding: "10px 12px",
-                fontSize: "13px",
-                marginBottom: "14px",
-              }}
+          <div className="role-switcher" role="group" aria-label="Select role">
+            <button
+              type="button"
+              className={`role-pill ${formData.role === "customer" ? "active" : ""}`}
+              onClick={() => setFormData((prev) => ({ ...prev, role: "customer" }))}
             >
-              {error}
-            </div>
-          )}
-
-          <label>Email Address</label>
-          <div className="auth-input-wrap">
-            <Mail size={19} />
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
+              <User size={15} /> Traveler
+            </button>
+            <button
+              type="button"
+              className={`role-pill ${formData.role === "admin" ? "active" : ""}`}
+              onClick={() => setFormData((prev) => ({ ...prev, role: "admin" }))}
+            >
+              <Shield size={15} /> Admin
+            </button>
           </div>
 
-          <label>Password</label>
+          <input
+            type="email"
+            name="email"
+            className="auth-plain-input"
+            placeholder="Email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
+
           <div className="auth-input-wrap">
-            <Lock size={19} />
             <input
               type={showPassword ? "text" : "password"}
               name="password"
-              placeholder="Enter your password"
+              placeholder="Password"
               value={formData.password}
               onChange={handleChange}
               required
@@ -120,34 +139,48 @@ function Login() {
               onClick={() => setShowPassword(!showPassword)}
               aria-label="Toggle password visibility"
             >
-              {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
 
-          <div className="auth-options">
-            <label className="remember-option">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-              />{" "}
-              Remember me
-            </label>
-            <Link to="/forgot-password">Forgot password?</Link>
+          <div className="captcha-header">
+            <span>CAPTCHA VERIFICATION</span>
+            <small>Case-insensitive</small>
           </div>
 
-          <button type="submit" className="auth-submit" disabled={submitting}>
-            {submitting ? "Signing in..." : "Login to Account"}
+          <div className="captcha-row">
+            <div className="captcha-box" aria-label="Captcha code">
+              {captchaCode.split("").join(" ")}
+            </div>
+            <button
+              type="button"
+              className="captcha-refresh"
+              onClick={refreshCaptcha}
+              aria-label="Refresh captcha"
+            >
+              <RefreshCw size={16} />
+            </button>
+          </div>
+
+          <input
+            type="text"
+            className="auth-plain-input"
+            placeholder="ENTER CAPTCHA CODE ABOVE"
+            value={captchaInput}
+            onChange={(e) => setCaptchaInput(e.target.value)}
+            required
+          />
+
+          {error && <p className="auth-error">{error}</p>}
+
+          <button type="submit" className="auth-submit" disabled={loading}>
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
         <p className="auth-switch">
-          Don't have an account? <Link to="/register">Create Account</Link>
+          Don't have an account? <Link to="/register">Register here</Link>
         </p>
-
-        <div className="auth-footer-note">
-          <span></span> Explore the world with SmartTravels <span></span>
-        </div>
       </div>
     </div>
   );

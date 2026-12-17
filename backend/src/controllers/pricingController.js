@@ -185,7 +185,7 @@ export async function checkPackageAvailability({
  */
 export async function calculatePricing(req, res, next) {
   try {
-    const body = req.body ?? {};
+    const body = req.method === 'GET' ? req.query ?? {} : req.body ?? {};
     const { packageId } = body;
 
     if (!packageId) {
@@ -207,7 +207,11 @@ export async function calculatePricing(req, res, next) {
       );
     }
 
-    const cabAddon = body.cabAddon === undefined ? false : body.cabAddon;
+    let cabAddon = body.cabAddon === undefined ? false : body.cabAddon;
+    if (req.method === 'GET' && typeof cabAddon === 'string') {
+      if (cabAddon === 'true') cabAddon = true;
+      else if (cabAddon === 'false') cabAddon = false;
+    }
     if (typeof cabAddon !== 'boolean') {
       throw new HttpError(400, 'cabAddon must be a boolean');
     }
