@@ -1,20 +1,31 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Plane, Menu, X } from "lucide-react";
+import { Menu, X, Sun, Moon } from "lucide-react";
 import "./Navbar.css";
 
 function Navbar() {
-  const [menuOpen, setMenuOpen] = React.useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(
+    () => localStorage.getItem("theme") === "dark"
+  );
+
+  useEffect(() => {
+    const theme = darkMode ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
+  }, [darkMode]);
 
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <nav className="navbar">
       <Link to="/" className="navbar-logo" onClick={closeMenu}>
-        <span className="logo-icon">
-  <Plane size={23} />
-</span>
+        <img
+          src="/logo.png"
+          alt="SmartTravels Logo"
+          style={{ height: "34px", width: "auto", objectFit: "contain" }}
+        />
         <span>Smart<span className="logo-highlight">Travels</span></span>
       </Link>
 
@@ -41,6 +52,21 @@ function Navbar() {
           <Link to="/register" className="navbar-register" onClick={closeMenu}>
             Get Started
           </Link>
+          <button
+            type="button"
+            className={`theme-toggle ${darkMode ? "is-dark" : ""}`}
+            onClick={() => setDarkMode((prev) => !prev)}
+            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+            title={darkMode ? "Light mode" : "Dark mode"}
+          >
+            <span className="theme-toggle-thumb">
+              {darkMode ? (
+                <Moon size={13} fill="currentColor" strokeWidth={1.5} />
+              ) : (
+                <Sun size={13} fill="currentColor" strokeWidth={2} />
+              )}
+            </span>
+          </button>
         </div>
       </div>
     </nav>

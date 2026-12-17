@@ -5,9 +5,290 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+}
+
+/* Light Theme Subtle Mint-Teal Rings */
+html:not([data-theme="dark"]) body,
+html:not([data-theme="dark"]) .travel-home,
+html:not([data-theme="dark"]) .home-page,
+html:not([data-theme="dark"]) .destinations-page,
+html:not([data-theme="dark"]) .tour-packages-page,
+html:not([data-theme="dark"]) .packages-page,
+html:not([data-theme="dark"]) .planner-page,
+html:not([data-theme="dark"]) .builder-page,
+html:not([data-theme="dark"]) .login-page,
+html:not([data-theme="dark"]) .register-page {
+  background-color: #f6fbfa;
+  background-image:
+    radial-gradient(circle 420px at 14% 22%, transparent 46%, rgba(14, 170, 154, 0.13) 63%, rgba(92, 232, 213, 0.08) 73%, transparent 85%),
+    radial-gradient(circle 460px at 86% 30%, transparent 46%, rgba(14, 170, 154, 0.12) 63%, rgba(92, 232, 213, 0.07) 73%, transparent 85%),
+    radial-gradient(circle 380px at 24% 82%, transparent 48%, rgba(14, 170, 154, 0.09) 65%, transparent 84%);
+  background-attachment: fixed;
+}
+
+/* ==========================================
+   DEEP NAVY-BLACK DARK THEME (Hotel Sphere style)
+   ========================================== */
+html[data-theme="dark"] body,
+html[data-theme="dark"] .travel-home,
+html[data-theme="dark"] .home-page,
+html[data-theme="dark"] .destinations-page,
+html[data-theme="dark"] .tour-packages-page,
+html[data-theme="dark"] .packages-page,
+html[data-theme="dark"] .planner-page,
+html[data-theme="dark"] .builder-page,
+html[data-theme="dark"] .login-page,
+html[data-theme="dark"] .register-page {
+  background-color: #030709;
+  background-image:
+    radial-gradient(circle 420px at 14% 22%, transparent 46%, rgba(92, 232, 213, 0.2) 63%, rgba(14, 170, 154, 0.09) 73%, transparent 85%),
+    radial-gradient(circle 460px at 86% 30%, transparent 46%, rgba(14, 170, 154, 0.22) 63%, rgba(92, 232, 213, 0.08) 73%, transparent 85%),
+    radial-gradient(circle 380px at 24% 82%, transparent 48%, rgba(92, 232, 213, 0.14) 65%, transparent 84%);
+  background-attachment: fixed;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .destinations-page {
+  padding-top: 155px;
+}
+
+html[data-theme="dark"] nav.navbar {
+  background: rgba(10, 16, 30, 0.82);
+  border-color: rgba(148, 163, 184, 0.2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Cards, Forms & Sidebars */
+html[data-theme="dark"] .filter-sidebar,
+html[data-theme="dark"] .package-card,
+html[data-theme="dark"] .tour-package-card,
+html[data-theme="dark"] .destination-card,
+html[data-theme="dark"] .feature-card,
+html[data-theme="dark"] .testimonial-card,
+html[data-theme="dark"] .stat-item,
+html[data-theme="dark"] .planner-form,
+html[data-theme="dark"] .planner-card,
+html[data-theme="dark"] .planner-summary,
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .itinerary-card,
+html[data-theme="dark"] .day-card,
+html[data-theme="dark"] .login-container,
+html[data-theme="dark"] .login-form-box,
+html[data-theme="dark"] .register-form-box {
+  background: #0f172a !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  color: #e2e8f0;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .stats-section,
+html[data-theme="dark"] .packages-section,
+html[data-theme="dark"] .planner-section,
+html[data-theme="dark"] .features-section,
+html[data-theme="dark"] .testimonial-section,
+html[data-theme="dark"] .newsletter-section {
+  background: transparent !important;
+}
+
+html[data-theme="dark"] .feature-icon {
+  background: rgba(92, 232, 213, 0.12) !important;
+  color: #5ce8d5 !important;
+}
+
+html[data-theme="dark"] .destination-image {
+  background: #131c2e;
+}
+
+html[data-theme="dark"] .destination-card-bottom,
+html[data-theme="dark"] .planner-form-heading,
+html[data-theme="dark"] .package-info .package-bottom,
+html[data-theme="dark"] .filter-heading {
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+/* Destinations Search Bar & Filter Pills */
+html[data-theme="dark"] .destination-search {
+  background: #0f172a;
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  color: #5ce8d5;
+}
+
+html[data-theme="dark"] .destination-search input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .destination-search input::placeholder {
+  color: #64748b;
+}
+
+html[data-theme="dark"] .destination-filters button {
+  background: #0f172a;
+  border-color: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .destination-filters button:hover,
+html[data-theme="dark"] .destination-filters button.filter-active {
+  background: #0eaa9a;
+  border-color: #0eaa9a;
+  color: #041e26;
+}
+
+/* Planner Interactive Pickers */
+html[data-theme="dark"] .dest-option-chip,
+html[data-theme="dark"] .budget-tier-card,
+html[data-theme="dark"] .trip-type-card,
+html[data-theme="dark"] .dest-filter-pill {
+  background: #131c2e;
+  border-color: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .dest-option-chip:hover,
+html[data-theme="dark"] .budget-tier-card:hover,
+html[data-theme="dark"] .trip-type-card:hover,
+html[data-theme="dark"] .dest-filter-pill:hover {
+  background: #18253b;
+  border-color: #5ce8d5;
+}
+
+html[data-theme="dark"] .dest-option-chip.selected,
+html[data-theme="dark"] .budget-tier-card.selected,
+html[data-theme="dark"] .trip-type-card.selected,
+html[data-theme="dark"] .dest-filter-pill.active {
+  background: rgba(92, 232, 213, 0.14);
+  border-color: #5ce8d5;
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(92, 232, 213, 0.2);
+}
+
+html[data-theme="dark"] .budget-tier-label,
+html[data-theme="dark"] .planner-field label svg,
+html[data-theme="dark"] .destination-card-bottom strong {
+  color: #5ce8d5;
+}
+
+html[data-theme="dark"] .dest-chip-meta {
+  color: #94a3b8;
+}
+
+/* Typography */
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] .destination-heading h1,
+html[data-theme="dark"] .destination-section-top h2,
+html[data-theme="dark"] .destination-title-row h3,
+html[data-theme="dark"] .results-info strong,
+html[data-theme="dark"] .package-price h4 {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .destination-heading > p,
+html[data-theme="dark"] .destination-title-row p,
+html[data-theme="dark"] .destination-card-bottom small,
+html[data-theme="dark"] .planner-intro p,
+html[data-theme="dark"] .planner-form-heading p,
+html[data-theme="dark"] .packages-header p,
+html[data-theme="dark"] .package-info p,
+html[data-theme="dark"] .duration-option,
+html[data-theme="dark"] .results-info p,
+html[data-theme="dark"] .planner-field label,
+html[data-theme="dark"] label {
+  color: #94a3b8;
+}
+
+/* Inputs & Controls */
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-select,
+html[data-theme="dark"] .filter-toggle {
+  background-color: #131c2e;
+  border-color: rgba(148, 163, 184, 0.2);
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+  background-color: #172338;
+  border-color: #5ce8d5;
+  box-shadow: 0 0 0 3px rgba(92, 232, 213, 0.15);
+}
+
+html[data-theme="dark"] .dest-clear-btn {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+/* Footer */
+html[data-theme="dark"] .footer {
+  background: linear-gradient(180deg, #070c18 0%, #050914 100%);
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.hero-section {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000000 78%,
+    rgba(0, 0, 0, 0.65) 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000000 78%,
+    rgba(0, 0, 0, 0.65) 90%,
+    transparent 100%
+  );
+}
+
+.hero-section .hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* ==========================================
+   SMOOTH SCROLL-REVEAL ANIMATIONS
+   ========================================== */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.planner-content.reveal-on-scroll {
+  transform: translateX(-28px);
+}
+
+.planner-image.reveal-on-scroll {
+  transform: translateX(28px) scale(0.97);
+}
+
+.reveal-on-scroll.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   MapPin,
@@ -12,11 +12,39 @@ import {
   Waves,
   Heart,
   ArrowRight,
-  Sparkles
+  Sparkles,
+  Search,
+  X
 } from "lucide-react";
 import "./Planner.css";
 
+const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:5000";
+
+const FALLBACK_DESTINATIONS = [
+  { name: "Goa", country: "India", category: "Beach", price: 8999, days: 3 },
+  { name: "Dubai", country: "UAE", category: "City", price: 24999, days: 5 },
+  { name: "Manali", country: "India", category: "Mountain", price: 12999, days: 4 },
+  { name: "Bali", country: "Indonesia", category: "Beach", price: 29999, days: 6 },
+  { name: "Kashmir", country: "India", category: "Mountain", price: 15999, days: 5 },
+  { name: "Switzerland", country: "Switzerland", category: "Adventure", price: 49999, days: 7 },
+];
+
+const DEST_CATEGORIES = ["All", "Beach", "Mountain", "City", "Adventure"];
+
+const BUDGET_TIERS = [
+  { label: "Pocket", range: "Under ₹10,000" },
+  { label: "Standard", range: "₹10,000 - ₹25,000" },
+  { label: "Comfort", range: "₹25,000 - ₹50,000" },
+  { label: "Premium", range: "₹50,000 - ₹1,00,000" },
+  { label: "Luxury", range: "Above ₹1,00,000" },
+];
+
 function Planner() {
+  const [destinationOptions, setDestinationOptions] = useState(
+    FALLBACK_DESTINATIONS
+  );
+  const [destSearch, setDestSearch] = useState("");
+  const [destCategory, setDestCategory] = useState("All");
   const [formData, setFormData] = useState({
     destination: "",
     startDate: "",
@@ -27,6 +55,53 @@ function Planner() {
   });
 
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch(`${API_BASE}/api/trips?limit=50`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Failed"))))
+      .then((data) => {
+        const items = (data.trips || [])
+          .filter((trip) => trip.destination?.name)
+          .map((trip) => ({
+            name: trip.destination.name,
+            country: trip.destination.country || "",
+            category: trip.destination.category || "Adventure",
+            price: trip.pricePerPerson,
+            days: trip.durationDays,
+          }));
+        if (items.length > 0) {
+          const unique = [];
+          const seen = new Set();
+          for (const item of items) {
+            if (!seen.has(item.name)) {
+              seen.add(item.name);
+              unique.push(item);
+            }
+          }
+          setDestinationOptions(unique);
+        }
+      })
+      .catch(() => {
+        // Keep fallback destinations if backend is offline
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const filteredDestinations = destinationOptions.filter((item) => {
+    const matchesCategory =
+      destCategory === "All" ||
+      item.category.toLowerCase() === destCategory.toLowerCase();
+    const q = destSearch.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      item.name.toLowerCase().includes(q) ||
+      item.country.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q);
+    return matchesCategory && matchesQuery;
+  });
 
   const handleChange = (e) => {
     setFormData({
@@ -108,14 +183,77 @@ function Planner() {
                 <MapPin size={17} /> Destination
               </label>
 
-              <input
-                type="text"
-                name="destination"
-                placeholder="Where do you want to go?"
-                value={formData.destination}
-                onChange={handleChange}
-                required
-              />
+              <div className="dest-search-wrapper">
+                <Search size={16} className="dest-search-icon" />
+                <input
+                  type="text"
+                  className="dest-search-input"
+                  placeholder="Search destination, country, or vibe (e.g. Goa, Bali)..."
+                  value={destSearch}
+                  onChange={(e) => {
+                    setDestSearch(e.target.value);
+                    setFormData((prev) => ({ ...prev, destination: e.target.value }));
+                  }}
+                />
+                {destSearch && (
+                  <button
+                    type="button"
+                    className="dest-clear-btn"
+                    aria-label="Clear destination search"
+                    onClick={() => {
+                      setDestSearch("");
+                      setFormData((prev) => ({ ...prev, destination: "" }));
+                    }}
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+
+              <div className="dest-filter-pills">
+                {DEST_CATEGORIES.map((cat) => (
+                  <button
+                    type="button"
+                    key={cat}
+                    className={`dest-filter-pill ${destCategory === cat ? "active" : ""}`}
+                    onClick={() => setDestCategory(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              <div className="dest-options-grid">
+                {filteredDestinations.length > 0 ? (
+                  filteredDestinations.map((item) => {
+                    const label =
+                      item.country && item.country !== item.name
+                        ? `${item.name}, ${item.country}`
+                        : item.name;
+                    const isSelected = formData.destination === label;
+                    return (
+                      <button
+                        type="button"
+                        key={item.name}
+                        className={`dest-option-chip ${isSelected ? "selected" : ""}`}
+                        onClick={() => {
+                          setDestSearch(label);
+                          setFormData((prev) => ({ ...prev, destination: label }));
+                        }}
+                      >
+                        <span className="dest-chip-name">{label}</span>
+                        <span className="dest-chip-meta">
+                          {item.category} • {item.days}D
+                        </span>
+                      </button>
+                    );
+                  })
+                ) : (
+                  <span className="dest-empty-msg">
+                    No matching destinations found.
+                  </span>
+                )}
+              </div>
             </div>
 
             <div className="planner-grid">
@@ -169,26 +307,31 @@ function Planner() {
                 </select>
               </div>
 
-              <div className="planner-field">
-                <label>
-                  <Wallet size={17} /> Total Budget
-                </label>
+            </div>
 
-                <select
-                  name="budget"
-                  value={formData.budget}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Select Budget</option>
-                  <option value="Under ₹10,000">Under ₹10,000</option>
-                  <option value="₹10,000 - ₹25,000">₹10,000 - ₹25,000</option>
-                  <option value="₹25,000 - ₹50,000">₹25,000 - ₹50,000</option>
-                  <option value="₹50,000 - ₹1,00,000">₹50,000 - ₹1,00,000</option>
-                  <option value="Above ₹1,00,000">Above ₹1,00,000</option>
-                </select>
+            <div className="planner-field">
+              <label>
+                <Wallet size={17} /> Total Budget
+              </label>
+
+              <div className="budget-tier-grid">
+                {BUDGET_TIERS.map((tier) => {
+                  const isSelected = formData.budget === tier.range;
+                  return (
+                    <button
+                      type="button"
+                      key={tier.range}
+                      className={`budget-tier-card ${isSelected ? "selected" : ""}`}
+                      onClick={() =>
+                        setFormData((prev) => ({ ...prev, budget: tier.range }))
+                      }
+                    >
+                      <span className="budget-tier-label">{tier.label}</span>
+                      <span className="budget-tier-range">{tier.range}</span>
+                    </button>
+                  );
+                })}
               </div>
-
             </div>
 
             <div className="planner-field">

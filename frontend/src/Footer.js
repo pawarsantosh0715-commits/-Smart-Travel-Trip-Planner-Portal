@@ -44,11 +44,11 @@ function Footer() {
         </div>
 
         <div className="footer-column">
-          <h3>Quick Links</h3>
-          <Link to="/login">Login</Link>
-          <Link to="/register">Register</Link>
-          <Link to="/booking">My Bookings</Link>
-          <Link to="/dashboard">Dashboard</Link>
+          <h3>Security &amp; Privacy</h3>
+          <Link to="/privacy-policy">Privacy Policy</Link>
+          <Link to="/terms">Terms &amp; Conditions</Link>
+          <Link to="/security">Data Security</Link>
+          <Link to="/cookie-policy">Cookie Policy</Link>
         </div>
 
         <div className="footer-column footer-contact">

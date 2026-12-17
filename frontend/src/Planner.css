@@ -159,6 +159,160 @@
   background: white;
 }
 
+/* Searchable Destination Picker */
+.dest-search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dest-search-icon {
+  position: absolute;
+  left: 14px;
+  color: #6b888e;
+  pointer-events: none;
+}
+
+.planner-field .dest-search-input {
+  padding-left: 40px;
+  padding-right: 38px;
+}
+
+.dest-clear-btn {
+  position: absolute;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: #e6f0f0;
+  color: #244c56;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.dest-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dest-filter-pill {
+  border: 1px solid #dce9e9;
+  background: #f8fbfb;
+  color: #3b616a;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.dest-filter-pill:hover,
+.dest-filter-pill.active {
+  background: #0baca5;
+  border-color: #0baca5;
+  color: #ffffff;
+}
+
+.dest-options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dest-option-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 12px;
+  border: 1px solid #dce9e9;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #244c56;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.dest-option-chip:hover {
+  border-color: #0baca5;
+  background: #f1fbfb;
+}
+
+.dest-option-chip.selected {
+  border-color: #0baca5;
+  background: #e6f8f7;
+  box-shadow: 0 0 0 2px rgba(11, 172, 165, 0.16);
+}
+
+.dest-chip-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dest-chip-meta {
+  font-size: 11px;
+  color: #6b888e;
+}
+
+.dest-empty-msg {
+  font-size: 13px;
+  color: #829397;
+  padding: 6px 2px;
+}
+
+/* Interactive Budget Tier Cards */
+.budget-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.budget-tier-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px 14px;
+  border: 1px solid #dce9e9;
+  border-radius: 11px;
+  background: #f8fbfb;
+  color: #244c56;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.budget-tier-card:hover {
+  border-color: #0baca5;
+  background: #f1fbfb;
+}
+
+.budget-tier-card.selected {
+  border-color: #0baca5;
+  background: #e6f8f7;
+  box-shadow: 0 0 0 2px rgba(11, 172, 165, 0.16);
+}
+
+.budget-tier-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #0b9c9c;
+}
+
+.budget-tier-range {
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .planner-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));

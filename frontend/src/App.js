@@ -1,6 +1,6 @@
 
-import React from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import React, { useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
 import Navbar from "./Navbar";
 import Footer from "./Footer";
@@ -11,9 +11,47 @@ import Destinations from "./Destinations";
 import Packages from "./Packages";
 import Planner from "./Planner";
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+
+    const targets = document.querySelectorAll(
+      ".stats-section, .home-section, .planner-section, .features-section, .testimonial-section, .newsletter-section, .destination-card, .package-card, .feature-card, .testimonial-card, .planner-content, .planner-image"
+    );
+
+    if (targets.length === 0) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("reveal-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    targets.forEach((el, idx) => {
+      el.classList.remove("reveal-visible");
+      el.classList.add("reveal-on-scroll");
+      el.style.transitionDelay = `${Math.min((idx % 4) * 70, 210)}ms`;
+      observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  return null;
+}
+
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Navbar />
 
       <Routes>
