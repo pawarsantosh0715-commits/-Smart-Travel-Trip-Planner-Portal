@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Menu, X, Sun, Moon } from "lucide-react";
+import { Menu, X, Sun, Moon, LogOut, ChevronDown } from "lucide-react";
 import "./Navbar.css";
 
 function readStoredUser() {
@@ -12,8 +12,16 @@ function readStoredUser() {
   }
 }
 
+function getInitials(name) {
+  if (!name) return "U";
+  const parts = String(name).trim().split(/\s+/);
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [user, setUser] = useState(readStoredUser);
   const [darkMode, setDarkMode] = useState(
     () => localStorage.getItem("theme") === "dark"
@@ -30,6 +38,11 @@ function Navbar() {
     };
   }, []);
 
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setProfileOpen(false);
+  };
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -43,30 +56,30 @@ function Navbar() {
     localStorage.setItem("theme", theme);
   }, [darkMode]);
 
-    const closeMenu = () => setMenuOpen(false);
+  useEffect(() => {
+    if (!menuOpen && !profileOpen) return undefined;
 
-    useEffect(() => {
-      if (!menuOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setProfileOpen(false);
+      }
+    };
 
-      const handleKeyDown = (e) => {
-        if (e.key === "Escape") {
-          setMenuOpen(false);
-        }
-      };
+    const handleClickOutside = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        setMenuOpen(false);
+        setProfileOpen(false);
+      }
+    };
 
-      const handleClickOutside = (e) => {
-        if (navRef.current && !navRef.current.contains(e.target)) {
-          setMenuOpen(false);
-        }
-      };
-
-      document.addEventListener("keydown", handleKeyDown);
-      document.addEventListener("mousedown", handleClickOutside);
-      return () => {
-        document.removeEventListener("keydown", handleKeyDown);
-        document.removeEventListener("mousedown", handleClickOutside);
-      };
-    }, [menuOpen]);
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [menuOpen, profileOpen]);
 
   return (
     <nav className="navbar" ref={navRef}>
@@ -81,54 +94,73 @@ function Navbar() {
         </span>
       </Link>
 
-        <button
-          type="button"
-          className="menu-toggle"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-label="Toggle menu"
-          aria-expanded={menuOpen}
-          aria-controls="primary-navigation"
-        >
-          {menuOpen ? <X size={25} /> : <Menu size={25} />}
-        </button>
+      <button
+        type="button"
+        className="menu-toggle"
+        onClick={() => setMenuOpen((prev) => !prev)}
+        aria-label="Toggle menu"
+        aria-expanded={menuOpen}
+        aria-controls="primary-navigation"
+      >
+        {menuOpen ? <X size={25} /> : <Menu size={25} />}
+      </button>
 
-        <div
-          id="primary-navigation"
-          className={`navbar-menu ${menuOpen ? "active" : ""}`}
-        >
-          <div className="navbar-links">
-            <NavLink to="/" end onClick={closeMenu}>
-              Home
-            </NavLink>
-            <NavLink to="/destinations" onClick={closeMenu}>
-              Destinations
-            </NavLink>
-            <NavLink to="/packages" onClick={closeMenu}>
-              Packages
-            </NavLink>
-            <NavLink to="/planner" onClick={closeMenu}>
-              Trip Planner
-            </NavLink>
-            <NavLink to="/itinerary-builder" onClick={closeMenu}>
-              Itinerary Builder
-            </NavLink>
-          </div>
+      <div
+        id="primary-navigation"
+        className={`navbar-menu ${menuOpen ? "active" : ""}`}
+      >
+        <div className="navbar-links">
+          <NavLink to="/" end onClick={closeMenu}>
+            Home
+          </NavLink>
+          <NavLink to="/destinations" onClick={closeMenu}>
+            Destinations
+          </NavLink>
+          <NavLink to="/packages" onClick={closeMenu}>
+            Packages
+          </NavLink>
+          <NavLink to="/planner" onClick={closeMenu}>
+            Trip Planner
+          </NavLink>
+          <NavLink to="/itinerary-builder" onClick={closeMenu}>
+            Itinerary Builder
+          </NavLink>
+        </div>
 
         <div className="navbar-actions">
           {user ? (
-            <>
-              <span className="navbar-login" style={{ color: "#5ce8d5" }}>
-                {user.fullName} ({user.role === "admin" ? "Admin" : "Traveler"})
-              </span>
+            <div className="profile-menu-wrap">
               <button
                 type="button"
-                className="navbar-register"
-                style={{ border: "none", cursor: "pointer" }}
-                onClick={handleLogout}
+                className="profile-trigger"
+                onClick={() => setProfileOpen((prev) => !prev)}
+                aria-expanded={profileOpen}
+                aria-label="Open profile menu"
               >
-                Logout
+                <span className="profile-avatar">{getInitials(user.fullName)}</span>
+                <span className="profile-label">Profile</span>
+                <ChevronDown size={14} />
               </button>
-            </>
+
+              {profileOpen && (
+                <div className="profile-dropdown">
+                  <div className="profile-dropdown-header">
+                    <strong>{user.fullName}</strong>
+                    <small>{user.email}</small>
+                    <span className="profile-role-badge">
+                      {user.role === "admin" ? "Admin" : "Traveler"}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="profile-logout-btn"
+                    onClick={handleLogout}
+                  >
+                    <LogOut size={15} /> Logout
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <>
               <Link to="/login" className="navbar-login" onClick={closeMenu}>
@@ -139,25 +171,25 @@ function Navbar() {
               </Link>
             </>
           )}
-            <button
-              type="button"
-              className={`theme-toggle ${darkMode ? "is-dark" : ""}`}
-              onClick={() => setDarkMode((prev) => !prev)}
-              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-              title={darkMode ? "Light mode" : "Dark mode"}
-            >
-              <span className="theme-toggle-thumb">
-                {darkMode ? (
-                  <Moon size={13} fill="currentColor" strokeWidth={1.5} />
-                ) : (
-                  <Sun size={13} fill="currentColor" strokeWidth={2} />
-                )}
-              </span>
-            </button>
-          </div>
+          <button
+            type="button"
+            className={`theme-toggle ${darkMode ? "is-dark" : ""}`}
+            onClick={() => setDarkMode((prev) => !prev)}
+            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+            title={darkMode ? "Light mode" : "Dark mode"}
+          >
+            <span className="theme-toggle-thumb">
+              {darkMode ? (
+                <Moon size={13} fill="currentColor" strokeWidth={1.5} />
+              ) : (
+                <Sun size={13} fill="currentColor" strokeWidth={2} />
+              )}
+            </span>
+          </button>
         </div>
-      </nav>
-    );
-  }
+      </div>
+    </nav>
+  );
+}
 
-  export default Navbar;
+export default Navbar;

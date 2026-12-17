@@ -65,6 +65,10 @@ html[data-theme="dark"] nav.navbar {
 }
 
 /* Cards, Forms & Sidebars */
+html[data-theme="dark"] .planner-benefits,
+html[data-theme="dark"] .builder-card,
+html[data-theme="dark"] .trip-settings-card,
+html[data-theme="dark"] .notes-card,
 html[data-theme="dark"] .filter-sidebar,
 html[data-theme="dark"] .package-card,
 html[data-theme="dark"] .tour-package-card,
@@ -85,6 +89,85 @@ html[data-theme="dark"] .register-form-box {
   border: 1px solid rgba(148, 163, 184, 0.16) !important;
   color: #e2e8f0;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+/* Itinerary Builder Dark Mode */
+html[data-theme="dark"] .duration-pill {
+  background: #131c2e;
+  border: 1px solid rgba(92, 232, 213, 0.25);
+  color: #5ce8d5;
+}
+
+html[data-theme="dark"] .hotel-tier-card,
+html[data-theme="dark"] .cab-addon-card,
+html[data-theme="dark"] .summary-stat-row,
+html[data-theme="dark"] .preset-chip,
+html[data-theme="dark"] .icon-btn {
+  background: #131c2e !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .hotel-tier-card.active,
+html[data-theme="dark"] .cab-addon-card.active {
+  background: rgba(92, 232, 213, 0.12) !important;
+  border-color: #5ce8d5 !important;
+  box-shadow: 0 0 0 2px rgba(92, 232, 213, 0.18);
+}
+
+html[data-theme="dark"] .tier-desc,
+html[data-theme="dark"] .cab-addon-info p,
+html[data-theme="dark"] .addons-header small,
+html[data-theme="dark"] .hotel-tier-price span,
+html[data-theme="dark"] .summary-stat-row span,
+html[data-theme="dark"] .breakdown-item span {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .hotel-tier-top strong,
+html[data-theme="dark"] .hotel-tier-price strong,
+html[data-theme="dark"] .cab-addon-title,
+html[data-theme="dark"] .cab-addon-price,
+html[data-theme="dark"] .summary-stat-row strong,
+html[data-theme="dark"] .breakdown-item strong,
+html[data-theme="dark"] .addons-header h3 {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .breakdown-item.addons-subtotal {
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+html[data-theme="dark"] .grand-total-box {
+  background: rgba(92, 232, 213, 0.08) !important;
+  border: 1px solid rgba(92, 232, 213, 0.25) !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .grand-total-box span,
+html[data-theme="dark"] .grand-total-box small {
+  color: #94a3b8 !important;
+}
+
+/* Planner Benefits & Explore Link Dark Mode */
+html[data-theme="dark"] .benefit-item > span {
+  background: rgba(92, 232, 213, 0.14) !important;
+  color: #5ce8d5 !important;
+}
+
+html[data-theme="dark"] .benefit-item p {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .planner-explore-link {
+  background: #131c2e !important;
+  border: 1px solid rgba(92, 232, 213, 0.28) !important;
+  color: #5ce8d5 !important;
+}
+
+html[data-theme="dark"] .planner-explore-link:hover {
+  background: #5ce8d5 !important;
+  color: #052530 !important;
 }
 
 html[data-theme="dark"] .stats-section,
@@ -112,33 +195,39 @@ html[data-theme="dark"] .filter-heading {
   border-color: rgba(148, 163, 184, 0.14);
 }
 
-/* Destinations Search Bar & Filter Pills */
-html[data-theme="dark"] .destination-search {
+/* Destinations & Packages Search Bar & Filter Pills */
+html[data-theme="dark"] .destination-search,
+html[data-theme="dark"] .packages-search {
   background: #0f172a;
   border-color: rgba(148, 163, 184, 0.22);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
   color: #5ce8d5;
 }
 
-html[data-theme="dark"] .destination-search input {
+html[data-theme="dark"] .destination-search input,
+html[data-theme="dark"] .packages-search input {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   color: #f8fafc;
 }
 
-html[data-theme="dark"] .destination-search input::placeholder {
+html[data-theme="dark"] .destination-search input::placeholder,
+html[data-theme="dark"] .packages-search input::placeholder {
   color: #64748b;
 }
 
-html[data-theme="dark"] .destination-filters button {
+html[data-theme="dark"] .destination-filters button,
+html[data-theme="dark"] .packages-filters button {
   background: #0f172a;
   border-color: rgba(148, 163, 184, 0.2);
   color: #cbd5e1;
 }
 
 html[data-theme="dark"] .destination-filters button:hover,
-html[data-theme="dark"] .destination-filters button.filter-active {
+html[data-theme="dark"] .destination-filters button.filter-active,
+html[data-theme="dark"] .packages-filters button:hover,
+html[data-theme="dark"] .packages-filters button.package-filter-active {
   background: #0eaa9a;
   border-color: #0eaa9a;
   color: #041e26;
@@ -195,6 +284,9 @@ html[data-theme="dark"] .package-price h4 {
   color: #f8fafc;
 }
 
+html[data-theme="dark"] .package-description,
+html[data-theme="dark"] .package-details,
+html[data-theme="dark"] .package-location,
 html[data-theme="dark"] .destination-heading > p,
 html[data-theme="dark"] .destination-title-row p,
 html[data-theme="dark"] .destination-card-bottom small,
