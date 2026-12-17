@@ -6,7 +6,8 @@ import {
 
 const router = Router();
 
-// POST /api/pricing/calculate - server-side pricing + availability verification
+// GET & POST /api/pricing/calculate - server-side pricing + availability verification
+router.get('/calculate', calculatePricing);
 router.post('/calculate', calculatePricing);
 
 // GET /api/pricing/availability/:packageId - check package availability by date & travelers

@@ -1,86 +1,136 @@
-
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  User, Mail, Lock, Eye, EyeOff, Plane
-} from "lucide-react";
-import "./Register.css";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, Eye, EyeOff, User, Shield } from "lucide-react";
+import "./Login.css";
+
+const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 function Register() {
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
+    role: "customer",
     password: "",
-    confirmPassword: ""
+    confirmPassword: "",
   });
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
     if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match!");
+      setError("Passwords do not match!");
       return;
     }
 
-    // Connect your registration API here.
-    console.log("Registration data:", formData);
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_BASE}/api/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: formData.name,
+          email: formData.email,
+          phone: formData.phone || undefined,
+          role: formData.role,
+          password: formData.password,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Registration failed");
+      }
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      window.dispatchEvent(new Event("auth-change"));
+      navigate("/");
+    } catch (err) {
+      setError(err.message || "Unable to register. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="register-page">
-      <div className="register-decoration register-decoration-one"></div>
-      <div className="register-decoration register-decoration-two"></div>
+    <div className="auth-page">
+      <div className="auth-card auth-card-compact">
+        <Link to="/" className="auth-back-link">
+          <ArrowLeft size={15} /> Go to Dashboard
+        </Link>
 
-      <div className="register-card">
-        <div className="register-heading">
-          <div className="register-icon"><Plane size={27} /></div>
-          <div className="register-brand">
-            Smart<span>Travels</span>
+        <div className="auth-heading">
+          <div className="auth-brand-row">
+            <img src="/logo.png" alt="SmartTravels Logo" className="auth-logo-img" />
+            <span className="auth-brand">
+              Smart<span>Travels</span>
+            </span>
           </div>
-          <p className="register-tagline">START YOUR JOURNEY</p>
-          <h1>Create Your <span>Account.</span></h1>
-          <p>Join SmartTravels and turn your travel dreams into memories.</p>
+          <h1 className="auth-subtitle">Create Your Account</h1>
         </div>
 
-        <form className="register-form" onSubmit={handleSubmit}>
-          <label>Full Name</label>
-          <div className="register-input-wrap">
-            <User size={19} />
-            <input
-              type="text"
-              name="name"
-              placeholder="Enter your full name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-            />
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="role-switcher" role="group" aria-label="Select role">
+            <button
+              type="button"
+              className={`role-pill ${formData.role === "customer" ? "active" : ""}`}
+              onClick={() => setFormData((prev) => ({ ...prev, role: "customer" }))}
+            >
+              <User size={15} /> Traveler
+            </button>
+            <button
+              type="button"
+              className={`role-pill ${formData.role === "admin" ? "active" : ""}`}
+              onClick={() => setFormData((prev) => ({ ...prev, role: "admin" }))}
+            >
+              <Shield size={15} /> Admin
+            </button>
           </div>
 
-          <label>Email Address</label>
-          <div className="register-input-wrap">
-            <Mail size={19} />
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
-          </div>
+          <input
+            type="text"
+            name="name"
+            className="auth-plain-input"
+            placeholder="Full Name"
+            value={formData.name}
+            onChange={handleChange}
+            required
+          />
 
-          <label>Password</label>
-          <div className="register-input-wrap">
-            <Lock size={19} />
+          <input
+            type="email"
+            name="email"
+            className="auth-plain-input"
+            placeholder="Email Address"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
+
+          <input
+            type="tel"
+            name="phone"
+            className="auth-plain-input"
+            placeholder="Phone Number (Optional)"
+            value={formData.phone}
+            onChange={handleChange}
+            maxLength={15}
+          />
+
+          <div className="auth-input-wrap">
             <input
               type={showPassword ? "text" : "password"}
               name="password"
-              placeholder="Create a password"
+              placeholder="Password"
               value={formData.password}
               onChange={handleChange}
               minLength="6"
@@ -88,40 +138,39 @@ function Register() {
             />
             <button
               type="button"
-              className="register-password-toggle"
+              className="password-toggle"
               onClick={() => setShowPassword(!showPassword)}
               aria-label="Toggle password visibility"
             >
-              {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
 
-          <label>Confirm Password</label>
-          <div className="register-input-wrap">
-            <Lock size={19} />
-            <input
-              type="password"
-              name="confirmPassword"
-              placeholder="Confirm your password"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              minLength="6"
-              required
-            />
-          </div>
+          <input
+            type="password"
+            name="confirmPassword"
+            className="auth-plain-input"
+            placeholder="Confirm Password"
+            value={formData.confirmPassword}
+            onChange={handleChange}
+            minLength="6"
+            required
+          />
 
-          <label className="register-terms">
+          <label className="remember-option" style={{ fontSize: "12px", marginTop: "2px" }}>
             <input type="checkbox" required />
-            <span>I agree to the Terms & Conditions.</span>
+            <span>I agree to the Terms &amp; Conditions.</span>
           </label>
 
-          <button type="submit" className="register-submit">
-            Create My Account
+          {error && <p className="auth-error">{error}</p>}
+
+          <button type="submit" className="auth-submit" disabled={loading}>
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 
-        <p className="register-switch">
-          Already have an account? <Link to="/login">Login Here</Link>
+        <p className="auth-switch">
+          Already have an account? <Link to="/login">Login here</Link>
         </p>
       </div>
     </div>

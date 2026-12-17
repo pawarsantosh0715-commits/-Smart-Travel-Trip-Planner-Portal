@@ -49,11 +49,14 @@ function ScrollToTop() {
   return null;
 }
 
-function App() {
+function AppLayout() {
+  const { pathname } = useLocation();
+  const hideChrome = pathname === "/login" || pathname === "/register";
+
   return (
-    <BrowserRouter>
+    <>
       <ScrollToTop />
-      <Navbar />
+      {!hideChrome && <Navbar />}
 
       <Routes>
         <Route path="/" element={<Home />} />
@@ -65,7 +68,15 @@ function App() {
         <Route path="/itinerary-builder" element={<ItineraryBuilder />} />
       </Routes>
 
-      <Footer />
+      {!hideChrome && <Footer />}
+    </>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppLayout />
     </BrowserRouter>
   );
 }

@@ -3,12 +3,39 @@ import { Link, NavLink } from "react-router-dom";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import "./Navbar.css";
 
+function readStoredUser() {
+  try {
+    const raw = localStorage.getItem("user");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [user, setUser] = useState(readStoredUser);
   const [darkMode, setDarkMode] = useState(
     () => localStorage.getItem("theme") === "dark"
   );
   const navRef = useRef(null);
+
+  useEffect(() => {
+    const syncUser = () => setUser(readStoredUser());
+    window.addEventListener("auth-change", syncUser);
+    window.addEventListener("storage", syncUser);
+    return () => {
+      window.removeEventListener("auth-change", syncUser);
+      window.removeEventListener("storage", syncUser);
+    };
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setUser(null);
+    closeMenu();
+  };
 
   useEffect(() => {
     const theme = darkMode ? "dark" : "light";
@@ -87,13 +114,31 @@ function Navbar() {
             </NavLink>
           </div>
 
-          <div className="navbar-actions">
-            <Link to="/login" className="navbar-login" onClick={closeMenu}>
-              Login
-            </Link>
-            <Link to="/register" className="navbar-register" onClick={closeMenu}>
-              Get Started
-            </Link>
+        <div className="navbar-actions">
+          {user ? (
+            <>
+              <span className="navbar-login" style={{ color: "#5ce8d5" }}>
+                {user.fullName} ({user.role === "admin" ? "Admin" : "Traveler"})
+              </span>
+              <button
+                type="button"
+                className="navbar-register"
+                style={{ border: "none", cursor: "pointer" }}
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="navbar-login" onClick={closeMenu}>
+                Login
+              </Link>
+              <Link to="/register" className="navbar-register" onClick={closeMenu}>
+                Get Started
+              </Link>
+            </>
+          )}
             <button
               type="button"
               className={`theme-toggle ${darkMode ? "is-dark" : ""}`}
