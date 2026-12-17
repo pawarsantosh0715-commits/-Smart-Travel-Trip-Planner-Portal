@@ -1,0 +1,254 @@
+.dashboard-page {
+  min-height: 100vh;
+  background: #f4f7fb;
+  padding: 120px 6% 60px;
+  font-family: "Poppins", sans-serif;
+}
+
+.dashboard-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dashboard-header-card,
+.dashboard-card,
+.dashboard-stat-card {
+  background: #ffffff;
+  border: 1px solid #e6eaf0;
+  border-radius: 16px;
+  box-shadow: 0 6px 22px rgba(7, 27, 73, 0.05);
+}
+
+.dashboard-header-card {
+  padding: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.dashboard-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #2d8cff;
+  background: #eaf3ff;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.dashboard-header-card h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #071b49;
+  margin: 0 0 6px;
+}
+
+.dashboard-header-card p {
+  color: #6b7280;
+  font-size: 14px;
+  margin: 0;
+}
+
+.dashboard-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dashboard-primary-btn,
+.dashboard-secondary-btn,
+.dashboard-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: 0.2s;
+}
+
+.dashboard-primary-btn {
+  background: #2d8cff;
+  color: #ffffff;
+}
+
+.dashboard-primary-btn:hover {
+  background: #071b49;
+  color: #ffffff;
+}
+
+.dashboard-secondary-btn {
+  background: #eaf3ff;
+  color: #071b49;
+}
+
+.dashboard-logout-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dashboard-stat-card {
+  padding: 20px 24px;
+}
+
+.dashboard-stat-card span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.dashboard-stat-card strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  color: #071b49;
+}
+
+.dashboard-card {
+  padding: 26px;
+}
+
+.dashboard-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.dashboard-section-head h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #071b49;
+  margin: 0;
+}
+
+.dashboard-link {
+  color: #2d8cff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dashboard-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #6b7280;
+}
+
+.dashboard-empty h3 {
+  color: #071b49;
+  margin: 12px 0 6px;
+}
+
+.saved-trips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.saved-trip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f8fafd;
+  border: 1px solid #e6eaf0;
+}
+
+.saved-trip-row h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #071b49;
+  margin: 0 0 4px;
+}
+
+.saved-trip-row p {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #6b7280;
+  margin: 0;
+}
+
+.saved-trip-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.saved-trip-right strong {
+  font-size: 18px;
+  color: #2d8cff;
+}
+
+.trip-delete-btn {
+  border: none;
+  background: #fee2e2;
+  color: #dc2626;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.admin-table th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6b7280;
+}
+
+@media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .saved-trip-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

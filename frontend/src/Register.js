@@ -1,12 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, User, Shield } from "lucide-react";
+import { useAuth } from "./context/AuthContext";
 import "./Login.css";
 
-const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:5000";
-
 function Register() {
+  const { register, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -19,8 +20,17 @@ function Register() {
     confirmPassword: "",
   });
 
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(user?.role === "admin" ? "/admin" : "/dashboard", {
+        replace: true,
+      });
+    }
+  }, [isAuthenticated, navigate, user]);
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (error) setError("");
   };
 
   const handleSubmit = async (e) => {
@@ -34,28 +44,18 @@ function Register() {
 
     setLoading(true);
     try {
-      const response = await fetch(`${API_BASE}/api/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullName: formData.name,
-          email: formData.email,
-          phone: formData.phone || undefined,
-          role: formData.role,
-          password: formData.password,
-        }),
+      const createdUser = await register({
+        fullName: formData.name,
+        email: formData.email,
+        phone: formData.phone || undefined,
+        role: formData.role,
+        password: formData.password,
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Registration failed");
-      }
-
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-      window.dispatchEvent(new Event("auth-change"));
-      navigate("/");
+      navigate(createdUser.role === "admin" ? "/admin" : "/dashboard", {
+        replace: true,
+      });
     } catch (err) {
-      setError(err.message || "Unable to register. Please try again.");
+      setError(err.message || "Could not create account.");
     } finally {
       setLoading(false);
     }

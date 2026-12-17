@@ -1,16 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { Menu, X, Sun, Moon, LogOut, ChevronDown } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Menu, X, Sun, Moon, LogOut, ChevronDown, LayoutDashboard, Shield } from "lucide-react";
+import { useAuth } from "./context/AuthContext";
 import "./Navbar.css";
-
-function readStoredUser() {
-  try {
-    const raw = localStorage.getItem("user");
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
 
 function getInitials(name) {
   if (!name) return "U";
@@ -20,34 +12,18 @@ function getInitials(name) {
 }
 
 function Navbar() {
+  const { isAuthenticated, isAdmin, user, logout } = useAuth();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [user, setUser] = useState(readStoredUser);
   const [darkMode, setDarkMode] = useState(
     () => localStorage.getItem("theme") === "dark"
   );
   const navRef = useRef(null);
 
-  useEffect(() => {
-    const syncUser = () => setUser(readStoredUser());
-    window.addEventListener("auth-change", syncUser);
-    window.addEventListener("storage", syncUser);
-    return () => {
-      window.removeEventListener("auth-change", syncUser);
-      window.removeEventListener("storage", syncUser);
-    };
-  }, []);
-
   const closeMenu = () => {
     setMenuOpen(false);
     setProfileOpen(false);
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setUser(null);
-    closeMenu();
   };
 
   useEffect(() => {
@@ -128,7 +104,7 @@ function Navbar() {
         </div>
 
         <div className="navbar-actions">
-          {user ? (
+          {isAuthenticated && user ? (
             <div className="profile-menu-wrap">
               <button
                 type="button"
@@ -151,10 +127,30 @@ function Navbar() {
                       {user.role === "admin" ? "Admin" : "Traveler"}
                     </span>
                   </div>
+                  <Link
+                    to="/dashboard"
+                    className="profile-menu-item"
+                    onClick={closeMenu}
+                  >
+                    <LayoutDashboard size={15} /> Dashboard
+                  </Link>
+                  {isAdmin && (
+                    <Link
+                      to="/admin"
+                      className="profile-menu-item"
+                      onClick={closeMenu}
+                    >
+                      <Shield size={15} /> Admin Console
+                    </Link>
+                  )}
                   <button
                     type="button"
                     className="profile-logout-btn"
-                    onClick={handleLogout}
+                    onClick={() => {
+                      closeMenu();
+                      logout();
+                      navigate("/login");
+                    }}
                   >
                     <LogOut size={15} /> Logout
                   </button>
@@ -171,6 +167,7 @@ function Navbar() {
               </Link>
             </>
           )}
+
           <button
             type="button"
             className={`theme-toggle ${darkMode ? "is-dark" : ""}`}

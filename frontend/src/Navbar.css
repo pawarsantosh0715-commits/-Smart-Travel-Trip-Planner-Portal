@@ -234,6 +234,26 @@ nav.navbar {
   font-weight: 700;
 }
 
+.profile-menu-item {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 9px;
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.profile-menu-item:hover {
+  background: rgba(92, 232, 213, 0.14);
+  color: #5ce8d5;
+}
+
 .profile-logout-btn {
   width: 100%;
   display: inline-flex;

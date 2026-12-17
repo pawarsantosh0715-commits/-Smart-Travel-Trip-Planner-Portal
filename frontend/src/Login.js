@@ -1,9 +1,8 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, RefreshCw, User, Shield } from "lucide-react";
+import { useAuth } from "./context/AuthContext";
 import "./Login.css";
-
-const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 function generateCaptcha() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -15,7 +14,10 @@ function generateCaptcha() {
 }
 
 function Login() {
+  const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
   const [showPassword, setShowPassword] = useState(false);
   const [captchaCode, setCaptchaCode] = useState(() => generateCaptcha());
   const [captchaInput, setCaptchaInput] = useState("");
@@ -27,8 +29,19 @@ function Login() {
     password: "",
   });
 
+  const redirectPath =
+    location.state?.from?.pathname ||
+    (user?.role === "admin" ? "/admin" : "/dashboard");
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(redirectPath, { replace: true });
+    }
+  }, [isAuthenticated, navigate, redirectPath]);
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (error) setError("");
   };
 
   const refreshCaptcha = () => {
@@ -48,24 +61,16 @@ function Login() {
 
     setLoading(true);
     try {
-      const response = await fetch(`${API_BASE}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-          ...(formData.role ? { role: formData.role } : {}),
-        }),
+      const loggedInUser = await login({
+        email: formData.email,
+        password: formData.password,
+        role: formData.role,
+        rememberMe: true,
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Login failed");
-      }
-
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-      window.dispatchEvent(new Event("auth-change"));
-      navigate("/");
+      const target =
+        location.state?.from?.pathname ||
+        (loggedInUser.role === "admin" ? "/admin" : "/dashboard");
+      navigate(target, { replace: true });
     } catch (err) {
       setError(err.message || "Unable to login. Please try again.");
       refreshCaptcha();

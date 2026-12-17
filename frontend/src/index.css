@@ -22,6 +22,7 @@ html:not([data-theme="dark"]) .tour-packages-page,
 html:not([data-theme="dark"]) .packages-page,
 html:not([data-theme="dark"]) .planner-page,
 html:not([data-theme="dark"]) .builder-page,
+html:not([data-theme="dark"]) .dashboard-page,
 html:not([data-theme="dark"]) .login-page,
 html:not([data-theme="dark"]) .register-page {
   background-color: #f6fbfa;
@@ -43,6 +44,7 @@ html[data-theme="dark"] .tour-packages-page,
 html[data-theme="dark"] .packages-page,
 html[data-theme="dark"] .planner-page,
 html[data-theme="dark"] .builder-page,
+html[data-theme="dark"] .dashboard-page,
 html[data-theme="dark"] .login-page,
 html[data-theme="dark"] .register-page {
   background-color: #030709;
@@ -66,6 +68,9 @@ html[data-theme="dark"] nav.navbar {
 
 /* Cards, Forms & Sidebars */
 html[data-theme="dark"] .planner-benefits,
+html[data-theme="dark"] .dashboard-header-card,
+html[data-theme="dark"] .dashboard-card,
+html[data-theme="dark"] .dashboard-stat-card,
 html[data-theme="dark"] .builder-card,
 html[data-theme="dark"] .trip-settings-card,
 html[data-theme="dark"] .notes-card,
@@ -168,6 +173,71 @@ html[data-theme="dark"] .planner-explore-link {
 html[data-theme="dark"] .planner-explore-link:hover {
   background: #5ce8d5 !important;
   color: #052530 !important;
+}
+
+/* Dashboard Mint-Teal Accents & Dark Mode */
+.dashboard-badge {
+  color: #0eaa9a !important;
+  background: rgba(14, 170, 154, 0.12) !important;
+}
+
+.dashboard-primary-btn {
+  background: #0eaa9a !important;
+  color: #ffffff !important;
+}
+
+.dashboard-primary-btn:hover {
+  background: #098578 !important;
+}
+
+.dashboard-link {
+  color: #0eaa9a !important;
+}
+
+html[data-theme="dark"] .dashboard-badge {
+  color: #5ce8d5 !important;
+  background: rgba(92, 232, 213, 0.14) !important;
+}
+
+html[data-theme="dark"] .dashboard-primary-btn {
+  background: #5ce8d5 !important;
+  color: #052530 !important;
+}
+
+html[data-theme="dark"] .dashboard-primary-btn:hover {
+  background: #ffffff !important;
+}
+
+html[data-theme="dark"] .dashboard-secondary-btn {
+  background: #131c2e !important;
+  border: 1px solid rgba(92, 232, 213, 0.25) !important;
+  color: #5ce8d5 !important;
+}
+
+html[data-theme="dark"] .dashboard-logout-btn {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] .dashboard-stat-card span,
+html[data-theme="dark"] .dashboard-header-card p,
+html[data-theme="dark"] .dashboard-empty p,
+html[data-theme="dark"] .saved-trip-row p {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .dashboard-stat-card strong,
+html[data-theme="dark"] .saved-trip-right strong {
+  color: #5ce8d5 !important;
+}
+
+html[data-theme="dark"] .saved-trip-row {
+  background: #131c2e !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+html[data-theme="dark"] .dashboard-link {
+  color: #5ce8d5 !important;
 }
 
 html[data-theme="dark"] .stats-section,

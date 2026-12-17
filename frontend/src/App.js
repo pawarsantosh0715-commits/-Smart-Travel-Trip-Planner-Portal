@@ -1,7 +1,8 @@
-
 import React, { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import Home from "./Home";
@@ -11,41 +12,14 @@ import Destinations from "./Destinations";
 import Packages from "./Packages";
 import Planner from "./Planner";
 import ItineraryBuilder from "./ItineraryBuilder";
+import Dashboard from "./Dashboard";
+import AdminDashboard from "./AdminDashboard";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
-
   useEffect(() => {
     window.scrollTo(0, 0);
-
-    const targets = document.querySelectorAll(
-      ".stats-section, .home-section, .planner-section, .features-section, .testimonial-section, .newsletter-section, .destination-card, .package-card, .feature-card, .testimonial-card, .planner-content, .planner-image"
-    );
-
-    if (targets.length === 0) return undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("reveal-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-
-    targets.forEach((el, idx) => {
-      el.classList.remove("reveal-visible");
-      el.classList.add("reveal-on-scroll");
-      el.style.transitionDelay = `${Math.min((idx % 4) * 70, 210)}ms`;
-      observer.observe(el);
-    });
-
-    return () => observer.disconnect();
   }, [pathname]);
-
   return null;
 }
 
@@ -66,6 +40,22 @@ function AppLayout() {
         <Route path="/packages" element={<Packages />} />
         <Route path="/planner" element={<Planner />} />
         <Route path="/itinerary-builder" element={<ItineraryBuilder />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
 
       {!hideChrome && <Footer />}
@@ -75,9 +65,11 @@ function AppLayout() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <AppLayout />
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <AppLayout />
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 

@@ -5,7 +5,7 @@ import {
   getProfile,
   verifySession,
 } from '../controllers/authController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
+import { authenticateToken, requireRole } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
@@ -20,5 +20,10 @@ router.get('/me', authenticateToken, getProfile);
 
 // GET /api/auth/verify - verify active JWT session token
 router.get('/verify', authenticateToken, verifySession);
+
+// GET /api/auth/admin-check - verify admin role access
+router.get('/admin-check', authenticateToken, requireRole('admin'), (req, res) => {
+  res.json({ ok: true, user: req.user });
+});
 
 export default router;
