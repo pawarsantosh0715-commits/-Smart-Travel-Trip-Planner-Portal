@@ -82,3 +82,34 @@ export async function fetchBookingByReference(reference) {
   }
   return data;
 }
+
+export async function fetchMyBookings(token) {
+  const response = await fetch(`${API_BASE_URL}/api/bookings`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || `Failed to load bookings (${response.status})`);
+  }
+  return data;
+}
+
+export async function payBooking(referenceOrId, token) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/bookings/${encodeURIComponent(referenceOrId)}/pay`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || `Payment failed (${response.status})`);
+  }
+  return data;
+}

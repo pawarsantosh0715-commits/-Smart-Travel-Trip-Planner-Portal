@@ -5,6 +5,7 @@ import {
   createBooking,
   getBookingByReference,
   getMyBookings,
+  payBooking,
 } from '../controllers/bookingController.js';
 
 const router = Router();
@@ -23,5 +24,8 @@ router.get('/:referenceOrId', getBookingByReference);
 
 // PATCH /api/bookings/:referenceOrId/cancel - cancel booking inside a transaction
 router.patch('/:referenceOrId/cancel', cancelBooking);
+
+// PATCH /api/bookings/:referenceOrId/pay - pay for a confirmed booking
+router.patch('/:referenceOrId/pay', payBooking);
 
 export default router;

@@ -2,10 +2,7 @@ import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import Booking from '../models/Booking.js';
 import Package from '../models/Package.js';
-<<<<<<< HEAD
-=======
 import { DESTINATIONS } from '../data/destinationsData.js';
->>>>>>> ff7937a5cb51997754921a52c09b967a055819f8
 import {
   HOTEL_TIER_RATES,
   calculateTripPricing,
@@ -308,15 +305,15 @@ export async function createBooking(req, res, next) {
         contactEmail,
         contactPhone,
         specialRequests,
-        bookingStatus: 'Confirmed',
-        paymentStatus: 'Paid',
+        bookingStatus: 'Pending',
+        paymentStatus: 'Unpaid',
         createdAt: new Date().toISOString(),
       };
 
       seedBookings.set(bookingReference, booking);
 
       return res.status(201).json({
-        message: 'Booking confirmed',
+        message: 'Booking request submitted',
         bookingReference,
         booking,
         pricingBreakdown,
@@ -408,7 +405,7 @@ export async function createBooking(req, res, next) {
         contactEmail,
         contactPhone,
         specialRequests,
-        bookingStatus: 'Confirmed',
+        bookingStatus: 'Pending',
         paymentStatus: 'Unpaid',
       };
 
@@ -420,7 +417,7 @@ export async function createBooking(req, res, next) {
       await session.commitTransaction();
 
       return res.status(201).json({
-        message: 'Booking confirmed successfully',
+        message: 'Booking request submitted successfully',
         booking: createdBooking?.toObject
           ? createdBooking.toObject()
           : createdBooking,
@@ -549,6 +546,62 @@ export async function cancelBooking(req, res, next) {
 
       return res.json({
         message: 'Booking cancelled successfully',
+        booking: booking?.toObject ? booking.toObject() : booking,
+      });
+    } catch (txError) {
+      await session.abortTransaction().catch(() => { });
+      throw txError;
+    } finally {
+      await session.endSession();
+    }
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
+ * PATCH /api/bookings/:referenceOrId/pay
+ * Marks a Confirmed booking as Paid inside a transaction.
+ */
+export async function payBooking(req, res, next) {
+  try {
+    const { referenceOrId } = req.params;
+    const isObjectId = mongoose.Types.ObjectId.isValid(referenceOrId);
+    const filter = isObjectId
+      ? { _id: referenceOrId }
+      : { bookingReference: String(referenceOrId).trim().toUpperCase() };
+
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
+    try {
+      const booking = await execWithSession(Booking.findOne(filter), session);
+      if (!booking) {
+        throw new HttpError(404, 'Booking not found');
+      }
+
+      const ownerId = String(booking.user?._id ?? booking.user);
+      if (req.user.role !== 'admin' && ownerId !== String(req.user.userId)) {
+        throw new HttpError(403, 'Not authorized to pay for this booking');
+      }
+
+      if (booking.bookingStatus !== 'Confirmed') {
+        throw new HttpError(
+          409,
+          'Booking must be confirmed by admin before payment'
+        );
+      }
+
+      if (booking.paymentStatus === 'Paid') {
+        throw new HttpError(409, 'Booking is already paid');
+      }
+
+      booking.paymentStatus = 'Paid';
+      await booking.save({ session });
+      await session.commitTransaction();
+
+      return res.json({
+        message: 'Payment completed successfully',
         booking: booking?.toObject ? booking.toObject() : booking,
       });
     } catch (txError) {

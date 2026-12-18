@@ -18,7 +18,8 @@ import {
 } from "lucide-react";
 import "./Planner.css";
 
-const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:5000";
+const API_BASE = (process.env.REACT_APP_API_URL || "").replace(/\/$/, "");
+const SAVED_ITINERARIES_KEY = "saved_custom_itineraries";
 
 const FALLBACK_DESTINATIONS = [
   { name: "Goa", country: "India", category: "Beach", price: 8999, days: 3 },
@@ -55,6 +56,8 @@ function Planner() {
   });
 
   const [message, setMessage] = useState("");
+  const [generating, setGenerating] = useState(false);
+  const [generatedPlan, setGeneratedPlan] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -110,8 +113,10 @@ function Planner() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setMessage("");
+    setGeneratedPlan(null);
 
     if (!formData.destination || !formData.startDate ||
         !formData.endDate || !formData.budget) {
@@ -124,8 +129,121 @@ function Planner() {
       return;
     }
 
-    setMessage("Your trip details are ready! Connect your planner API to generate your itinerary.");
-    console.log("Trip Details:", formData);
+    setGenerating(true);
+    try {
+      const searchRes = await fetch(
+        `${API_BASE}/api/trips/search?q=${encodeURIComponent(formData.destination)}&limit=5`
+      );
+      if (!searchRes.ok) {
+        throw new Error("Could not fetch packages for this destination.");
+      }
+      const searchData = await searchRes.json();
+      const matchedTrip = (searchData.trips || [])[0];
+
+      if (!matchedTrip) {
+        setMessage(
+          `No packages found for "${formData.destination}". Try another destination or build a custom trip.`
+        );
+        return;
+      }
+
+      const [tripDetailRes, pricingRes] = await Promise.all([
+        fetch(`${API_BASE}/api/trips/${matchedTrip._id}`),
+        fetch(`${API_BASE}/api/pricing/calculate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            packageId: matchedTrip._id,
+            numTravelers: Number(formData.travelers) || 1,
+            travelDate: formData.startDate,
+            hotelTier: formData.budget === "Luxury" ? "Luxury" : formData.budget === "Premium" ? "Deluxe" : "Standard",
+          }),
+        }),
+      ]);
+
+      const tripDetail = tripDetailRes.ok ? await tripDetailRes.json() : {};
+      const pricingData = pricingRes.ok ? await pricingRes.json() : {};
+
+      const tripObj = tripDetail.trip || matchedTrip;
+      const daysList = (tripDetail.itineraries || []).map((d, idx) => ({
+        id: d._id || `day-${Date.now()}-${idx + 1}`,
+        dayNumber: d.dayNumber || idx + 1,
+        activityTitle: d.activityTitle || `Day ${idx + 1} Exploration`,
+        activityDescription: d.activityDescription || "",
+        mealIncluded: d.mealIncluded || "Breakfast",
+        stayLocation: d.stayLocation || formData.destination,
+        estimatedCost: 0,
+      }));
+
+      const hotelTier =
+        formData.budget === "Luxury"
+          ? "Luxury"
+          : formData.budget === "Premium"
+            ? "Deluxe"
+            : "Standard";
+
+      // Persist plan so it appears in Profile Dashboard -> My Saved Trip Itineraries
+      const planId = `plan-${Date.now()}`;
+      const savedEntry = {
+        id: planId,
+        packageId: tripObj._id,
+        destinationName: formData.destination,
+        title: `${formData.destination} – ${formData.tripType} Plan`,
+        travelers: Number(formData.travelers) || 2,
+        hotelTier,
+        cabAddon: false,
+        startDate: formData.startDate,
+        endDate: formData.endDate,
+        days: daysList.length > 0 ? daysList : [
+          {
+            id: `day-${Date.now()}-1`,
+            dayNumber: 1,
+            activityTitle: `Arrival & ${formData.tripType} in ${formData.destination}`,
+            activityDescription: "",
+            mealIncluded: "Breakfast",
+            stayLocation: formData.destination,
+            estimatedCost: 0,
+          },
+        ],
+        totalEstimated: pricingData?.pricing?.grandTotal ?? tripObj.pricePerPerson ?? 0,
+        createdAt: new Date().toISOString(),
+      };
+
+      try {
+        const existing = JSON.parse(localStorage.getItem(SAVED_ITINERARIES_KEY) || "[]");
+        const nextList = [savedEntry, ...(Array.isArray(existing) ? existing : [])].slice(0, 20);
+        localStorage.setItem(SAVED_ITINERARIES_KEY, JSON.stringify(nextList));
+      } catch {
+        // Ignore storage errors
+      }
+
+      // Also save to backend customitineraries collection
+      fetch(`${API_BASE}/api/itineraries`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          packageId: tripObj._id,
+          title: savedEntry.title,
+          travelers: savedEntry.travelers,
+          hotelTier: savedEntry.hotelTier,
+          cabAddon: false,
+          days: savedEntry.days,
+        }),
+      }).catch(() => {});
+
+      setGeneratedPlan({
+        planId,
+        trip: tripObj,
+        itineraries: tripDetail.itineraries || [],
+        pricing: pricingData.pricing || null,
+        availability: pricingData.availability || null,
+      });
+      setMessage("Trip plan saved to your Profile Dashboard!");
+    } catch (err) {
+      setMessage(err.message || "Failed to generate trip plan.");
+    } finally {
+      setGenerating(false);
+    }
   };
 
   const tripTypes = [
@@ -367,9 +485,77 @@ function Planner() {
               </p>
             )}
 
-            <button type="submit" className="generate-plan-btn">
-              Create My Trip Plan <ArrowRight size={19} />
+            <button type="submit" className="generate-plan-btn" disabled={generating}>
+              {generating ? "Generating Plan..." : "Create My Trip Plan"}{" "}
+              <ArrowRight size={19} />
             </button>
+
+            {generatedPlan && (
+              <div
+                style={{
+                  marginTop: "20px",
+                  padding: "20px",
+                  borderRadius: "14px",
+                  border: "1px solid rgba(14, 170, 154, 0.25)",
+                  background: "rgba(14, 170, 154, 0.06)",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+                  <div>
+                    <small style={{ color: "#0d9488", fontWeight: 700 }}>
+                      RECOMMENDED PACKAGE · {generatedPlan.trip.durationDays} DAYS
+                    </small>
+                    <h3 style={{ margin: "4px 0" }}>{generatedPlan.trip.title}</h3>
+                  </div>
+                  {generatedPlan.pricing && (
+                    <div style={{ textAlign: "right" }}>
+                      <small>Estimated Total (incl. GST)</small>
+                      <div style={{ fontSize: "1.25rem", fontWeight: 800, color: "#0d9488" }}>
+                        ₹{Number(generatedPlan.pricing.grandTotal || 0).toLocaleString("en-IN")}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {generatedPlan.itineraries.length > 0 && (
+                  <div style={{ marginTop: "14px", display: "grid", gap: "8px" }}>
+                    {generatedPlan.itineraries.map((day) => (
+                      <div
+                        key={day._id || day.dayNumber}
+                        style={{
+                          padding: "10px 12px",
+                          borderRadius: "10px",
+                          background: "rgba(255,255,255,0.7)",
+                          fontSize: "0.88rem",
+                        }}
+                      >
+                        <strong>Day {day.dayNumber}: {day.activityTitle}</strong>
+                        <div style={{ opacity: 0.75, fontSize: "0.8rem" }}>
+                          Meals: {day.mealIncluded || "Breakfast"} · Stay: {day.stayLocation || formData.destination}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div style={{ display: "flex", gap: "10px", marginTop: "16px", flexWrap: "wrap" }}>
+                  <Link
+                    to={`/booking/${generatedPlan.trip._id}`}
+                    className="generate-plan-btn"
+                    style={{ textDecoration: "none", flex: 1, justifyContent: "center" }}
+                  >
+                    Book This Trip <ArrowRight size={17} />
+                  </Link>
+                  <Link
+                    to={`/itinerary-builder?planId=${encodeURIComponent(generatedPlan.planId)}`}
+                    className="planner-explore-link"
+                    style={{ margin: 0 }}
+                  >
+                    Customize Itinerary
+                  </Link>
+                </div>
+              </div>
+            )}
 
           </form>
 

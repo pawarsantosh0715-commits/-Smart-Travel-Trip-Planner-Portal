@@ -97,15 +97,12 @@ const bookingSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-<<<<<<< HEAD
     travelerDetails: {
       fullName: { type: String, trim: true, maxlength: 100 },
       email: { type: String, trim: true, lowercase: true, maxlength: 120 },
       phone: { type: String, trim: true, maxlength: 20 },
       specialRequests: { type: String, trim: true, maxlength: 500 },
     },
-=======
->>>>>>> ff7937a5cb51997754921a52c09b967a055819f8
     pricingBreakdown: {
       currency: { type: String, default: 'INR' },
       basePackageTotal: { type: Number, min: 0 },
@@ -142,12 +139,12 @@ const bookingSchema = new mongoose.Schema(
     bookingStatus: {
       type: String,
       enum: ['Pending', 'Confirmed', 'Cancelled'],
-      default: 'Confirmed',
+      default: 'Pending',
     },
     paymentStatus: {
       type: String,
       enum: ['Unpaid', 'Paid', 'Refunded'],
-      default: 'Paid',
+      default: 'Unpaid',
     },
   },
   { timestamps: true }

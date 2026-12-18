@@ -84,6 +84,7 @@ function renumberDays(days) {
 function ItineraryBuilder() {
   const [searchParams] = useSearchParams();
   const requestedDestId = searchParams.get("destinationId") || "";
+  const requestedPlanId = searchParams.get("planId") || "";
 
   const [destinations, setDestinations] = useState([]);
   const [selectedDestId, setSelectedDestId] = useState(requestedDestId);
@@ -110,13 +111,37 @@ function ItineraryBuilder() {
         const list = Array.isArray(data.destinations) ? data.destinations : [];
         setDestinations(list);
         if (list.length > 0) {
-          const matched =
-            list.find(
-              (d) => String(d.destination_id) === String(requestedDestId)
-            ) || list[0];
-          setSelectedDestId(String(matched.destination_id));
-          setTripTitle(`${matched.name} – Custom Plan`);
-          setDays(buildDefaultDays(matched));
+          const savedPlan = requestedPlanId
+            ? loadSavedItineraries().find((p) => String(p.id) === String(requestedPlanId))
+            : null;
+
+          if (savedPlan) {
+            const matchedByPlan =
+              list.find(
+                (d) =>
+                  d.name.toLowerCase() === String(savedPlan.destinationName || "").toLowerCase() ||
+                  String(d.destination_id) === String(savedPlan.destinationId)
+              ) || list[0];
+            setSelectedDestId(String(matchedByPlan.destination_id));
+            setTripTitle(savedPlan.title || `${matchedByPlan.name} – Custom Plan`);
+            setTravelers(savedPlan.travelers || 2);
+            setHotelTier(savedPlan.hotelTier || "Standard");
+            setCabAddon(Boolean(savedPlan.cabAddon));
+            setNotes(savedPlan.notes || "");
+            if (Array.isArray(savedPlan.days) && savedPlan.days.length > 0) {
+              setDays(renumberDays(savedPlan.days));
+            } else {
+              setDays(buildDefaultDays(matchedByPlan));
+            }
+          } else {
+            const matched =
+              list.find(
+                (d) => String(d.destination_id) === String(requestedDestId)
+              ) || list[0];
+            setSelectedDestId(String(matched.destination_id));
+            setTripTitle(`${matched.name} – Custom Plan`);
+            setDays(buildDefaultDays(matched));
+          }
         }
         setLoadingCatalog(false);
       })
@@ -127,7 +152,7 @@ function ItineraryBuilder() {
       });
 
     return () => controller.abort();
-  }, [requestedDestId]);
+  }, [requestedDestId, requestedPlanId]);
 
   const selectedDestination = useMemo(
     () =>

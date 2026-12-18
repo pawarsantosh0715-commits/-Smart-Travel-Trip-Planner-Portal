@@ -187,7 +187,8 @@ describe('Atomic Tour Booking Transaction API (Day 6)', () => {
     assert.equal(body.booking.travelers[0].fullName, 'Aarav Patel');
     assert.equal(body.booking.travelers[0].email, 'aarav@example.com');
     assert.equal(body.booking.travelers[1].fullName, 'Meera Patel');
-    assert.equal(body.booking.bookingStatus, 'Confirmed');
+    assert.equal(body.booking.bookingStatus, 'Pending');
+    assert.equal(body.booking.paymentStatus, 'Unpaid');
 
     assert.equal(createdPayload.totalAmount, 44940);
     assert.equal(body.booking.totalAmount, 44940);
@@ -357,5 +358,49 @@ describe('Atomic Tour Booking Transaction API (Day 6)', () => {
     });
     assert.equal(secondTry.status, 409);
     assert.equal(mockSession.calls.abortTransaction, 1);
+  });
+
+  it('pays for a Confirmed booking inside a transaction and rejects Pending booking payment', async () => {
+    const ownerId = new mongoose.Types.ObjectId().toString();
+    const mockSession = createMockSession();
+    mongoose.startSession = async () => mockSession;
+
+    let currentBookingStatus = 'Pending';
+    let currentPaymentStatus = 'Unpaid';
+    Booking.findOne = () => ({
+      session: async () => ({
+        _id: new mongoose.Types.ObjectId().toString(),
+        bookingReference: 'ST-20261225-PAY123',
+        user: ownerId,
+        bookingStatus: currentBookingStatus,
+        paymentStatus: currentPaymentStatus,
+        async save() {
+          currentPaymentStatus = this.paymentStatus;
+        },
+        toObject() {
+          return {
+            bookingReference: this.bookingReference,
+            bookingStatus: this.bookingStatus,
+            paymentStatus: this.paymentStatus,
+          };
+        },
+      }),
+    });
+
+    const pendingPay = await request('/api/bookings/ST-20261225-PAY123/pay', {
+      method: 'PATCH',
+      headers: makeAuthHeader({ userId: ownerId }),
+    });
+    assert.equal(pendingPay.status, 409);
+    assert.equal(mockSession.calls.abortTransaction, 1);
+
+    currentBookingStatus = 'Confirmed';
+    const confirmedPay = await request('/api/bookings/ST-20261225-PAY123/pay', {
+      method: 'PATCH',
+      headers: makeAuthHeader({ userId: ownerId }),
+    });
+    assert.equal(confirmedPay.status, 200);
+    assert.equal(confirmedPay.body.booking.paymentStatus, 'Paid');
+    assert.equal(mockSession.calls.commitTransaction, 1);
   });
 });

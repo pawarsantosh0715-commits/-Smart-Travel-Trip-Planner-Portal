@@ -283,6 +283,21 @@ function AdminDashboard() {
     }
   };
 
+  const handleConfirmBooking = async (booking) => {
+    setError("");
+    try {
+      await updateAdminBooking(token, booking._id, {
+        bookingStatus: "Confirmed",
+      });
+      showNotice(
+        `Booking ${booking.bookingReference || booking._id} confirmed! User can now pay.`
+      );
+      await loadTabData(activeTab);
+    } catch (err) {
+      setError(err.message || "Failed to confirm booking");
+    }
+  };
+
   const handleDelete = async (type, id, label) => {
     if (!window.confirm(`Delete ${label}? This action cannot be undone.`)) return;
     setError("");
@@ -517,7 +532,12 @@ function AdminDashboard() {
                           <tr key={b._id}>
                             <td><strong>{b.bookingReference || String(b._id).slice(-6)}</strong></td>
                             <td>{b.package?.title || "-"}</td>
-                            <td>{b.user?.fullName || "-"}</td>
+                            <td>
+                            {b.user?.fullName ||
+                              b.travelerDetails?.fullName ||
+                              b.travelers?.[0]?.fullName ||
+                              "-"}
+                          </td>
                             <td>{formatCurrency(b.totalAmount)}</td>
                             <td>
                               <span className={`ap-badge ${statusBadgeClass(b.bookingStatus)}`}>
@@ -610,8 +630,19 @@ function AdminDashboard() {
                       <td><strong>{b.bookingReference || String(b._id).slice(-8)}</strong></td>
                       <td>{b.package?.title || "-"}</td>
                       <td>
-                        <div>{b.user?.fullName || "-"}</div>
-                        <small style={{ color: "var(--ap-text-muted)" }}>{b.user?.email}</small>
+                        <div>
+                          {b.user?.fullName ||
+                            b.travelerDetails?.fullName ||
+                            b.travelers?.[0]?.fullName ||
+                            "-"}
+                        </div>
+                        <small style={{ color: "var(--ap-text-muted)" }}>
+                          {b.user?.email ||
+                            b.contactEmail ||
+                            b.travelerDetails?.email ||
+                            b.travelers?.[0]?.email ||
+                            ""}
+                        </small>
                       </td>
                       <td>{formatDate(b.travelDate)}</td>
                       <td>{b.numTravelers}</td>
@@ -636,22 +667,23 @@ function AdminDashboard() {
                           >
                             <Eye size={13} />
                           </button>
-                          <button
-                            type="button"
-                            className="ap-btn sm"
-                            onClick={() => openModal("booking", "edit", b)}
-                          >
-                            <Pencil size={13} /> Edit
-                          </button>
-                          <button
-                            type="button"
-                            className="ap-btn sm danger"
-                            onClick={() =>
-                              handleDelete("booking", b._id, `Booking ${b.bookingReference || b._id}`)
-                            }
-                          >
-                            <Trash2 size={13} />
-                          </button>
+                          {b.bookingStatus === "Pending" ? (
+                            <button
+                              type="button"
+                              className="ap-btn sm primary"
+                              onClick={() => handleConfirmBooking(b)}
+                            >
+                              Confirm Request
+                            </button>
+                          ) : (
+                            <span className="ap-badge green">
+                              {b.bookingStatus === "Confirmed"
+                                ? b.paymentStatus === "Paid"
+                                  ? "Confirmed · Paid"
+                                  : "Confirmed · Awaiting Pay"
+                                : b.bookingStatus}
+                            </span>
+                          )}
                         </div>
                       </td>
                     </tr>
