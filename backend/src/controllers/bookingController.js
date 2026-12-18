@@ -2,10 +2,7 @@ import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import Booking from '../models/Booking.js';
 import Package from '../models/Package.js';
-<<<<<<< HEAD
-=======
 import { DESTINATIONS } from '../data/destinationsData.js';
->>>>>>> ff7937a5cb51997754921a52c09b967a055819f8
 import {
   HOTEL_TIER_RATES,
   calculateTripPricing,
@@ -323,10 +320,7 @@ export async function createBooking(req, res, next) {
       });
     }
 
-    const session = await mongoose.startSession();
-    session.startTransaction();
-
-    try {
+    const executeMongoBooking = async (session) => {
       const pkg = await execWithSession(Package.findById(packageId), session, {
         lean: true,
       });
@@ -412,26 +406,50 @@ export async function createBooking(req, res, next) {
         paymentStatus: 'Unpaid',
       };
 
-      const createdResult = await Booking.create([bookingDoc], { session });
+      const createdResult = session
+        ? await Booking.create([bookingDoc], { session })
+        : await Booking.create(bookingDoc);
       const createdBooking = Array.isArray(createdResult)
         ? createdResult[0]
         : createdResult;
 
-      await session.commitTransaction();
-
-      return res.status(201).json({
-        message: 'Booking confirmed successfully',
+      return {
+        bookingReference,
         booking: createdBooking?.toObject
           ? createdBooking.toObject()
           : createdBooking,
+        pricingBreakdown: pricing,
         availability: {
           maxGroupSize,
           bookedTravelersBefore: bookedTravelers,
           remainingSeatsAfter: remainingSeats - numTravelers,
         },
+      };
+    };
+
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
+    try {
+      const payload = await executeMongoBooking(session);
+      await session.commitTransaction();
+
+      return res.status(201).json({
+        message: 'Booking confirmed successfully',
+        ...payload,
       });
     } catch (txError) {
       await session.abortTransaction().catch(() => { });
+      const isStandaloneTxError =
+        txError?.code === 20 ||
+        String(txError?.message || '').includes('replica set');
+      if (isStandaloneTxError) {
+        const payload = await executeMongoBooking(null);
+        return res.status(201).json({
+          message: 'Booking confirmed successfully',
+          ...payload,
+        });
+      }
       if (txError?.code === 11000) {
         throw new HttpError(409, 'Booking reference collision, please retry');
       }
