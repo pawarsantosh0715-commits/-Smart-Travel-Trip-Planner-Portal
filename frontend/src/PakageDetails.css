@@ -1,0 +1,490 @@
+
+.package-details-page {
+  background: #f7fbfa;
+  color: #183b3a;
+  padding: 30px 6%;
+  font-family: "DM Sans", sans-serif;
+}
+
+.package-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #0e9f91;
+  font-weight: 600;
+  margin-bottom: 22px;
+}
+
+.package-details-hero {
+  height: 430px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+}
+
+.package-details-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.package-hero-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 45px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: white;
+  background: linear-gradient(transparent, rgba(0, 30, 35, 0.85));
+}
+
+.package-hero-overlay > span {
+  background: #0e9f91;
+  padding: 7px 14px;
+  border-radius: 20px;
+  width: fit-content;
+  font-size: 13px;
+}
+
+.package-hero-overlay h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  margin: 15px 0 8px;
+}
+
+.package-hero-overlay p,
+.package-hero-meta,
+.package-hero-meta span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.package-hero-meta {
+  flex-wrap: wrap;
+  gap: 25px;
+  margin-top: 12px;
+}
+
+.package-overview {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 30px;
+  align-items: center;
+  padding: 55px 0;
+}
+
+.package-eyebrow {
+  color: #0e9f91;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.package-overview h2,
+.package-detail-section h2 {
+  font-size: 30px;
+  margin: 12px 0;
+  color: #173c3b;
+}
+
+.package-overview p {
+  color: #687c7a;
+  line-height: 1.8;
+}
+
+.package-price-card {
+  padding: 25px;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 8px 30px rgba(0, 60, 55, 0.08);
+}
+
+.package-price-card h2 {
+  color: #0e9f91;
+  font-size: 30px;
+  margin: 8px 0;
+}
+
+.package-price-card span {
+  color: #778b88;
+}
+
+.package-book-now,
+.package-final-book-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  color: white;
+  background: #0e9f91;
+  padding: 13px 20px;
+  border-radius: 9px;
+  font-weight: 600;
+  margin-top: 18px;
+  transition: 0.3s;
+}
+
+.package-book-now:hover,
+.package-final-book-btn:hover {
+  background: #087d73;
+  transform: translateY(-2px);
+}
+
+.package-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 55px;
+}
+
+.package-facts > div {
+  background: white;
+  padding: 25px 15px;
+  border: 1px solid #e4efec;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0, 60, 55, 0.04);
+}
+
+.package-facts svg {
+  color: #0e9f91;
+  width: 25px;
+  height: 25px;
+}
+
+.package-facts span {
+  color: #758985;
+  font-size: 13px;
+}
+
+.package-facts strong {
+  font-size: 14px;
+}
+
+.package-detail-section {
+  margin: 55px 0;
+}
+
+.package-hotel-card {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 25px;
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0, 60, 55, 0.07);
+}
+
+.package-hotel-image {
+  min-height: 350px;
+}
+
+.package-hotel-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.package-hotel-content {
+  padding: 30px;
+}
+
+.hotel-rating {
+  color: #d49b20;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.package-hotel-content h3 {
+  font-size: 24px;
+  margin: 12px 0;
+}
+
+.package-hotel-content > p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #687c7a;
+  margin: 12px 0;
+}
+
+.hotel-time-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin: 22px 0;
+}
+
+.hotel-time-details div {
+  display: grid;
+  grid-template-columns: 25px auto;
+  gap: 4px 8px;
+}
+
+.hotel-time-details svg {
+  color: #0e9f91;
+  grid-row: span 2;
+}
+
+.hotel-time-details span {
+  font-size: 12px;
+  color: #82918f;
+}
+
+.hotel-time-details strong {
+  font-size: 14px;
+}
+
+.hotel-facilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.hotel-facilities span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  background: #edf8f5;
+  color: #28756d;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.package-itinerary {
+  border-left: 2px solid #cce9e2;
+  margin: 25px 0 0 12px;
+}
+
+.package-day {
+  position: relative;
+  display: flex;
+  gap: 22px;
+  padding: 0 0 30px 25px;
+}
+
+.package-day::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  background: #0e9f91;
+  border: 3px solid #d9f1eb;
+  border-radius: 50%;
+}
+
+.package-day-number {
+  min-width: 75px;
+  height: fit-content;
+  padding: 8px;
+  text-align: center;
+  color: #0e9f91;
+  background: #e6f6f1;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.package-day-content h3 {
+  margin: 3px 0 9px;
+}
+
+.package-day-content > p {
+  color: #70817e;
+  line-height: 1.7;
+}
+
+.package-day-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.package-day-info span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #0e8d80;
+}
+
+.package-inclusion-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.package-inclusion,
+.package-exclusion {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  border: 1px solid #e5efec;
+}
+
+.package-inclusion h3,
+.package-exclusion h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.package-inclusion h3,
+.package-inclusion p svg {
+  color: #0e9f91;
+}
+
+.package-exclusion h3,
+.package-exclusion p svg {
+  color: #d47a64;
+}
+
+.package-inclusion p,
+.package-exclusion p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #687c7a;
+  margin: 14px 0;
+}
+
+.package-inclusion p svg,
+.package-exclusion p svg {
+  flex-shrink: 0;
+}
+
+.package-booking-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  padding: 40px;
+  color: white;
+  background: #173e49;
+  border-radius: 20px;
+  margin: 60px 0 25px;
+}
+
+.package-booking-banner span {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #8ce7d7;
+}
+
+.package-booking-banner h2 {
+  font-size: 27px;
+  margin: 12px 0;
+  color: white;
+}
+.package-booking-banner p {
+  color: #c4d5d7;
+  line-height: 1.7;
+}
+
+.package-booking-banner strong {
+  display: block;
+  margin-top: 15px;
+  font-size: 21px;
+  color: white;
+}
+
+.package-final-book-btn {
+  flex-shrink: 0;
+  color: white;
+  background: #0e9f91;
+  margin: 0;
+}
+
+.package-final-book-btn:hover {
+  color: white;
+  background: #087d73;
+}
+
+.package-not-found {
+  text-align: center;
+  padding: 100px 20px;
+}
+
+.package-not-found a {
+  color: #0e9f91;
+}
+
+@media (max-width: 800px) {
+  .package-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .package-facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .package-hotel-card {
+    grid-template-columns: 1fr;
+  }
+
+  .package-hotel-image {
+    height: 260px;
+    min-height: 0;
+  }
+
+  .package-booking-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 500px) {
+  .package-details-page {
+    padding: 20px 4%;
+  }
+
+  .package-details-hero {
+    height: 330px;
+  }
+
+  .package-hero-overlay {
+    padding: 22px;
+  }
+
+  .package-facts {
+    gap: 10px;
+  }
+
+  .package-day {
+    gap: 12px;
+    padding-left: 18px;
+  }
+
+  .package-day-number {
+    min-width: 60px;
+    font-size: 11px;
+  }
+
+  .package-inclusion-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .package-booking-banner {
+    padding: 25px;
+  }
+
+  .package-booking-banner h2 {
+    font-size: 22px;
+  }
+}

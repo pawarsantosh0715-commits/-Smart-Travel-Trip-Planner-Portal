@@ -118,29 +118,7 @@ function Home() {
         </div>
       </section>
 
-      {/* STATISTICS */}
-      <section className="stats-section">
-        <div className="stat-item">
-          <h2>120+</h2>
-          <p>Destinations</p>
-        </div>
-
-        <div className="stat-item">
-          <h2>500+</h2>
-          <p>Tour Packages</p>
-        </div>
-
-        <div className="stat-item">
-          <h2>10K+</h2>
-          <p>Happy Travelers</p>
-        </div>
-
-        <div className="stat-item">
-          <h2>4.9/5</h2>
-          <p>Customer Rating</p>
-        </div>
-      </section>
-
+      
       {/* DESTINATIONS */}
       <section className="home-section">
         <div className="section-heading">
@@ -365,6 +343,28 @@ function Home() {
             Subscribe <ArrowRight size={17} />
           </button>
         </form>
+      </section>
+          {/* STATISTICS */}
+      <section className="stats-section">
+        <div className="stat-item">
+          <h2>120+</h2>
+          <p>Destinations</p>
+        </div>
+
+        <div className="stat-item">
+          <h2>500+</h2>
+          <p>Tour Packages</p>
+        </div>
+
+        <div className="stat-item">
+          <h2>10K+</h2>
+          <p>Happy Travelers</p>
+        </div>
+
+        <div className="stat-item">
+          <h2>4.9/5</h2>
+          <p>Customer Rating</p>
+        </div>
       </section>
 
     </div>
