@@ -21,6 +21,7 @@ import {
 } from "./api/bookingsApi";
 import "./BookingCheckout.css";
 
+const API_BASE_URL = (process.env.REACT_APP_API_URL || "").replace(/\/$/, "");
 const BOOKINGS_STORAGE_KEY = "saved_confirmed_bookings";
 
 function getDefaultTravelDate() {
@@ -34,7 +35,7 @@ function getTodayDate() {
 
 function BookingCheckout() {
   const [searchParams] = useSearchParams();
-  const { user, token } = useAuth();
+  const { user, token, isAuthenticated } = useAuth();
 
   const paramPackageId =
     searchParams.get("packageId") || searchParams.get("destinationId") || "";
@@ -55,6 +56,8 @@ function BookingCheckout() {
     fullName: user?.fullName || "",
     email: user?.email || "",
     phone: "",
+    age: "28",
+    gender: "Prefer not to say",
     specialRequests: "",
   });
 
@@ -78,14 +81,44 @@ function BookingCheckout() {
     const controller = new AbortController();
     setLoadingCatalog(true);
 
-    fetchDestinations({}, { signal: controller.signal })
+    fetch(`${API_BASE_URL}/api/trips?limit=50`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Trips unavailable"))))
       .then((data) => {
-        const list = Array.isArray(data.destinations) ? data.destinations : [];
+        const trips = Array.isArray(data.trips) ? data.trips : [];
+        if (trips.length > 0) {
+          const mapped = trips.map((trip) => ({
+            packageId: String(trip._id),
+            destinationId: String(trip.destination?._id || ""),
+            destinationName: trip.destination?.name || trip.title,
+            city: trip.destination?.city || "",
+            country: trip.destination?.country || "",
+            title: trip.title,
+            durationDays: trip.durationDays,
+            pricePerPerson: trip.pricePerPerson,
+            maxGroupSize: trip.maxGroupSize || 20,
+            imageUrl: trip.destination?.imageUrl || "/home/goa.jpg",
+          }));
+          setCatalogOptions(mapped);
+          const matched =
+            mapped.find((p) => p.packageId === String(paramPackageId)) ||
+            mapped.find((p) => p.destinationId === String(paramPackageId)) ||
+            mapped[0];
+          setSelectedPackageId(matched.packageId);
+          setLoadingCatalog(false);
+          return null;
+        }
+        return fetchDestinations({}, { signal: controller.signal });
+      })
+      .then((destData) => {
+        if (!destData) return;
+        const list = Array.isArray(destData.destinations)
+          ? destData.destinations
+          : [];
         const flatPackages = [];
         for (const dest of list) {
           for (const pkg of dest.packages || []) {
             flatPackages.push({
-              packageId: String(pkg.package_id),
+              packageId: String(pkg._id || pkg.package_id),
               destinationId: String(dest.destination_id),
               destinationName: dest.name,
               city: dest.city,
@@ -99,7 +132,6 @@ function BookingCheckout() {
           }
         }
         setCatalogOptions(flatPackages);
-
         if (flatPackages.length > 0) {
           const matched =
             flatPackages.find((p) => p.packageId === String(paramPackageId)) ||
@@ -145,17 +177,41 @@ function BookingCheckout() {
   const handleConfirmBooking = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (!isAuthenticated || !token) {
+      setError("Please login first to confirm your booking.");
+      return;
+    }
+
     setSubmitting(true);
+
+    const count = Math.max(1, Number(numTravelers) || 1);
+    const travelersPayload = Array.from({ length: count }, (_, idx) => ({
+      fullName:
+        idx === 0
+          ? travelerDetails.fullName.trim()
+          : `${travelerDetails.fullName.trim()} (Guest ${idx + 1})`,
+      age: Math.max(0, Math.min(120, Number(travelerDetails.age) || 28)),
+      gender: travelerDetails.gender || "Prefer not to say",
+      email: travelerDetails.email.trim(),
+      phone: travelerDetails.phone.trim(),
+      ...(idx === 0 && travelerDetails.specialRequests.trim()
+        ? { specialRequests: travelerDetails.specialRequests.trim() }
+        : {}),
+    }));
 
     try {
       const result = await createBooking(
         {
-          packageId: Number(selectedPackageId) || selectedPackageId,
+          packageId: selectedPackageId,
           travelDate,
-          numTravelers: Number(numTravelers),
+          numTravelers: count,
+          travelers: travelersPayload,
           hotelTier,
           cabAddon,
-          travelerDetails,
+          contactEmail: travelerDetails.email.trim(),
+          contactPhone: travelerDetails.phone.trim(),
+          specialRequests: travelerDetails.specialRequests.trim() || undefined,
         },
         token
       );
@@ -170,12 +226,10 @@ function BookingCheckout() {
           {
             bookingReference: result.bookingReference,
             packageTitle:
-              result.booking?.packageTitle || selectedPackage?.title,
-            destinationName:
-              result.booking?.destinationName ||
-              selectedPackage?.destinationName,
+              result.booking?.package?.title || selectedPackage?.title,
+            destinationName: selectedPackage?.destinationName,
             travelDate,
-            numTravelers: Number(numTravelers),
+            numTravelers: count,
             hotelTier,
             cabAddon,
             totalAmount: result.pricingBreakdown?.grandTotal ?? pricing.grandTotal,
@@ -240,16 +294,13 @@ function BookingCheckout() {
               <div>
                 <span>Package</span>
                 <strong>
-                  {confirmedBooking.booking?.packageTitle ||
+                  {confirmedBooking.booking?.package?.title ||
                     selectedPackage?.title}
                 </strong>
               </div>
               <div>
                 <span>Destination</span>
-                <strong>
-                  {confirmedBooking.booking?.destinationName ||
-                    selectedPackage?.destinationName}
-                </strong>
+                <strong>{selectedPackage?.destinationName}</strong>
               </div>
               <div>
                 <span>Lead Traveler</span>
@@ -437,6 +488,37 @@ function BookingCheckout() {
                   />
                 </div>
 
+                <div className="checkout-field">
+                  <label htmlFor="traveler-age">Lead Traveler Age</label>
+                  <input
+                    id="traveler-age"
+                    type="number"
+                    name="age"
+                    className="form-control"
+                    min="1"
+                    max="120"
+                    value={travelerDetails.age}
+                    onChange={handleDetailChange}
+                    required
+                  />
+                </div>
+
+                <div className="checkout-field">
+                  <label htmlFor="traveler-gender">Gender</label>
+                  <select
+                    id="traveler-gender"
+                    name="gender"
+                    className="form-select"
+                    value={travelerDetails.gender}
+                    onChange={handleDetailChange}
+                  >
+                    <option value="Prefer not to say">Prefer not to say</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
                 <div className="checkout-field span-2">
                   <label htmlFor="traveler-requests">
                     Special Requests (Optional)
@@ -510,6 +592,12 @@ function BookingCheckout() {
                 <span>Total Amount</span>
                 <h2>₹{pricing.grandTotal.toLocaleString("en-IN")}</h2>
               </div>
+
+              {!isAuthenticated && (
+                <div className="checkout-error" role="status">
+                  Please <Link to="/login">login</Link> to confirm your booking.
+                </div>
+              )}
 
               {error && (
                 <div className="checkout-error" role="alert">
