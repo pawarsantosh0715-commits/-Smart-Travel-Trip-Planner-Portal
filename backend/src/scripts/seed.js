@@ -210,10 +210,24 @@ async function seed() {
     const missingBookings = Math.max(0, item.bookingsCount - existingBookings);
     for (let i = 0; i < missingBookings; i += 1) {
       await Booking.create({
+        bookingReference: `ST-SEED-${pkg._id.toString().slice(-6).toUpperCase()}-${i + 1}`,
         user: demoUser._id,
         package: pkg._id,
         travelDate: new Date(Date.now() + (i + 7) * 86400000),
         numTravelers: 2,
+        travelers: [
+          {
+            fullName: demoUser.fullName,
+            age: 28,
+            gender: 'Prefer not to say',
+            email: demoUser.email,
+          },
+          {
+            fullName: 'Guest Traveler',
+            age: 26,
+            gender: 'Prefer not to say',
+          },
+        ],
         totalAmount: pkg.pricePerPerson * 2,
         bookingStatus: 'Confirmed',
         paymentStatus: 'Paid',
