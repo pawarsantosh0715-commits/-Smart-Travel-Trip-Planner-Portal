@@ -5,6 +5,7 @@ import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import DestinationDetails from "./DestinationDetails";
 import Home from "./Home";
 import Login from "./Login";
 import Register from "./Register";
@@ -14,8 +15,7 @@ import Planner from "./Planner";
 import ItineraryBuilder from "./ItineraryBuilder";
 import Dashboard from "./Dashboard";
 import AdminDashboard from "./AdminDashboard";
-import BookingCheckout from "./BookingCheckout";
-import Settings from "./Settings";
+import PackageDetails from "./PackageDetails";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -27,10 +27,7 @@ function ScrollToTop() {
 
 function AppLayout() {
   const { pathname } = useLocation();
-  const hideChrome =
-    pathname === "/login" ||
-    pathname === "/register" ||
-    pathname.startsWith("/admin");
+  const hideChrome = pathname === "/login" || pathname === "/register";
 
   return (
     <>
@@ -42,11 +39,11 @@ function AppLayout() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/destinations" element={<Destinations />} />
+         <Route path="/destination/:id" element={<DestinationDetails />} />
         <Route path="/packages" element={<Packages />} />
+        <Route path="/package/:id" element={<PackageDetails />} />
         <Route path="/planner" element={<Planner />} />
         <Route path="/itinerary-builder" element={<ItineraryBuilder />} />
-        <Route path="/booking" element={<BookingCheckout />} />
-        <Route path="/booking/:packageId" element={<BookingCheckout />} />
         <Route
           path="/dashboard"
           element={
@@ -56,15 +53,7 @@ function AppLayout() {
           }
         />
         <Route
-          path="/settings"
-          element={
-            <ProtectedRoute>
-              <Settings />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/*"
+          path="/admin"
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
               <AdminDashboard />
