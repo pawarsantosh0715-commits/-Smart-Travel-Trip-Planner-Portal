@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import app from '../src/app.js';
 import User from '../src/models/User.js';
+import Admin from '../src/models/Admin.js';
 import { requireRole } from '../src/middleware/authMiddleware.js';
 
 let server;
@@ -13,6 +14,9 @@ let baseUrl;
 const originalFindOne = User.findOne;
 const originalCreate = User.create;
 const originalFindById = User.findById;
+const originalAdminFindOne = Admin.findOne;
+const originalAdminCreate = Admin.create;
+const originalAdminFindById = Admin.findById;
 
 async function request(path, options = {}) {
   const response = await fetch(`${baseUrl}${path}`, {
@@ -39,18 +43,26 @@ describe('Auth & Password Security REST API (Day 5)', () => {
     User.findOne = originalFindOne;
     User.create = originalCreate;
     User.findById = originalFindById;
+    Admin.findOne = originalAdminFindOne;
+    Admin.create = originalAdminCreate;
+    Admin.findById = originalAdminFindById;
   });
 
-  it('POST /api/auth/register hashes password with bcrypt and returns JWT token', async () => {
-    const userId = new mongoose.Types.ObjectId().toString();
+  it('POST /api/auth/register hashes password with bcrypt and stores admin in Admin collection', async () => {
+    const adminId = new mongoose.Types.ObjectId().toString();
     let savedPayload;
+    let userCreateCalled = false;
 
     User.findOne = () => ({ lean: async () => null });
-    User.create = async (payload) => {
+    Admin.findOne = () => ({ lean: async () => null });
+    User.create = async () => {
+      userCreateCalled = true;
+    };
+    Admin.create = async (payload) => {
       savedPayload = payload;
       return {
         toObject: () => ({
-          _id: userId,
+          _id: adminId,
           ...payload,
           createdAt: new Date().toISOString(),
         }),
@@ -69,6 +81,7 @@ describe('Auth & Password Security REST API (Day 5)', () => {
     });
 
     assert.equal(status, 201);
+    assert.equal(userCreateCalled, false);
     assert.ok(body.token);
     assert.equal(body.user.email, 'jash@example.com');
     assert.equal(body.user.role, 'admin');
@@ -84,6 +97,7 @@ describe('Auth & Password Security REST API (Day 5)', () => {
     User.findOne = () => ({
       lean: async () => ({ _id: '1', email: 'existing@example.com' }),
     });
+    Admin.findOne = () => ({ lean: async () => null });
 
     const conflict = await request('/api/auth/register', {
       method: 'POST',
@@ -130,6 +144,7 @@ describe('Auth & Password Security REST API (Day 5)', () => {
         role: 'customer',
       }),
     });
+    Admin.findOne = () => ({ lean: async () => null });
 
     const okRes = await request('/api/auth/login', {
       method: 'POST',
@@ -163,6 +178,7 @@ describe('Auth & Password Security REST API (Day 5)', () => {
     assert.equal(wrongPass.status, 401);
 
     User.findOne = () => ({ lean: async () => null });
+    Admin.findOne = () => ({ lean: async () => null });
     const unknownEmail = await request('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({
@@ -194,6 +210,7 @@ describe('Auth & Password Security REST API (Day 5)', () => {
         role: 'customer',
       }),
     });
+    Admin.findOne = () => ({ lean: async () => null });
 
     const loginRes = await request('/api/auth/login', {
       method: 'POST',

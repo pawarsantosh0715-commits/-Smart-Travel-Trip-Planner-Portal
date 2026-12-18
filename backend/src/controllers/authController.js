@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
+import Admin from '../models/Admin.js';
 import Session from '../models/Session.js';
 import { signAuthToken } from '../middleware/authMiddleware.js';
 
@@ -101,14 +102,18 @@ export async function register(req, res, next) {
       throw new HttpError(400, 'phone cannot exceed 15 characters');
     }
 
-    const existingUser = await User.findOne({ email }).lean();
-    if (existingUser) {
+    const [existingUser, existingAdmin] = await Promise.all([
+      User.findOne({ email }).lean(),
+      Admin.findOne({ email }).lean(),
+    ]);
+    if (existingUser || existingAdmin) {
       throw new HttpError(409, 'An account with this email already exists');
     }
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
 
-    const createdUser = await User.create({
+    const AccountModel = role === 'admin' ? Admin : User;
+    const createdUser = await AccountModel.create({
       fullName,
       email,
       passwordHash,
@@ -152,7 +157,15 @@ export async function login(req, res, next) {
       throw new HttpError(400, 'password is required');
     }
 
-    const user = await User.findOne({ email }).lean();
+    const [customerAccount, adminAccount] = await Promise.all([
+      User.findOne({ email }).lean(),
+      Admin.findOne({ email }).lean(),
+    ]);
+    const user =
+      requestedRole === 'admin'
+        ? adminAccount || customerAccount
+        : customerAccount || adminAccount;
+
     if (!user) {
       throw new HttpError(401, 'Invalid email or password');
     }
@@ -185,7 +198,8 @@ export async function login(req, res, next) {
  */
 export async function getProfile(req, res, next) {
   try {
-    const user = await User.findById(req.user.userId)
+    const AccountModel = req.user.role === 'admin' ? Admin : User;
+    const user = await AccountModel.findById(req.user.userId)
       .select('-passwordHash')
       .lean();
 
