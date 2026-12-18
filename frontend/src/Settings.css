@@ -1,0 +1,348 @@
+.settings-page {
+  min-height: 100vh;
+  background: #f4f7fb;
+  padding: 120px 6% 60px;
+  font-family: "Poppins", sans-serif;
+}
+
+[data-theme="dark"] .settings-page {
+  background: #071921;
+}
+
+.settings-container {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.settings-header-card,
+.settings-account-card,
+.settings-sessions-card {
+  background: #ffffff;
+  border: 1px solid #e6eaf0;
+  border-radius: 16px;
+  box-shadow: 0 6px 22px rgba(7, 27, 73, 0.05);
+}
+
+[data-theme="dark"] .settings-header-card,
+[data-theme="dark"] .settings-account-card,
+[data-theme="dark"] .settings-sessions-card {
+  background: #0d2b36;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+.settings-header-card {
+  padding: 26px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.settings-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #0d9488;
+  background: rgba(13, 148, 136, 0.12);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+[data-theme="dark"] .settings-badge {
+  color: #5ce8d5;
+  background: rgba(92, 232, 213, 0.14);
+}
+
+.settings-header-card h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #071b49;
+  margin: 0 0 6px;
+}
+
+[data-theme="dark"] .settings-header-card h1 {
+  color: #ffffff;
+}
+
+.settings-header-card p {
+  color: #6b7280;
+  font-size: 14px;
+  margin: 0;
+}
+
+[data-theme="dark"] .settings-header-card p {
+  color: #b7cbd0;
+}
+
+.settings-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  background: #0d9488;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.settings-refresh-btn:hover:not(:disabled) {
+  background: #0f766e;
+}
+
+.settings-refresh-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.spin {
+  animation: settingsSpin 0.9s linear infinite;
+}
+
+@keyframes settingsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.settings-account-card {
+  padding: 20px 26px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.settings-account-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #0d9488;
+}
+
+[data-theme="dark"] .settings-account-item {
+  color: #5ce8d5;
+}
+
+.settings-account-item small {
+  display: block;
+  font-size: 11px;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+[data-theme="dark"] .settings-account-item small {
+  color: #9bb6bb;
+}
+
+.settings-account-item strong {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+[data-theme="dark"] .settings-account-item strong {
+  color: #ffffff;
+}
+
+.settings-sessions-card {
+  padding: 24px 28px;
+}
+
+.settings-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.settings-section-head h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #071b49;
+}
+
+[data-theme="dark"] .settings-section-head h2 {
+  color: #ffffff;
+}
+
+.settings-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+[data-theme="dark"] .settings-count {
+  color: #9bb6bb;
+}
+
+.settings-error {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-empty {
+  padding: 24px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+[data-theme="dark"] .settings-empty {
+  color: #9bb6bb;
+}
+
+.settings-session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-session-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid #e6eaf0;
+  background: #f8fafc;
+}
+
+[data-theme="dark"] .settings-session-item {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.settings-session-item.is-ended {
+  opacity: 0.78;
+}
+
+.session-main {
+  flex: 1;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.session-top-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.session-ip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #071b49;
+}
+
+[data-theme="dark"] .session-ip {
+  color: #ffffff;
+}
+
+.session-badges {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.session-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.session-pill.current {
+  background: rgba(45, 140, 255, 0.14);
+  color: #2563eb;
+}
+
+[data-theme="dark"] .session-pill.current {
+  background: rgba(92, 232, 213, 0.18);
+  color: #5ce8d5;
+}
+
+.session-pill.active {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+[data-theme="dark"] .session-pill.active {
+  color: #34d399;
+}
+
+.session-pill.ended {
+  background: rgba(107, 114, 128, 0.16);
+  color: #6b7280;
+}
+
+[data-theme="dark"] .session-pill.ended {
+  color: #9bb6bb;
+}
+
+.session-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  font-size: 12.5px;
+  color: #4b5563;
+}
+
+[data-theme="dark"] .session-meta {
+  color: #b7cbd0;
+}
+
+.session-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.session-revoke-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.08);
+  color: #dc2626;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+[data-theme="dark"] .session-revoke-btn {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.session-revoke-btn:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.18);
+}
+
+.session-revoke-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

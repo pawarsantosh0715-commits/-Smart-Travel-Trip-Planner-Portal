@@ -1,15 +1,18 @@
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
+import Session from '../models/Session.js';
 
 export function getJwtSecret() {
   return process.env.JWT_SECRET || 'smart_travel_dev_jwt_secret';
 }
 
-export function signAuthToken(user) {
+export function signAuthToken(user, sessionId) {
   const payload = {
     userId: String(user._id),
     email: user.email,
     role: user.role || 'customer',
     fullName: user.fullName,
+    ...(sessionId ? { sessionId } : {}),
   };
 
   return jwt.sign(payload, getJwtSecret(), {
@@ -20,7 +23,7 @@ export function signAuthToken(user) {
 /**
  * Express middleware to verify Bearer JWT token and attach `req.user`.
  */
-export function authenticateToken(req, res, next) {
+export async function authenticateToken(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ message: 'Authorization token required' });
@@ -33,6 +36,21 @@ export function authenticateToken(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, getJwtSecret());
+
+    if (decoded.sessionId && mongoose.connection.readyState === 1) {
+      const session = await Session.findOne({
+        sessionId: decoded.sessionId,
+        userId: decoded.userId,
+      });
+      if (session && !session.isActive) {
+        return res.status(401).json({ message: 'Session has been ended' });
+      }
+      if (session) {
+        session.lastActiveAt = new Date();
+        await session.save().catch(() => {});
+      }
+    }
+
     req.user = decoded;
     return next();
   } catch {

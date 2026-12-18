@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import {
   fetchCurrentUser,
   loginRequest,
+  logoutRequest,
   registerRequest,
 } from "../api/authApi";
 
@@ -11,16 +12,8 @@ const USER_KEY = "smart_travel_auth_user";
 const AuthContext = createContext(null);
 
 function readStoredSession() {
-  const localToken = localStorage.getItem(TOKEN_KEY);
-  const localUser = localStorage.getItem(USER_KEY);
-  if (localToken && localUser) {
-    try {
-      return { token: localToken, user: JSON.parse(localUser), storage: localStorage };
-    } catch {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
-    }
-  }
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
 
   const sessionToken = sessionStorage.getItem(TOKEN_KEY);
   const sessionUser = sessionStorage.getItem(USER_KEY);
@@ -33,7 +26,7 @@ function readStoredSession() {
     }
   }
 
-  return { token: null, user: null, storage: localStorage };
+  return { token: null, user: null, storage: sessionStorage };
 }
 
 function clearStoredSession() {
@@ -43,11 +36,10 @@ function clearStoredSession() {
   sessionStorage.removeItem(USER_KEY);
 }
 
-function persistSession(token, user, rememberMe = true) {
+function persistSession(token, user) {
   clearStoredSession();
-  const targetStorage = rememberMe ? localStorage : sessionStorage;
-  targetStorage.setItem(TOKEN_KEY, token);
-  targetStorage.setItem(USER_KEY, JSON.stringify(user));
+  sessionStorage.setItem(TOKEN_KEY, token);
+  sessionStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
 export function AuthProvider({ children }) {
@@ -90,9 +82,33 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = useCallback(async ({ email, password, role, rememberMe = true }) => {
+  useEffect(() => {
+    if (!token) return undefined;
+
+    const verifyActiveSession = () => {
+      if (document.visibilityState && document.visibilityState !== "visible") {
+        return;
+      }
+      fetchCurrentUser(token).catch((err) => {
+        if (err.status === 401 || err.status === 403) {
+          clearStoredSession();
+          setToken(null);
+          setUser(null);
+        }
+      });
+    };
+
+    window.addEventListener("focus", verifyActiveSession);
+    document.addEventListener("visibilitychange", verifyActiveSession);
+    return () => {
+      window.removeEventListener("focus", verifyActiveSession);
+      document.removeEventListener("visibilitychange", verifyActiveSession);
+    };
+  }, [token]);
+
+  const login = useCallback(async ({ email, password, role }) => {
     const data = await loginRequest({ email, password, role });
-    persistSession(data.token, data.user, rememberMe);
+    persistSession(data.token, data.user);
     setToken(data.token);
     setUser(data.user);
     return data.user;
@@ -100,17 +116,19 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async ({ fullName, email, password, phone, role }) => {
     const data = await registerRequest({ fullName, email, password, phone, role });
-    persistSession(data.token, data.user, true);
+    persistSession(data.token, data.user);
     setToken(data.token);
     setUser(data.user);
     return data.user;
   }, []);
 
   const logout = useCallback(() => {
+    const activeToken = token || readStoredSession().token;
+    logoutRequest(activeToken);
     clearStoredSession();
     setToken(null);
     setUser(null);
-  }, []);
+  }, [token]);
 
   const value = {
     user,

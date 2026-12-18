@@ -38,6 +38,9 @@ app.use((_req, res) => {
 
 app.use((err, _req, res, _next) => {
   const statusCode = err.statusCode || 500;
+  if (statusCode >= 500) {
+    console.error('[API Error]', err);
+  }
   res.status(statusCode).json({
     message: statusCode >= 500 ? 'Internal server error' : err.message,
   });

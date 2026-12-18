@@ -119,6 +119,15 @@ html[data-theme="dark"] .auth-card {
   box-shadow: 0 0 0 3px rgba(92, 232, 213, 0.14);
 }
 
+.auth-plain-input:-webkit-autofill,
+.auth-plain-input:-webkit-autofill:hover,
+.auth-plain-input:-webkit-autofill:focus,
+.auth-plain-input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 99999s ease-in-out 0s;
+}
+
 /* Segmented Role Switcher */
 .role-switcher {
   display: grid;
@@ -281,6 +290,15 @@ html[data-theme="dark"] .auth-card {
 
 .auth-input-wrap input::placeholder {
   color: #9bb6bb;
+}
+
+.auth-input-wrap input:-webkit-autofill,
+.auth-input-wrap input:-webkit-autofill:hover,
+.auth-input-wrap input:-webkit-autofill:focus,
+.auth-input-wrap input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 99999s ease-in-out 0s;
 }
 
 .password-toggle {
