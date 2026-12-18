@@ -14,7 +14,11 @@ import Planner from "./Planner";
 import ItineraryBuilder from "./ItineraryBuilder";
 import Dashboard from "./Dashboard";
 import AdminDashboard from "./AdminDashboard";
+<<<<<<< HEAD
+import BookingCheckout from "./BookingCheckout";
+=======
 import Settings from "./Settings";
+>>>>>>> 3f31142665eaa24581f655e5cb905036adfb3410
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -41,6 +45,8 @@ function AppLayout() {
         <Route path="/packages" element={<Packages />} />
         <Route path="/planner" element={<Planner />} />
         <Route path="/itinerary-builder" element={<ItineraryBuilder />} />
+        <Route path="/booking" element={<BookingCheckout />} />
+        <Route path="/booking/:packageId" element={<BookingCheckout />} />
         <Route
           path="/dashboard"
           element={

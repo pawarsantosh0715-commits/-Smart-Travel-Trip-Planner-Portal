@@ -5,6 +5,7 @@ import { useAuth } from "./context/AuthContext";
 import "./Dashboard.css";
 
 const STORAGE_KEY = "saved_custom_itineraries";
+const BOOKINGS_STORAGE_KEY = "saved_confirmed_bookings";
 
 function loadSavedItineraries() {
   try {
@@ -16,10 +17,21 @@ function loadSavedItineraries() {
   }
 }
 
+function loadConfirmedBookings() {
+  try {
+    const raw = localStorage.getItem(BOOKINGS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 function Dashboard() {
   const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const [savedTrips, setSavedTrips] = useState(() => loadSavedItineraries());
+  const [confirmedBookings] = useState(() => loadConfirmedBookings());
 
   const handleDeleteTrip = (id) => {
     const updated = savedTrips.filter((t) => t.id !== id);
@@ -65,6 +77,10 @@ function Dashboard() {
 
         <div className="dashboard-grid">
           <div className="dashboard-stat-card">
+            <span>Confirmed Bookings</span>
+            <strong>{confirmedBookings.length}</strong>
+          </div>
+          <div className="dashboard-stat-card">
             <span>Saved Itineraries</span>
             <strong>{savedTrips.length}</strong>
           </div>
@@ -72,11 +88,40 @@ function Dashboard() {
             <span>Account Role</span>
             <strong style={{ textTransform: "capitalize" }}>{user?.role}</strong>
           </div>
-          <div className="dashboard-stat-card">
-            <span>Session Status</span>
-            <strong>Active (JWT)</strong>
-          </div>
         </div>
+
+        {confirmedBookings.length > 0 && (
+          <div className="dashboard-card">
+            <div className="dashboard-section-head">
+              <h2>Confirmed Bookings</h2>
+              <Link to="/booking" className="dashboard-link">
+                New Booking →
+              </Link>
+            </div>
+            <div className="saved-trips-list">
+              {confirmedBookings.map((b) => (
+                <div className="saved-trip-row" key={b.bookingReference}>
+                  <div>
+                    <span className="dashboard-badge" style={{ marginBottom: "6px" }}>
+                      REF: {b.bookingReference}
+                    </span>
+                    <h3>{b.packageTitle || b.destinationName}</h3>
+                    <p>
+                      <Calendar size={14} /> {b.travelDate} · {b.numTravelers}{" "}
+                      Travelers · {b.hotelTier}
+                      {b.cabAddon ? " · Private Cab" : ""}
+                    </p>
+                  </div>
+                  <div className="saved-trip-right">
+                    <strong>
+                      ₹{Number(b.totalAmount || 0).toLocaleString("en-IN")}
+                    </strong>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="dashboard-card">
           <div className="dashboard-section-head">

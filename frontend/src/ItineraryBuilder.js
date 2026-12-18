@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { fetchDestinations } from "./api/destinationsApi";
 import {
   ALLOWED_MEALS,
@@ -768,6 +768,24 @@ function ItineraryBuilder() {
                 <i className="bi bi-bookmark-check"></i>{" "}
                 {saving ? "Saving..." : "Save Custom Itinerary"}
               </button>
+
+              <Link
+                to={`/booking?destinationId=${encodeURIComponent(
+                  selectedDestId || ""
+                )}&travelers=${travelers}&hotelTier=${encodeURIComponent(
+                  hotelTier
+                )}&cabAddon=${cabAddon}`}
+                className="save-itinerary-btn"
+                style={{
+                  marginTop: "10px",
+                  display: "block",
+                  textAlign: "center",
+                  textDecoration: "none",
+                  background: "#071b49",
+                }}
+              >
+                <i className="bi bi-credit-card"></i> Proceed to Booking Checkout
+              </Link>
             </div>
 
             {savedList.length > 0 && (
