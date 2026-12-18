@@ -52,18 +52,12 @@ const bookingSchema = new mongoose.Schema(
   {
     bookingReference: {
       type: String,
-<<<<<<< HEAD
-      unique: true,
-      sparse: true,
-      trim: true,
-      index: true,
-=======
       required: true,
       unique: true,
+      sparse: true,
       index: true,
       trim: true,
       uppercase: true,
->>>>>>> 3f31142665eaa24581f655e5cb905036adfb3410
     },
     user: {
       type: mongoose.Schema.Types.ObjectId,
@@ -86,8 +80,6 @@ const bookingSchema = new mongoose.Schema(
       required: true,
       min: 1,
     },
-<<<<<<< HEAD
-=======
     travelers: {
       type: [travelerSchema],
       required: true,
@@ -96,7 +88,6 @@ const bookingSchema = new mongoose.Schema(
         message: 'At least one traveler is required',
       },
     },
->>>>>>> 3f31142665eaa24581f655e5cb905036adfb3410
     hotelTier: {
       type: String,
       enum: ['Standard', 'Deluxe', 'Luxury'],
@@ -106,13 +97,12 @@ const bookingSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-<<<<<<< HEAD
     travelerDetails: {
       fullName: { type: String, trim: true, maxlength: 100 },
       email: { type: String, trim: true, lowercase: true, maxlength: 120 },
       phone: { type: String, trim: true, maxlength: 20 },
       specialRequests: { type: String, trim: true, maxlength: 500 },
-=======
+    },
     pricingBreakdown: {
       currency: { type: String, default: 'INR' },
       basePackageTotal: { type: Number, min: 0 },
@@ -124,7 +114,6 @@ const bookingSchema = new mongoose.Schema(
       taxableAmount: { type: Number, min: 0 },
       gstAmount: { type: Number, min: 0 },
       grandTotal: { type: Number, min: 0 },
->>>>>>> 3f31142665eaa24581f655e5cb905036adfb3410
     },
     totalAmount: {
       type: Number,

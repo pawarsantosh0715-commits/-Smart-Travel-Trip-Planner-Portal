@@ -8,6 +8,22 @@ const sessionSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    fullName: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    email: {
+      type: String,
+      default: '',
+      lowercase: true,
+      trim: true,
+    },
+    role: {
+      type: String,
+      default: 'customer',
+      trim: true,
+    },
     sessionId: {
       type: String,
       required: true,

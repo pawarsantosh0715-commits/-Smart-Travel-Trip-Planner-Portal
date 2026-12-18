@@ -51,6 +51,9 @@ async function recordLoginSession(req, user) {
       );
       await Session.create({
         userId: user._id,
+        fullName: user.fullName || '',
+        email: user.email || '',
+        role: user.role || 'customer',
         sessionId,
         ipAddress: getClientIp(req),
         userAgent: String(req.headers['user-agent'] || '').slice(0, 300),
