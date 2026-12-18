@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Menu, X, Sun, Moon, LogOut, ChevronDown, LayoutDashboard, Shield } from "lucide-react";
+import { Menu, X, Sun, Moon, LogOut, ChevronDown, LayoutDashboard, Shield, Settings } from "lucide-react";
 import { useAuth } from "./context/AuthContext";
 import "./Navbar.css";
 
@@ -133,6 +133,13 @@ function Navbar() {
                     onClick={closeMenu}
                   >
                     <LayoutDashboard size={15} /> Dashboard
+                  </Link>
+                  <Link
+                    to="/settings"
+                    className="profile-menu-item"
+                    onClick={closeMenu}
+                  >
+                    <Settings size={15} /> Settings
                   </Link>
                   {isAdmin && (
                     <Link

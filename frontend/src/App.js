@@ -14,6 +14,7 @@ import Planner from "./Planner";
 import ItineraryBuilder from "./ItineraryBuilder";
 import Dashboard from "./Dashboard";
 import AdminDashboard from "./AdminDashboard";
+import Settings from "./Settings";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -45,6 +46,14 @@ function AppLayout() {
           element={
             <ProtectedRoute>
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <Settings />
             </ProtectedRoute>
           }
         />

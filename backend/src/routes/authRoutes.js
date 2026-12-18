@@ -4,6 +4,9 @@ import {
   login,
   getProfile,
   verifySession,
+  getSessions,
+  revokeSession,
+  logoutSession,
 } from '../controllers/authController.js';
 import { authenticateToken, requireRole } from '../middleware/authMiddleware.js';
 
@@ -15,11 +18,20 @@ router.post('/register', register);
 // POST /api/auth/login - verify password and issue JWT session token
 router.post('/login', login);
 
+// POST /api/auth/logout - mark current session as ended
+router.post('/logout', authenticateToken, logoutSession);
+
 // GET /api/auth/me - fetch authenticated user profile
 router.get('/me', authenticateToken, getProfile);
 
 // GET /api/auth/verify - verify active JWT session token
 router.get('/verify', authenticateToken, verifySession);
+
+// GET /api/auth/sessions - list stored login sessions with IP and timestamps
+router.get('/sessions', authenticateToken, getSessions);
+
+// DELETE /api/auth/sessions/:sessionId - end a specific stored session
+router.delete('/sessions/:sessionId', authenticateToken, revokeSession);
 
 // GET /api/auth/admin-check - verify admin role access
 router.get('/admin-check', authenticateToken, requireRole('admin'), (req, res) => {

@@ -1,5 +1,8 @@
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
+import Session from '../models/Session.js';
 import { signAuthToken } from '../middleware/authMiddleware.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -22,6 +25,43 @@ function sanitizeUser(user) {
     role: user.role,
     createdAt: user.createdAt,
   };
+}
+
+function getClientIp(req) {
+  const forwardedFor = req.headers['x-forwarded-for'];
+  const rawIp =
+    (typeof forwardedFor === 'string' && forwardedFor.split(',')[0].trim()) ||
+    req.headers['x-real-ip'] ||
+    req.ip ||
+    req.socket?.remoteAddress ||
+    '';
+  const normalized = String(rawIp).replace(/^::ffff:/, '').trim();
+  if (!normalized) return 'Unknown';
+  return normalized === '::1' ? '127.0.0.1' : normalized;
+}
+
+async function recordLoginSession(req, user) {
+  const sessionId = crypto.randomUUID();
+  if (mongoose.connection.readyState === 1 && user?._id) {
+    try {
+      await Session.updateMany(
+        { userId: user._id, isActive: true },
+        { $set: { isActive: false, loggedOutAt: new Date() } }
+      );
+      await Session.create({
+        userId: user._id,
+        sessionId,
+        ipAddress: getClientIp(req),
+        userAgent: String(req.headers['user-agent'] || '').slice(0, 300),
+        loginAt: new Date(),
+        lastActiveAt: new Date(),
+        isActive: true,
+      });
+    } catch {
+      // Do not block authentication if session logging fails
+    }
+  }
+  return sessionId;
 }
 
 /**
@@ -77,7 +117,8 @@ export async function register(req, res, next) {
     });
 
     const userObj = createdUser.toObject ? createdUser.toObject() : createdUser;
-    const token = signAuthToken(userObj);
+    const sessionId = await recordLoginSession(req, userObj);
+    const token = signAuthToken(userObj, sessionId);
 
     res.status(201).json({
       message: 'User registered successfully',
@@ -125,7 +166,8 @@ export async function login(req, res, next) {
       throw new HttpError(403, `This account is registered as ${user.role}, not ${requestedRole}`);
     }
 
-    const token = signAuthToken(user);
+    const sessionId = await recordLoginSession(req, user);
+    const token = signAuthToken(user, sessionId);
 
     res.json({
       message: 'Login successful',
@@ -166,4 +208,80 @@ export function verifySession(req, res) {
     valid: true,
     user: req.user,
   });
+}
+
+/**
+ * GET /api/auth/sessions
+ * Return stored login sessions (with IP address and timestamps) for the authenticated user.
+ */
+export async function getSessions(req, res, next) {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.json({
+        currentSessionId: req.user.sessionId || null,
+        sessions: [],
+      });
+    }
+
+    const sessions = await Session.find({ userId: req.user.userId })
+      .sort({ loginAt: -1 })
+      .limit(50)
+      .lean();
+
+    res.json({
+      currentSessionId: req.user.sessionId || null,
+      sessions,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * DELETE /api/auth/sessions/:sessionId
+ * End a specific stored session for the authenticated user.
+ */
+export async function revokeSession(req, res, next) {
+  try {
+    const { sessionId } = req.params;
+    if (!sessionId) {
+      throw new HttpError(400, 'sessionId is required');
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      return res.json({ message: 'Session ended', sessionId });
+    }
+
+    const session = await Session.findOneAndUpdate(
+      { userId: req.user.userId, sessionId },
+      { $set: { isActive: false, loggedOutAt: new Date() } },
+      { new: true }
+    ).lean();
+
+    if (!session) {
+      throw new HttpError(404, 'Session not found');
+    }
+
+    res.json({ message: 'Session ended', session });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * POST /api/auth/logout
+ * Mark the current JWT session as ended.
+ */
+export async function logoutSession(req, res, next) {
+  try {
+    if (req.user?.sessionId && mongoose.connection.readyState === 1) {
+      await Session.findOneAndUpdate(
+        { userId: req.user.userId, sessionId: req.user.sessionId },
+        { $set: { isActive: false, loggedOutAt: new Date() } }
+      );
+    }
+    res.json({ message: 'Logged out successfully' });
+  } catch (error) {
+    next(error);
+  }
 }

@@ -65,7 +65,6 @@ function Login() {
         email: formData.email,
         password: formData.password,
         role: formData.role,
-        rememberMe: true,
       });
       const target =
         location.state?.from?.pathname ||
