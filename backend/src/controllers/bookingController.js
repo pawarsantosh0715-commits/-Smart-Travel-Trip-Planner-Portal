@@ -2,10 +2,30 @@ import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import Booking from '../models/Booking.js';
 import Package from '../models/Package.js';
+<<<<<<< HEAD
+=======
+import { DESTINATIONS } from '../data/destinationsData.js';
+>>>>>>> ff7937a5cb51997754921a52c09b967a055819f8
 import {
   HOTEL_TIER_RATES,
   calculateTripPricing,
 } from './pricingController.js';
+
+const seedBookings = new Map();
+const seedReservedSeats = new Map();
+
+function findSeedPackage(packageId) {
+  const numericId = Number(packageId);
+  if (!Number.isInteger(numericId) || numericId <= 0) return null;
+  for (const dest of DESTINATIONS) {
+    const pkg = dest.packages.find((p) => p.package_id === numericId);
+    if (pkg) return { destination: dest, pkg };
+    if (dest.destination_id === numericId && dest.packages.length > 0) {
+      return { destination: dest, pkg: dest.packages[0] };
+    }
+  }
+  return null;
+}
 
 const REFERENCE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const ALLOWED_GENDERS = new Set(['Male', 'Female', 'Other', 'Prefer not to say']);
@@ -185,7 +205,10 @@ export async function createBooking(req, res, next) {
     const body = req.body ?? {};
     const { packageId } = body;
 
-    if (!packageId || !mongoose.Types.ObjectId.isValid(packageId)) {
+    const isMongoId = Boolean(packageId && mongoose.Types.ObjectId.isValid(packageId));
+    const seedMatch = !isMongoId ? findSeedPackage(packageId) : null;
+
+    if (!isMongoId && !seedMatch) {
       throw new HttpError(400, 'Valid packageId is required');
     }
 
@@ -225,6 +248,80 @@ export async function createBooking(req, res, next) {
       body.specialRequests !== undefined && body.specialRequests !== ''
         ? String(body.specialRequests).trim().slice(0, 500)
         : undefined;
+
+    if (seedMatch) {
+      const { destination, pkg } = seedMatch;
+      if (!pkg.is_available) {
+        throw new HttpError(409, 'Package is currently unavailable');
+      }
+
+      const seatKey = `${pkg.package_id}:${travelDate.toISOString().slice(0, 10)}`;
+      const alreadyBooked = seedReservedSeats.get(seatKey) || 0;
+      const remainingSeats = Math.max(0, pkg.max_group_size - alreadyBooked);
+      if (numTravelers > remainingSeats) {
+        throw new HttpError(
+          409,
+          `Only ${remainingSeats} seat(s) remaining for the selected date`
+        );
+      }
+
+      seedReservedSeats.set(seatKey, alreadyBooked + numTravelers);
+
+      const pricingBreakdown = calculateTripPricing({
+        pricePerPerson: pkg.price_per_person,
+        durationDays: pkg.duration_days,
+        numTravelers,
+        hotelTier,
+        cabAddon,
+      });
+
+      const bookingReference = generateBookingReference();
+      const booking = {
+        _id: crypto.randomUUID(),
+        bookingReference,
+        user: req.user.userId,
+        package: {
+          _id: String(pkg.package_id),
+          title: pkg.title,
+          durationDays: pkg.duration_days,
+          pricePerPerson: pkg.price_per_person,
+        },
+        destinationName: destination.name,
+        travelDate,
+        numTravelers,
+        travelers,
+        hotelTier,
+        cabAddon,
+        pricingBreakdown: {
+          currency: pricingBreakdown.currency,
+          basePackageTotal: pricingBreakdown.basePackageTotal,
+          hotelUpgradeCost: pricingBreakdown.hotelUpgradeCost,
+          cabAddonCost: pricingBreakdown.cabAddonCost,
+          subtotal: pricingBreakdown.subtotal,
+          groupDiscountPercent: pricingBreakdown.groupDiscountPercent,
+          groupDiscountAmount: pricingBreakdown.groupDiscountAmount,
+          taxableAmount: pricingBreakdown.taxableAmount,
+          gstAmount: pricingBreakdown.gstAmount,
+          grandTotal: pricingBreakdown.grandTotal,
+        },
+        totalAmount: pricingBreakdown.grandTotal,
+        contactEmail,
+        contactPhone,
+        specialRequests,
+        bookingStatus: 'Confirmed',
+        paymentStatus: 'Paid',
+        createdAt: new Date().toISOString(),
+      };
+
+      seedBookings.set(bookingReference, booking);
+
+      return res.status(201).json({
+        message: 'Booking confirmed',
+        bookingReference,
+        booking,
+        pricingBreakdown,
+      });
+    }
 
     const session = await mongoose.startSession();
     session.startTransaction();
@@ -334,7 +431,7 @@ export async function createBooking(req, res, next) {
         },
       });
     } catch (txError) {
-      await session.abortTransaction().catch(() => {});
+      await session.abortTransaction().catch(() => { });
       if (txError?.code === 11000) {
         throw new HttpError(409, 'Booking reference collision, please retry');
       }
@@ -455,7 +552,7 @@ export async function cancelBooking(req, res, next) {
         booking: booking?.toObject ? booking.toObject() : booking,
       });
     } catch (txError) {
-      await session.abortTransaction().catch(() => {});
+      await session.abortTransaction().catch(() => { });
       throw txError;
     } finally {
       await session.endSession();
