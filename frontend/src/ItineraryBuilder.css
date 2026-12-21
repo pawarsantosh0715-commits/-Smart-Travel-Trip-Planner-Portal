@@ -23,7 +23,7 @@
   padding: 65px 8%;
   background:
     linear-gradient(90deg, rgba(7, 26, 39, .82), rgba(7, 26, 39, .25)),
-    url("") center/cover no-repeat;
+    url("/") center/cover no-repeat;
   color: white;
 }
 
