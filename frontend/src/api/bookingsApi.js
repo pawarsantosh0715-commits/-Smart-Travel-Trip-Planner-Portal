@@ -83,8 +83,9 @@ export async function fetchBookingByReference(reference) {
   return data;
 }
 
-export async function fetchMyBookings(token) {
-  const response = await fetch(`${API_BASE_URL}/api/bookings`, {
+export async function fetchMyBookings(token, type = "all") {
+  const query = type && type !== "all" ? `?type=${encodeURIComponent(type)}` : "";
+  const response = await fetch(`${API_BASE_URL}/api/bookings${query}`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -92,6 +93,24 @@ export async function fetchMyBookings(token) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(data.message || `Failed to load bookings (${response.status})`);
+  }
+  return data;
+}
+
+export async function cancelBooking(referenceOrId, token) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/bookings/${encodeURIComponent(referenceOrId)}/cancel`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || `Cancellation failed (${response.status})`);
   }
   return data;
 }

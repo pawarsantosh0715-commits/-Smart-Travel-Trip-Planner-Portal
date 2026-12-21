@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Calendar, CreditCard, LogOut, MapPin, PlusCircle, Shield, Trash2 } from "lucide-react";
 import { useAuth } from "./context/AuthContext";
-import { fetchMyBookings, payBooking } from "./api/bookingsApi";
+import { cancelBooking, fetchMyBookings, payBooking } from "./api/bookingsApi";
 import "./Dashboard.css";
 
 const STORAGE_KEY = "saved_custom_itineraries";
@@ -22,18 +22,24 @@ function Dashboard() {
   const navigate = useNavigate();
   const [savedTrips, setSavedTrips] = useState(() => loadSavedItineraries());
   const [liveBookings, setLiveBookings] = useState([]);
+  const [bookingSummary, setBookingSummary] = useState({ total: 0, upcoming: 0, past: 0 });
+  const [bookingTab, setBookingTab] = useState("all");
   const [payingId, setPayingId] = useState("");
+  const [cancellingId, setCancellingId] = useState("");
   const [payNotice, setPayNotice] = useState("");
 
   const loadBookings = useCallback(async () => {
     if (!token) return;
     try {
-      const data = await fetchMyBookings(token);
+      const data = await fetchMyBookings(token, bookingTab);
       setLiveBookings(Array.isArray(data.bookings) ? data.bookings : []);
+      if (data.summary) {
+        setBookingSummary(data.summary);
+      }
     } catch {
       // Keep existing list on transient poll failure
     }
-  }, [token]);
+  }, [token, bookingTab]);
 
   useEffect(() => {
     loadBookings();
@@ -52,6 +58,21 @@ function Dashboard() {
       setPayNotice(err.message || "Payment failed");
     } finally {
       setPayingId("");
+    }
+  };
+
+  const handleCancelBooking = async (booking) => {
+    const refOrId = booking.bookingReference || booking._id;
+    setCancellingId(refOrId);
+    setPayNotice("");
+    try {
+      await cancelBooking(refOrId, token);
+      setPayNotice(`Booking ${booking.bookingReference} cancelled.`);
+      await loadBookings();
+    } catch (err) {
+      setPayNotice(err.message || "Cancellation failed");
+    } finally {
+      setCancellingId("");
     }
   };
 
@@ -112,13 +133,34 @@ function Dashboard() {
           </div>
         </div>
 
-        {liveBookings.length > 0 && (
+        {(bookingSummary.total > 0 || liveBookings.length > 0) && (
           <div className="dashboard-card">
             <div className="dashboard-section-head">
               <h2>My Bookings (Live Status)</h2>
-              <Link to="/booking" className="dashboard-link">
-                New Booking →
-              </Link>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                {[
+                  { key: "all", label: `All (${bookingSummary.total || liveBookings.length})` },
+                  { key: "upcoming", label: `Upcoming (${bookingSummary.upcoming})` },
+                  { key: "past", label: `Past (${bookingSummary.past})` },
+                ].map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    className={
+                      bookingTab === tab.key
+                        ? "dashboard-primary-btn"
+                        : "dashboard-secondary-btn"
+                    }
+                    style={{ padding: "6px 12px", fontSize: "13px" }}
+                    onClick={() => setBookingTab(tab.key)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+                <Link to="/booking" className="dashboard-link">
+                  New Booking →
+                </Link>
+              </div>
             </div>
             {payNotice && (
               <p style={{ color: "#0d9488", fontWeight: 600, marginBottom: "12px" }}>
@@ -126,50 +168,75 @@ function Dashboard() {
               </p>
             )}
             <div className="saved-trips-list">
-              {liveBookings.map((b) => (
-                <div className="saved-trip-row" key={b._id || b.bookingReference}>
-                  <div>
-                    <span className="dashboard-badge" style={{ marginBottom: "6px" }}>
-                      REF: {b.bookingReference} · {b.bookingStatus}
-                    </span>
-                    <h3>{b.package?.title || "Tour Package"}</h3>
-                    <p>
-                      <Calendar size={14} />{" "}
-                      {b.travelDate
-                        ? new Date(b.travelDate).toLocaleDateString("en-IN")
-                        : "-"}{" "}
-                      · {b.numTravelers} Travelers · {b.hotelTier}
-                      {b.cabAddon ? " · Private Cab" : ""}
-                    </p>
-                  </div>
-                  <div className="saved-trip-right" style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                    <strong>
-                      ₹{Number(b.totalAmount || 0).toLocaleString("en-IN")}
-                    </strong>
-                    {b.bookingStatus === "Pending" && (
-                      <span className="dashboard-badge" style={{ background: "#fef3c7", color: "#b45309" }}>
-                        Awaiting Admin Confirm
-                      </span>
-                    )}
-                    {b.bookingStatus === "Confirmed" && b.paymentStatus !== "Paid" && (
-                      <button
-                        type="button"
-                        className="dashboard-primary-btn"
-                        disabled={payingId === b._id}
-                        onClick={() => handlePayNow(b)}
-                      >
-                        <CreditCard size={15} />{" "}
-                        {payingId === b._id ? "Processing..." : "Pay Now"}
-                      </button>
-                    )}
-                    {b.paymentStatus === "Paid" && (
-                      <span className="dashboard-badge" style={{ background: "#d1fae5", color: "#047857" }}>
-                        Paid
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
+              {liveBookings.length === 0 ? (
+                <p style={{ color: "#64748b", margin: "8px 0" }}>
+                  No {bookingTab === "all" ? "" : `${bookingTab} `}bookings found.
+                </p>
+              ) : (
+                liveBookings.map((b) => {
+                  const refOrId = b.bookingReference || b._id;
+                  return (
+                    <div className="saved-trip-row" key={b._id || b.bookingReference}>
+                      <div>
+                        <span className="dashboard-badge" style={{ marginBottom: "6px" }}>
+                          REF: {b.bookingReference} · {b.bookingStatus}
+                        </span>
+                        <h3>{b.package?.title || "Tour Package"}</h3>
+                        <p>
+                          <Calendar size={14} />{" "}
+                          {b.travelDate
+                            ? new Date(b.travelDate).toLocaleDateString("en-IN")
+                            : "-"}{" "}
+                          · {b.numTravelers} Travelers · {b.hotelTier}
+                          {b.cabAddon ? " · Private Cab" : ""}
+                        </p>
+                      </div>
+                      <div className="saved-trip-right" style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+                        <strong>
+                          ₹{Number(b.totalAmount || 0).toLocaleString("en-IN")}
+                        </strong>
+                        {b.bookingStatus === "Pending" && (
+                          <span className="dashboard-badge" style={{ background: "#fef3c7", color: "#b45309" }}>
+                            Awaiting Admin Confirm
+                          </span>
+                        )}
+                        {b.bookingStatus === "Confirmed" && b.paymentStatus !== "Paid" && (
+                          <button
+                            type="button"
+                            className="dashboard-primary-btn"
+                            disabled={payingId === b._id}
+                            onClick={() => handlePayNow(b)}
+                          >
+                            <CreditCard size={15} />{" "}
+                            {payingId === b._id ? "Processing..." : "Pay Now"}
+                          </button>
+                        )}
+                        {b.paymentStatus === "Paid" && (
+                          <span className="dashboard-badge" style={{ background: "#d1fae5", color: "#047857" }}>
+                            Paid
+                          </span>
+                        )}
+                        {b.paymentStatus === "Refunded" && (
+                          <span className="dashboard-badge" style={{ background: "#e0f2fe", color: "#0369a1" }}>
+                            Refunded
+                          </span>
+                        )}
+                        {b.bookingStatus !== "Cancelled" && (
+                          <button
+                            type="button"
+                            className="dashboard-logout-btn"
+                            style={{ padding: "6px 12px", fontSize: "13px" }}
+                            disabled={cancellingId === refOrId}
+                            onClick={() => handleCancelBooking(b)}
+                          >
+                            {cancellingId === refOrId ? "Cancelling..." : "Cancel"}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
         )}

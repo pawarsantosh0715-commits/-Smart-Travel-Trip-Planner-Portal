@@ -88,7 +88,13 @@ CREATE TABLE bookings (
 );
 
 -- Helpful indexes for faster search & filtering
+CREATE INDEX idx_destinations_name ON destinations(name);
+CREATE INDEX idx_destinations_category ON destinations(category);
 CREATE INDEX idx_packages_destination ON packages(destination_id);
+CREATE INDEX idx_packages_budget ON packages(price_per_person);
+CREATE INDEX idx_packages_dest_budget ON packages(destination_id, price_per_person);
 CREATE INDEX idx_bookings_user ON bookings(user_id);
 CREATE INDEX idx_bookings_package ON bookings(package_id);
 CREATE INDEX idx_bookings_travel_date ON bookings(travel_date);
+CREATE INDEX idx_bookings_booked_at ON bookings(booked_at);
+CREATE INDEX idx_bookings_pkg_date ON bookings(package_id, travel_date);

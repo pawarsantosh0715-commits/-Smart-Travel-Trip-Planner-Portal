@@ -97,15 +97,6 @@ const bookingSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-<<<<<<< HEAD
-    travelerDetails: {
-      fullName: { type: String, trim: true, maxlength: 100 },
-      email: { type: String, trim: true, lowercase: true, maxlength: 120 },
-      phone: { type: String, trim: true, maxlength: 20 },
-      specialRequests: { type: String, trim: true, maxlength: 500 },
-    },
-=======
->>>>>>> bd2163216af8b421c6db9e1e3ab8b2c105425cbe
     pricingBreakdown: {
       currency: { type: String, default: 'INR' },
       basePackageTotal: { type: Number, min: 0 },
@@ -152,5 +143,8 @@ const bookingSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+bookingSchema.index({ package: 1, travelDate: 1 });
+bookingSchema.index({ createdAt: -1 });
 
 export default mongoose.model('Booking', bookingSchema);

@@ -403,4 +403,104 @@ describe('Atomic Tour Booking Transaction API (Day 6)', () => {
     assert.equal(confirmedPay.body.booking.paymentStatus, 'Paid');
     assert.equal(mockSession.calls.commitTransaction, 1);
   });
+
+  it('returns upcoming and past booking history with ?type filtering (Day 7)', async () => {
+    const ownerId = new mongoose.Types.ObjectId().toString();
+    const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    const pastDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
+    const sampleBookings = [
+      {
+        _id: 'b1',
+        bookingReference: 'ST-20261228-UP0001',
+        user: ownerId,
+        travelDate: futureDate,
+        bookingStatus: 'Confirmed',
+      },
+      {
+        _id: 'b2',
+        bookingReference: 'ST-20261228-CN0002',
+        user: ownerId,
+        travelDate: futureDate,
+        bookingStatus: 'Cancelled',
+      },
+      {
+        _id: 'b3',
+        bookingReference: 'ST-20261201-PS0003',
+        user: ownerId,
+        travelDate: pastDate,
+        bookingStatus: 'Confirmed',
+      },
+    ];
+
+    Booking.find = () => ({
+      populate: () => ({
+        sort: () => ({
+          lean: async () => sampleBookings,
+        }),
+      }),
+    });
+
+    const allRes = await request('/api/bookings', {
+      headers: makeAuthHeader({ userId: ownerId }),
+    });
+    assert.equal(allRes.status, 200);
+    assert.equal(allRes.body.count, 3);
+    assert.deepEqual(allRes.body.summary, { total: 3, upcoming: 1, past: 2 });
+    assert.equal(allRes.body.upcomingBookings.length, 1);
+    assert.equal(allRes.body.pastBookings.length, 2);
+
+    const upcomingRes = await request('/api/bookings?type=upcoming', {
+      headers: makeAuthHeader({ userId: ownerId }),
+    });
+    assert.equal(upcomingRes.status, 200);
+    assert.equal(upcomingRes.body.count, 1);
+    assert.equal(upcomingRes.body.bookings[0].bookingReference, 'ST-20261228-UP0001');
+
+    const pastRes = await request('/api/bookings?type=past', {
+      headers: makeAuthHeader({ userId: ownerId }),
+    });
+    assert.equal(pastRes.status, 200);
+    assert.equal(pastRes.body.count, 2);
+
+    const badTypeRes = await request('/api/bookings?type=invalid', {
+      headers: makeAuthHeader({ userId: ownerId }),
+    });
+    assert.equal(badTypeRes.status, 400);
+  });
+
+  it('falls back to non-transactional cancellation on standalone MongoDB (Day 7)', async () => {
+    const ownerId = new mongoose.Types.ObjectId().toString();
+    const mockSession = createMockSession();
+    mongoose.startSession = async () => mockSession;
+
+    Booking.findOne = () => ({
+      session: async () => {
+        const err = new Error('Transaction numbers are only allowed on a replica set member');
+        err.code = 20;
+        throw err;
+      },
+      _id: new mongoose.Types.ObjectId().toString(),
+      bookingReference: 'ST-20261225-STD123',
+      user: ownerId,
+      bookingStatus: 'Pending',
+      paymentStatus: 'Unpaid',
+      async save() {},
+      toObject() {
+        return {
+          bookingReference: this.bookingReference,
+          bookingStatus: this.bookingStatus,
+          paymentStatus: this.paymentStatus,
+        };
+      },
+    });
+
+    const res = await request('/api/bookings/ST-20261225-STD123/cancel', {
+      method: 'PATCH',
+      headers: makeAuthHeader({ userId: ownerId }),
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.booking.bookingStatus, 'Cancelled');
+    assert.equal(mockSession.calls.abortTransaction, 1);
+  });
 });

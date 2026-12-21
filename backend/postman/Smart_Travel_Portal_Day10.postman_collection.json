@@ -1,0 +1,343 @@
+{
+  "info": {
+    "name": "Smart Travel & Trip Planner Portal - Day 10 Live API",
+    "_postman_id": "d10a7f90-4b8c-4c32-9e5a-202612210001",
+    "description": "End-to-end Postman collection to verify live reads and writes against the deployed/live MongoDB Atlas database.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health Check (Live DB Status)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Database is connected', () => pm.expect(json.database).to.eql('connected'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "2. Auth - Register Test User (Write: users + sessions)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const ts = Date.now();",
+              "pm.environment.set('testEmail', `postman.day10.${ts}@smarttravel.test`);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created user (201)', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('JWT token returned', () => pm.expect(json.token).to.be.a('string').and.not.empty);",
+              "if (json.token) pm.environment.set('authToken', json.token);",
+              "if (json.user && json.user.id) pm.environment.set('userId', json.user.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Postman Day10 Verifier\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"Travel@2026!\",\n  \"phone\": \"+919876543210\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "3. Auth - Login & Verify Session",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login succeeded (200)', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "if (json.token) pm.environment.set('authToken', json.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"Travel@2026!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "4. Trips - Fetch Live Packages (Capture packageId)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Trips fetched (200)', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "const list = json.trips || json.data || [];",
+              "pm.test('At least one trip returned', () => pm.expect(list.length).to.be.above(0));",
+              "if (list[0] && (list[0]._id || list[0].id)) {",
+              "  pm.environment.set('packageId', list[0]._id || list[0].id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/trips?limit=5"
+      }
+    },
+    {
+      "name": "5. Pricing - Calculate Live Quote & Availability",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Pricing calculated (200)', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Grand total present', () => pm.expect(json.pricing.grandTotal).to.be.above(0));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"packageId\": \"{{packageId}}\",\n  \"numTravelers\": 2,\n  \"hotelTier\": \"Deluxe\",\n  \"cabAddon\": true,\n  \"travelDate\": \"2027-02-15\"\n}"
+        },
+        "url": "{{baseUrl}}/api/pricing/calculate"
+      }
+    },
+    {
+      "name": "6. Itineraries - Create Custom Itinerary (Write: customitineraries)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Itinerary created (201)', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "const id = (json.itinerary && json.itinerary._id) || json._id;",
+              "if (id) pm.environment.set('itineraryId', id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"packageId\": \"{{packageId}}\",\n  \"title\": \"Postman Day 10 Custom Plan\",\n  \"travelers\": 2,\n  \"hotelTier\": \"Deluxe\",\n  \"cabAddon\": true,\n  \"days\": [\n    {\n      \"dayNumber\": 1,\n      \"activityTitle\": \"Arrival & Coastal Sunset\",\n      \"mealIncluded\": \"Dinner\",\n      \"stayLocation\": \"Beach Resort\",\n      \"estimatedCost\": 1500\n    },\n    {\n      \"dayNumber\": 2,\n      \"activityTitle\": \"Heritage Walk & Cruise\",\n      \"mealIncluded\": \"Breakfast\",\n      \"stayLocation\": \"Beach Resort\",\n      \"estimatedCost\": 2000\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/itineraries"
+      }
+    },
+    {
+      "name": "7. Bookings - Create Booking Transaction (Write: bookings)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Booking created (201)', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "const ref = (json.booking && json.booking.bookingReference) || json.bookingReference;",
+              "const id = (json.booking && json.booking._id) || json._id;",
+              "pm.test('Booking reference generated', () => pm.expect(ref).to.be.a('string').and.not.empty);",
+              "if (ref) pm.environment.set('bookingReference', ref);",
+              "if (id) pm.environment.set('bookingId', id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{authToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"packageId\": \"{{packageId}}\",\n  \"travelDate\": \"2027-02-15\",\n  \"numTravelers\": 2,\n  \"hotelTier\": \"Deluxe\",\n  \"cabAddon\": true,\n  \"travelers\": [\n    {\n      \"fullName\": \"Postman Traveler One\",\n      \"age\": 29,\n      \"gender\": \"Prefer not to say\",\n      \"email\": \"{{testEmail}}\"\n    },\n    {\n      \"fullName\": \"Postman Traveler Two\",\n      \"age\": 27,\n      \"gender\": \"Prefer not to say\"\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/bookings"
+      }
+    },
+    {
+      "name": "7b. Admin - Register Temporary Admin (Write: admins)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set('adminEmail', `postman.admin.${Date.now()}@smarttravel.test`);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Admin created (201)', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "if (json.token) pm.environment.set('adminToken', json.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Postman Day10 Admin\",\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"Travel@2026!\",\n  \"role\": \"admin\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "7c. Admin - Confirm Booking (Update: bookings)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Booking confirmed (200)', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Status is Confirmed', () => pm.expect(json.booking.bookingStatus).to.eql('Confirmed'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingStatus\": \"Confirmed\"\n}"
+        },
+        "url": "{{baseUrl}}/api/admin/bookings/{{bookingId}}"
+      }
+    },
+    {
+      "name": "8. Bookings - Pay for Booking (Update: bookings)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Payment succeeded (200)', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Payment status is Paid', () => pm.expect(json.booking.paymentStatus).to.eql('Paid'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{authToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"paymentMethod\": \"UPI\"\n}"
+        },
+        "url": "{{baseUrl}}/api/bookings/{{bookingReference}}/pay"
+      }
+    },
+    {
+      "name": "9. Bookings - Cancel Booking (Cleanup / Transaction Test)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Booking cancelled (200)', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Booking status is Cancelled', () => pm.expect(json.booking.bookingStatus).to.eql('Cancelled'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{authToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/bookings/{{bookingReference}}/cancel"
+      }
+    },
+    {
+      "name": "10. Itineraries - Delete Custom Itinerary (Cleanup)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Itinerary deleted (200)', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/itineraries/{{itineraryId}}"
+      }
+    }
+  ]
+}

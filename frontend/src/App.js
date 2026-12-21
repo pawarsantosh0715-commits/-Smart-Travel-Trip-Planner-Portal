@@ -27,7 +27,10 @@ function ScrollToTop() {
 
 function AppLayout() {
   const { pathname } = useLocation();
-  const hideChrome = pathname === "/login" || pathname === "/register";
+  const hideChrome =
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname.startsWith("/admin");
 
   return (
     <>
@@ -53,7 +56,7 @@ function AppLayout() {
           }
         />
         <Route
-          path="/admin"
+          path="/admin/*"
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
               <AdminDashboard />

@@ -12,11 +12,22 @@ Smart Travel & Trip planner Portal/
 └── README.md
 ```
 
-## Day 1: Repo Setup & Routing Architecture
+## Internship Logbook (Day 1–10)
 
-- Initialized Git repository and project directory structure (`frontend/` and `backend/`).
-- Configured React + Tailwind CSS + `react-router-dom` client-side routing.
-- Configured Express server with `/api/health` endpoint and CORS.
+See [LOGBOOK.md](./LOGBOOK.md) for the complete Day 1–10 daily engineering logbook.
+
+## Day 10: Live DB Migration, Backup & API Verification
+
+```bash
+cd backend
+npm run db:backup        # Export live MongoDB Atlas snapshot to backend/backups/<timestamp>/
+npm run db:migrate:seed  # Sync Mongoose schema indexes & upsert catalog on live Atlas DB
+npm run api:verify       # Verify live API reads & writes against Atlas
+```
+
+Postman collection & environment for live API testing:
+- `backend/postman/Smart_Travel_Portal_Day10.postman_collection.json`
+- `backend/postman/Smart_Travel_Live.postman_environment.json`
 
 ## Local Setup
 
