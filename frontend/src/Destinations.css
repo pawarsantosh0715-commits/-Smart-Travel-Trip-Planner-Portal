@@ -517,27 +517,27 @@
 ========================= */
 
 .destination-bali {
-  background-image: url("/public/destination/bali.jpg");
+  background-image: url("/public/destination/bali.jpeg");
 }
 
 .destination-swiss {
-  background-image: url("/public/destination/swiss.jpg");
+  background-image: url("/public/destination/swi.jpeg");
 }
 
 .destination-paris {
-  background-image: url("/public/destination/paris.jpg");
+  background-image: url("/public/destination/paris.jpeg");
 }
 
 .destination-maldives {
-  background-image: url("/public/destination/maldiv.jpg");
+  background-image: url("/public/destination/maldivs.jpeg");
 }
 
 .destination-dubai {
-  background-image: url("/public/destination/dubai.jpg");
+  background-image: url("/public/destination/dubai.jpeg");
 }
 
 .destination-manali {
-  background-image: url("/public/destination/manali.jpg");
+  background-image: url("/public/destination/manali.jpeg");
 }
 
 /* =========================
@@ -700,3 +700,4 @@
     opacity: 0.5;
   }
 }
+

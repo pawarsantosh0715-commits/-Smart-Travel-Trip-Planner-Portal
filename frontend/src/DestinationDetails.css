@@ -56,27 +56,27 @@
 /* IMAGE CLASSES */
 
 .details-banner-image.destination-bali {
-  background-image: url("/public/destination/bali.jpg");
+  background-image: url("/public/destination/bali.jpeg");
 }
 
 .details-banner-image.destination-swiss {
-  background-image: url("/public/destination/swiss.jpg");
+  background-image: url("/public/destination/swi.jpeg");
 }
 
 .details-banner-image.destination-paris {
-  background-image: url("/public/destination/paris.jpg");
+  background-image: url("/public/destination/paris.jpeg");
 }
 
 .details-banner-image.destination-maldives {
-  background-image: url("/public/destination/maldiv.jpg");
+  background-image: url("/public/destination/maldivs.jpeg");
 }
 
 .details-banner-image.destination-dubai {
-  background-image: url("/public/destination/dubai.jpg");
+  background-image: url("/public/destination/dubai.jpeg");
 }
 
 .details-banner-image.destination-manali {
-  background-image: url("/public/destination/manali.jpg");
+  background-image: url("/public/destination/manali.jpeg");
 }
 
 /* BANNER OVERLAY */
@@ -573,4 +573,44 @@
     gap: 13px;
     padding: 17px;
   }
+}
+.details-booking-buttons {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.details-book-btn,
+.details-package-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 23px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 700;
+  transition: 0.3s ease;
+}
+
+.details-book-btn {
+  background: #0e9f91;
+  color: white;
+}
+
+.details-book-btn:hover {
+  background: #087f74;
+  transform: translateY(-3px);
+}
+
+.details-package-btn {
+  background: white;
+  color: #0e9f91;
+  border: 1px solid #0e9f91;
+}
+
+.details-package-btn:hover {
+  background: #e9f8f6;
+  transform: translateY(-3px);
 }

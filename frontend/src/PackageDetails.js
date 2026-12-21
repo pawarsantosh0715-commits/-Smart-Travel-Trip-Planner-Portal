@@ -83,11 +83,12 @@ function PackageDetails() {
             <span>Per person</span>
 
             <Link
-              to={`/booking?packageId=${pkg.id}`}
-              className="package-book-now"
-            >
-              Book This Package
-            </Link>
+  to={`/booking?destination=${encodeURIComponent(pkg.destination)}&package=${encodeURIComponent(pkg.title)}&price=${pkg.pricePerPerson}`}
+  className="details-book-btn"
+>
+  Book This package
+  <ArrowRight size={19} />
+</Link>
           </div>
         </section>
 

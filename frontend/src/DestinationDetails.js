@@ -308,25 +308,41 @@ function DestinationDetails() {
         </section>
 
         {/* BOOKING CTA */}
-        <section className="details-booking">
-          <div className="details-booking-content">
-            <span>YOUR NEXT ADVENTURE STARTS HERE</span>
+       {/* BOOKING CTA */}
+<section className="details-booking">
+  <div className="details-booking-content">
+    <span>YOUR NEXT ADVENTURE STARTS HERE</span>
 
-            <h2>
-              Explore {destination.name} with us!
-            </h2>
+    <h2>
+      Ready to Explore {destination.name}?
+    </h2>
 
-            <p>
-              Starting from ₹
-              {destination.price.toLocaleString("en-IN")} per person.
-            </p>
-          </div>
+    <p>
+      Starting from ₹
+      {destination.price.toLocaleString("en-IN")} per person.
+    </p>
+  </div>
 
-          <Link to="/packages" className="details-book-btn">
-            Explore Tour Packages
-            <ArrowRight size={19} />
-          </Link>
-        </section>
+  <div className="details-booking-buttons">
+
+    <Link
+  to={`/booking?destination=${encodeURIComponent(destination.name)}&price=${destination.price}`}
+  className="details-book-btn"
+>
+  Book Your Journey
+  <ArrowRight size={19} />
+</Link>
+
+    <Link
+      to="/packages"
+      className="details-package-btn"
+    >
+      Explore Tour Packages
+      <ArrowRight size={19} />
+    </Link>
+
+  </div>
+</section>
 
       </main>
 
