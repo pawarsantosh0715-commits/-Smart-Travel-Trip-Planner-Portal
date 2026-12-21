@@ -3,417 +3,403 @@ import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Search,
-  MapPin,
   ArrowRight,
-  Star,
   Heart,
   SlidersHorizontal,
   X,
   Compass,
   Globe,
-  Mountain,
   Waves,
+  Mountain,
   Building2,
-  ArrowUpDown
+  ArrowUpDown,
 } from "lucide-react";
+
 
 import "./Destinations.css";
 
+// DESTINATION DATA
 export const destinationData = [
   {
-    id: 1,
+    id: "bali",
     name: "Bali",
     country: "Indonesia",
     category: "Beach",
-    rating: 4.9,
     price: 25000,
     imageClass: "destination-bali",
-    
   },
   {
-    id: 2,
+    id: "swiss",
     name: "Swiss Alps",
     country: "Switzerland",
     category: "Mountain",
-    rating: 4.9,
     price: 65000,
     imageClass: "destination-swiss",
-    description:
-      "Experience breathtaking mountain views and beautiful alpine villages."
   },
   {
-    id: 3,
+    id: "paris",
     name: "Paris",
     country: "France",
     category: "City",
-    rating: 4.8,
     price: 55000,
     imageClass: "destination-paris",
-    description:
-      "Explore romantic streets, famous landmarks and French culture."
   },
   {
-    id: 4,
+    id: "maldives",
     name: "Maldives",
     country: "Maldives",
     category: "Beach",
-    rating: 5.0,
     price: 45000,
     imageClass: "destination-maldives",
-    description:
-      "Enjoy crystal-clear waters and unforgettable island experiences."
   },
   {
-    id: 5,
+    id: "dubai",
     name: "Dubai",
     country: "UAE",
     category: "City",
-    rating: 4.7,
     price: 35000,
     imageClass: "destination-dubai",
-    description:
-      "Discover modern architecture, shopping and desert adventures."
   },
   {
-    id: 6,
+    id: "manali",
     name: "Manali",
     country: "India",
     category: "Mountain",
-    rating: 4.8,
     price: 12000,
     imageClass: "destination-manali",
-    description:
-      "Experience beautiful valleys, mountain scenery and nature."
-  }
+  },
+];
+
+const categories = [
+  { name: "All", icon: Compass },
+  { name: "Beach", icon: Waves },
+  { name: "Mountain", icon: Mountain },
+  { name: "City", icon: Building2 },
 ];
 
 function Destinations() {
-  const [activeOverlay, setActiveOverlay] = useState(null);
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
-  const [sort, setSort] = useState("popular");
-  const [favorites, setFavorites] = useState([]);
-  const [showFavorites, setShowFavorites] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [sortOrder, setSortOrder] = useState("default");
+  const [favourites, setFavourites] = useState([]);
+  const [showFavourites, setShowFavourites] = useState(false);
 
-  const filteredDestinations = useMemo(() => {
-    let results = destinationData.filter((destination) => {
-      const matchesSearch =
-        destination.name.toLowerCase().includes(search.toLowerCase()) ||
-        destination.country.toLowerCase().includes(search.toLowerCase());
-
-      const matchesCategory =
-        category === "All" || destination.category === category;
-
-      const matchesFavorite =
-        !showFavorites || favorites.includes(destination.id);
-
-      return matchesSearch && matchesCategory && matchesFavorite;
-    });
-
-    if (sort === "low") {
-      results.sort((a, b) => a.price - b.price);
-    } else if (sort === "high") {
-      results.sort((a, b) => b.price - a.price);
-    } else if (sort === "rating") {
-      results.sort((a, b) => b.rating - a.rating);
-    }
-
-    return results;
-  }, [search, category, sort, favorites, showFavorites]);
-
-  const toggleFavorite = (id) => {
-    setFavorites((previous) =>
+  const toggleFavourite = (id) => {
+    setFavourites((previous) =>
       previous.includes(id)
         ? previous.filter((item) => item !== id)
         : [...previous, id]
     );
   };
 
+  const filteredDestinations = useMemo(() => {
+    let result = destinationData.filter((destination) => {
+      const matchesSearch =
+        destination.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        destination.country.toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchesCategory =
+        activeCategory === "All" ||
+        destination.category === activeCategory;
+
+      const matchesFavourite =
+        !showFavourites || favourites.includes(destination.id);
+
+      return matchesSearch && matchesCategory && matchesFavourite;
+    });
+
+    if (sortOrder === "low") {
+      result.sort((a, b) => a.price - b.price);
+    } else if (sortOrder === "high") {
+      result.sort((a, b) => b.price - a.price);
+    }
+
+    return result;
+  }, [
+    searchTerm,
+    activeCategory,
+    sortOrder,
+    favourites,
+    showFavourites,
+  ]);
+
   const clearFilters = () => {
-    setSearch("");
-    setCategory("All");
-    setSort("popular");
-    setShowFavorites(false);
+    setSearchTerm("");
+    setActiveCategory("All");
+    setSortOrder("default");
+    setShowFavourites(false);
   };
 
-  const formatPrice = (price) =>
-    `₹${price.toLocaleString("en-IN")}`;
-
   return (
-    <div className="destinations-page">
+    <>
+     
 
-      {/* Page Heading */}
-      <section className="destination-heading">
-        <span className="page-eyebrow">
-          DISCOVER NEW PLACES
-        </span>
+      <main className="destinations-page">
 
-        <h1>
-          Explore the <span>World.</span>
-        </h1>
-
-        <p>
-          Find your next favourite destination and create
-          memories that last a lifetime.
-        </p>
-
-        {/* Search */}
-        <div className="destination-search">
-          <Search size={20} />
-
-          <input
-            type="text"
-            placeholder="Search destinations or countries..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-
-          {search && (
-            <button
-              className="search-clear"
-              onClick={() => setSearch("")}
-              aria-label="Clear search"
-            >
-              <X size={18} />
-            </button>
-          )}
-        </div>
-      </section>
-
-      {/* Statistics */}
-      <section className="destination-stats">
-        <div className="destination-stat-card">
-          <Globe />
-          <div>
-            <strong>{destinationData.length}+</strong>
-            <span>Destinations</span>
-          </div>
-        </div>
-
-        <div className="destination-stat-card">
-          <Compass />
-          <div>
-            <strong>3</strong>
-            <span>Travel Categories</span>
-          </div>
-        </div>
-
-        <div className="destination-stat-card">
-          <Heart />
-          <div>
-            <strong>{favorites.length}</strong>
-            <span>Your Favourites</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Destination Listing */}
-      <section className="destination-list-section">
-
-        <div className="destination-section-top">
-          <div>
-            <span className="page-eyebrow">
-              YOUR NEXT ADVENTURE
+        {/* PAGE HEADER */}
+        <section className="destinations-header">
+          <div className="destinations-heading">
+            <span className="destinations-label">
+              <Globe size={16} />
+              EXPLORE THE WORLD
             </span>
 
-            <h2>Popular Destinations</h2>
-
-            <p className="destination-result-count">
-              Showing {filteredDestinations.length} destinations
-            </p>
-          </div>
-
-          <div className="destination-tools">
-
-            <button
-              className={`favorite-filter ${
-                showFavorites ? "favorite-filter-active" : ""
-              }`}
-              onClick={() => setShowFavorites(!showFavorites)}
-            >
-              <Heart
-                size={16}
-                fill={showFavorites ? "currentColor" : "none"}
-              />
-              Favourites
-            </button>
-
-            <div className="destination-sort">
-              <ArrowUpDown size={17} />
-
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                aria-label="Sort destinations"
-              >
-                <option value="popular">Popular</option>
-                <option value="low">Price: Low to High</option>
-                <option value="high">Price: High to Low</option>
-                <option value="rating">Top Rated</option>
-              </select>
-            </div>
-
-          </div>
-        </div>
-
-        {/* Category Filters */}
-        <div className="destination-filter-area">
-
-          <div className="destination-filters">
-            {[
-              { name: "All", icon: SlidersHorizontal },
-              { name: "Beach", icon: Waves },
-              { name: "Mountain", icon: Mountain },
-              { name: "City", icon: Building2 }
-            ].map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <button
-                  key={item.name}
-                  className={
-                    category === item.name ? "filter-active" : ""
-                  }
-                  onClick={() => setCategory(item.name)}
-                >
-                  <Icon size={15} />
-                  {item.name}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            className="destination-reset"
-            onClick={clearFilters}
-          >
-            <X size={15} />
-            Clear Filters
-          </button>
-
-        </div>
-
-        {/* Destination Cards */}
-        <div className="destination-grid">
-
-          {filteredDestinations.map((destination) => (
-
-<article
-  className={`destination-card ${
-    activeOverlay === destination.id ? "show-overlay" : ""
-  }`}
-  key={destination.id}
-  onClick={() =>
-    setActiveOverlay(
-      activeOverlay === destination.id ? null : destination.id
-    )
-  }
->
-  <div className={`destination-image ${destination.imageClass}`}>
-
-    <span className="destination-category">
-      {destination.category}
-    </span>
-
-    <button
-      className={`destination-favorite ${
-        favorites.includes(destination.id) ? "is-favorite" : ""
-      }`}
-      onClick={(e) => {
-        e.stopPropagation();
-        toggleFavorite(destination.id);
-      }}
-    >
-      <Heart
-        size={19}
-        fill={favorites.includes(destination.id) ? "currentColor" : "none"}
-      />
-    </button>
-
-    {/* CLICK OVERLAY */}
-    <div className="destination-click-overlay">
-
-      <div className="overlay-content">
-        <span className="overlay-label">DISCOVER DESTINATION</span>
-
-        <h3>{destination.name}</h3>
-
-        <p className="overlay-location">
-          <MapPin size={16} />
-          {destination.country}
-        </p>
-
-        <div className="overlay-rating">
-          <Star size={17} fill="currentColor" />
-          {Number(destination.rating).toFixed(1)} Rating
-        </div>
-
-        <div className="overlay-bottom">
-          <div>
-            <small>Starting from</small>
-            <strong>{formatPrice(destination.price)}</strong>
-          </div>
-
-          <Link
-            to={`/destination/${destination.id}`}
-            className="overlay-explore"
-            onClick={(e) => e.stopPropagation()}
-          >
-            Explore <ArrowRight size={18} />
-          </Link>
-        </div>
-      </div>
-
-    </div>
-
-  </div>
-</article>
-            
-           
-          ))}
-
-        </div>
-
-        {/* Empty State */}
-        {filteredDestinations.length === 0 && (
-          <div className="destination-empty">
-            <div className="destination-empty-icon">
-              <Search size={30} />
-            </div>
-
-            <h3>No destinations found</h3>
+            <h1>
+              Discover Your Next
+              <span> Destination</span>
+            </h1>
 
             <p>
-              Try another search, category or remove your
-              favourite filter.
+              Explore beautiful destinations, discover new experiences
+              and plan your next unforgettable journey.
+            </p>
+          </div>
+
+          {/* SEARCH */}
+          <div className="destination-search-wrapper">
+            <Search size={21} />
+
+            <input
+              type="text"
+              placeholder="Search destination or country..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+
+            {searchTerm && (
+              <button
+                className="clear-search"
+                onClick={() => setSearchTerm("")}
+                aria-label="Clear search"
+              >
+                <X size={18} />
+              </button>
+            )}
+          </div>
+        </section>
+
+        {/* STATS */}
+        <section className="destination-stats">
+          <div className="destination-stat">
+            <div className="stat-icon">
+              <Globe size={22} />
+            </div>
+            <div>
+              <h3>06+</h3>
+              <p>Destinations</p>
+            </div>
+          </div>
+
+          <div className="destination-stat">
+            <div className="stat-icon">
+              <Compass size={22} />
+            </div>
+            <div>
+              <h3>03</h3>
+              <p>Travel Categories</p>
+            </div>
+          </div>
+
+          <div className="destination-stat">
+            <div className="stat-icon">
+              <Heart size={22} />
+            </div>
+            <div>
+              <h3>{favourites.length}</h3>
+              <p>Your Favourites</p>
+            </div>
+          </div>
+        </section>
+
+        {/* DESTINATION SECTION */}
+        <section className="destination-section">
+
+          <div className="destination-section-heading">
+            <div>
+              <span className="section-small-label">
+                FIND YOUR PLACE
+              </span>
+              <h2>Popular Destinations</h2>
+              <p>Choose a destination for your next adventure.</p>
+            </div>
+
+            <div className="destination-result-count">
+              {filteredDestinations.length} destinations found
+            </div>
+          </div>
+
+          {/* FILTERS */}
+          <div className="destination-controls">
+
+            <div className="destination-categories">
+              {categories.map((category) => {
+                const Icon = category.icon;
+
+                return (
+                  <button
+                    key={category.name}
+                    className={`category-filter ${
+                      activeCategory === category.name ? "active" : ""
+                    }`}
+                    onClick={() => setActiveCategory(category.name)}
+                  >
+                    <Icon size={17} />
+                    {category.name}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="destination-extra-controls">
+
+              <button
+                className={`favourite-filter ${
+                  showFavourites ? "active" : ""
+                }`}
+                onClick={() => setShowFavourites(!showFavourites)}
+              >
+                <Heart size={17} />
+                Favourites
+              </button>
+
+              <div className="destination-sort">
+                <ArrowUpDown size={17} />
+
+                <select
+                  value={sortOrder}
+                  onChange={(e) => setSortOrder(e.target.value)}
+                  aria-label="Sort destinations by price"
+                >
+                  <option value="default">Sort by</option>
+                  <option value="low">Price: Low to High</option>
+                  <option value="high">Price: High to Low</option>
+                </select>
+              </div>
+
+            </div>
+          </div>
+
+          {/* DESTINATION CARDS */}
+          {filteredDestinations.length > 0 ? (
+            <div className="destinations-grid">
+
+              {filteredDestinations.map((destination) => (
+                <article
+                  className="destination-card"
+                  key={destination.id}
+                >
+                  <div
+                    className={`destination-card-image ${destination.imageClass}`}
+                  >
+
+                    {/* CATEGORY */}
+                    <span className="destination-category">
+                      {destination.category}
+                    </span>
+
+                    {/* FAVOURITE */}
+                    <button
+                      className={`destination-favourite ${
+                        favourites.includes(destination.id)
+                          ? "selected"
+                          : ""
+                      }`}
+                      onClick={() => toggleFavourite(destination.id)}
+                      aria-label="Toggle favourite"
+                    >
+                      <Heart
+                        size={21}
+                        fill={
+                          favourites.includes(destination.id)
+                            ? "#0eaa9a"
+                            : "none"
+                        }
+                      />
+                    </button>
+
+                    {/* GLASS INFORMATION PANEL */}
+                    <div className="destination-glass-info">
+
+                      <span className="destination-kicker">
+                        DISCOVER DESTINATION
+                      </span>
+
+                      <h2>{destination.name}</h2>
+
+                      <div className="destination-price-row">
+                        <div>
+                          <span>Starting from</span>
+
+                          <h3>
+                            ₹{destination.price.toLocaleString("en-IN")}
+                          </h3>
+                        </div>
+
+                        <Link
+                          to={`/destination/${destination.id}`}
+                          className="destination-arrow"
+                          aria-label={`Explore ${destination.name}`}
+                        >
+                          <ArrowRight size={24} />
+                        </Link>
+                      </div>
+
+                    </div>
+                  </div>
+                </article>
+              ))}
+
+            </div>
+          ) : (
+            <div className="destination-empty">
+              <div className="empty-icon">
+                <Search size={35} />
+              </div>
+
+              <h3>No destinations found</h3>
+
+              <p>
+                Try another search or change your selected filters.
+              </p>
+
+              <button onClick={clearFilters}>
+                Clear Filters
+              </button>
+            </div>
+          )}
+
+        </section>
+
+        {/* BOTTOM CTA */}
+        <section className="destination-cta">
+          <div className="cta-content">
+            <span>YOUR NEXT ADVENTURE STARTS HERE</span>
+
+            <h2>
+              Ready to explore
+              <br />
+              somewhere new?
+            </h2>
+
+            <p>
+              Create your own travel experience with our smart trip planner.
             </p>
 
-            <button onClick={clearFilters}>
-              Explore All Destinations
-            </button>
+            <Link to="/itinerary-builder" className="destination-cta-button">
+              Plan Your Trip
+              <ArrowRight size={19} />
+            </Link>
           </div>
-        )}
 
-      </section>
+          <div className="cta-decoration">
+            <Compass size={150} strokeWidth={0.7} />
+          </div>
+        </section>
 
-      {/* Bottom CTA */}
-      <section className="destination-cta">
-        <div>
-          <span>START YOUR JOURNEY</span>
-          <h2>Your next adventure is waiting.</h2>
-          <p>
-            Discover amazing places and start planning
-            your next unforgettable trip.
-          </p>
-        </div>
+      </main>
 
-        <Link to="/itinerary-builder">
-          Plan Your Trip
-          <ArrowRight size={18} />
-        </Link>
-      </section>
-
-    </div>
+    
+    </>
   );
 }
 
