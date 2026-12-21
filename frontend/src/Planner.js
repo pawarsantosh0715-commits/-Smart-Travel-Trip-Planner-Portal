@@ -131,8 +131,17 @@ function Planner() {
 
     setGenerating(true);
     try {
+      const matchedOption = destinationOptions.find((item) => {
+        const label =
+          item.country && item.country !== item.name
+            ? `${item.name}, ${item.country}`
+            : item.name;
+        return label.toLowerCase() === formData.destination.trim().toLowerCase();
+      });
+      const searchQuery = matchedOption ? matchedOption.name : formData.destination.trim();
+
       const searchRes = await fetch(
-        `${API_BASE}/api/trips/search?q=${encodeURIComponent(formData.destination)}&limit=5`
+        `${API_BASE}/api/trips/search?q=${encodeURIComponent(searchQuery)}&limit=5`
       );
       if (!searchRes.ok) {
         throw new Error("Could not fetch packages for this destination.");

@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';
 import { DESTINATIONS } from '../data/destinationsData.js';
-import { User, Destination, Package, Itinerary, Booking } from '../models/index.js';
+import { Destination, Package, Itinerary, Booking } from '../models/index.js';
 
 export function buildSeedItems() {
   return DESTINATIONS.map((dest) => ({
@@ -56,16 +56,6 @@ export async function seed() {
     Booking.syncIndexes(),
   ]);
 
-  let demoUser = await User.findOne({ email: 'demo@smarttravel.com' });
-  if (!demoUser) {
-    demoUser = await User.create({
-      fullName: 'Demo Traveler',
-      email: 'demo@smarttravel.com',
-      passwordHash: 'demo-seeded-hash',
-      role: 'customer',
-    });
-  }
-
   const seedItems = buildSeedItems();
   let seededPackagesCount = 0;
 
@@ -91,43 +81,11 @@ export async function seed() {
           { upsert: true, new: true }
         );
       }
-
-      const existingBookings = await Booking.countDocuments({
-        package: pkg._id,
-        bookingStatus: { $ne: 'Cancelled' },
-      });
-
-      const missingBookings = Math.max(0, pkgEntry.bookingsCount - existingBookings);
-      for (let i = 0; i < missingBookings; i += 1) {
-        await Booking.create({
-          bookingReference: `ST-SEED-${pkg._id.toString().slice(-6).toUpperCase()}-${i + 1}`,
-          user: demoUser._id,
-          package: pkg._id,
-          travelDate: new Date(Date.now() + (i + 7) * 86400000),
-          numTravelers: 2,
-          travelers: [
-            {
-              fullName: demoUser.fullName,
-              age: 28,
-              gender: 'Prefer not to say',
-              email: demoUser.email,
-            },
-            {
-              fullName: 'Guest Traveler',
-              age: 26,
-              gender: 'Prefer not to say',
-            },
-          ],
-          totalAmount: pkg.pricePerPerson * 2,
-          bookingStatus: 'Confirmed',
-          paymentStatus: 'Paid',
-        });
-      }
     }
   }
 
   console.log(
-    `Seeded ${seedItems.length} destinations and ${seededPackagesCount} tour packages with itineraries, bookings, and synced indexes.`
+    `Seeded ${seedItems.length} destinations and ${seededPackagesCount} tour packages with itineraries and synced indexes.`
   );
   await mongoose.disconnect();
 }
