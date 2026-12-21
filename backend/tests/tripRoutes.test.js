@@ -99,6 +99,31 @@ describe('Trip REST API endpoints', () => {
     assert.ok('destination.country' in searchMatch.$match.$or[3]);
   });
 
+  it('GET /api/trips/search supports comma-separated "Destination, Country" queries', async () => {
+    let capturedPipeline;
+    Package.aggregate = async (pipeline) => {
+      capturedPipeline = pipeline;
+      return [{ trips: [], totalCount: [] }];
+    };
+
+    const { status } = await request(
+      '/api/trips/search?q=Coorg%20Rainforest%20%26%20Coffee%20Hills%2C%20India'
+    );
+    assert.equal(status, 200);
+
+    const searchMatch = capturedPipeline.find((stage) => stage.$match?.$and);
+    assert.ok(searchMatch, 'Expected $match.$and stage for comma-separated search');
+    assert.equal(searchMatch.$match.$and.length, 2);
+    assert.equal(
+      searchMatch.$match.$and[0].$or[1]['destination.name'].test('Coorg Rainforest & Coffee Hills'),
+      true
+    );
+    assert.equal(
+      searchMatch.$match.$and[1].$or[3]['destination.country'].test('India'),
+      true
+    );
+  });
+
   it('GET /api/trips filters by minBudget, maxBudget, duration, category, and availability', async () => {
     let capturedPipeline;
     Package.aggregate = async (pipeline) => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   CheckCircle2,
   Copy,
@@ -34,11 +34,12 @@ function getTodayDate() {
 }
 
 function BookingCheckout() {
+  const { packageId: routePackageId } = useParams();
   const [searchParams] = useSearchParams();
   const { user, token, isAuthenticated } = useAuth();
 
   const paramPackageId =
-    searchParams.get("packageId") || searchParams.get("destinationId") || "";
+    routePackageId || searchParams.get("packageId") || searchParams.get("destinationId") || "";
   const paramTravelers = Math.max(1, Number(searchParams.get("travelers")) || 2);
   const paramHotelTier = searchParams.get("hotelTier") || "Standard";
   const paramCabAddon = searchParams.get("cabAddon") === "true";
