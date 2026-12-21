@@ -109,6 +109,7 @@ function AdminDashboard() {
   const [notice, setNotice] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [bookingStatusFilter, setBookingStatusFilter] = useState("all");
 
   // Data states
   const [overview, setOverview] = useState(null);
@@ -298,6 +299,22 @@ function AdminDashboard() {
     }
   };
 
+  const handleCancelBooking = async (booking) => {
+    setError("");
+    try {
+      await updateAdminBooking(token, booking._id, {
+        bookingStatus: "Cancelled",
+        ...(booking.paymentStatus === "Paid" ? { paymentStatus: "Refunded" } : {}),
+      });
+      showNotice(
+        `Booking ${booking.bookingReference || booking._id} cancelled.`
+      );
+      await loadTabData(activeTab);
+    } catch (err) {
+      setError(err.message || "Failed to cancel booking");
+    }
+  };
+
   const handleDelete = async (type, id, label) => {
     if (!window.confirm(`Delete ${label}? This action cannot be undone.`)) return;
     setError("");
@@ -317,16 +334,30 @@ function AdminDashboard() {
 
   const filteredBookings = useMemo(() => {
     const q = searchTerm.toLowerCase();
-    return bookings.filter(
-      (b) =>
+    return bookings.filter((b) => {
+      if (bookingStatusFilter !== "all" && b.bookingStatus !== bookingStatusFilter) {
+        return false;
+      }
+      return (
         !q ||
         (b.bookingReference || "").toLowerCase().includes(q) ||
         (b.user?.fullName || "").toLowerCase().includes(q) ||
         (b.user?.email || "").toLowerCase().includes(q) ||
         (b.package?.title || "").toLowerCase().includes(q) ||
         (b.bookingStatus || "").toLowerCase().includes(q)
+      );
+    });
+  }, [bookings, searchTerm, bookingStatusFilter]);
+
+  const filteredPackages = useMemo(() => {
+    const q = searchTerm.toLowerCase();
+    return packages.filter(
+      (p) =>
+        !q ||
+        (p.title || "").toLowerCase().includes(q) ||
+        (p.destination?.name || "").toLowerCase().includes(q)
     );
-  }, [bookings, searchTerm]);
+  }, [packages, searchTerm]);
 
   const filteredAccounts = useMemo(() => {
     const q = searchTerm.toLowerCase();
@@ -598,13 +629,26 @@ function AdminDashboard() {
         {activeTab === "bookings" && (
           <div className="ap-card">
             <div className="ap-toolbar">
-              <div className="ap-search">
-                <Search size={16} />
-                <input
-                  placeholder="Search reference, guest, package, status..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", flex: 1 }}>
+                <div className="ap-search">
+                  <Search size={16} />
+                  <input
+                    placeholder="Search reference, guest, package, status..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+                <select
+                  value={bookingStatusFilter}
+                  onChange={(e) => setBookingStatusFilter(e.target.value)}
+                  className="ap-btn"
+                  aria-label="Filter bookings by status"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
               </div>
               <span>{filteredBookings.length} bookings</span>
             </div>
@@ -667,23 +711,47 @@ function AdminDashboard() {
                           >
                             <Eye size={13} />
                           </button>
-                          {b.bookingStatus === "Pending" ? (
+                          {b.bookingStatus === "Pending" && (
                             <button
                               type="button"
                               className="ap-btn sm primary"
                               onClick={() => handleConfirmBooking(b)}
                             >
-                              Confirm Request
+                              Approve
                             </button>
-                          ) : (
-                            <span className="ap-badge green">
-                              {b.bookingStatus === "Confirmed"
-                                ? b.paymentStatus === "Paid"
-                                  ? "Confirmed · Paid"
-                                  : "Confirmed · Awaiting Pay"
-                                : b.bookingStatus}
-                            </span>
                           )}
+                          <button
+                            type="button"
+                            className="ap-btn sm"
+                            onClick={() => openModal("booking", "edit", b)}
+                            title="Edit Booking"
+                          >
+                            <Pencil size={13} /> Edit
+                          </button>
+                          {b.bookingStatus !== "Cancelled" && (
+                            <button
+                              type="button"
+                              className="ap-btn sm danger"
+                              onClick={() => handleCancelBooking(b)}
+                              title="Cancel Booking"
+                            >
+                              Cancel
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="ap-btn sm danger"
+                            onClick={() =>
+                              handleDelete(
+                                "booking",
+                                b._id,
+                                b.bookingReference || "Booking"
+                              )
+                            }
+                            title="Delete Booking"
+                          >
+                            <Trash2 size={13} />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -839,7 +907,19 @@ function AdminDashboard() {
         {activeTab === "packages" && (
           <div className="ap-card">
             <div className="ap-toolbar">
-              <h3>All Tour Packages ({packages.length})</h3>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", flex: 1 }}>
+                <div className="ap-search">
+                  <Search size={16} />
+                  <input
+                    placeholder="Search package title or destination..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+                <span style={{ alignSelf: "center" }}>
+                  {filteredPackages.length} packages
+                </span>
+              </div>
               <button
                 type="button"
                 className="ap-btn primary"
@@ -862,7 +942,7 @@ function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {packages.map((p) => (
+                  {filteredPackages.map((p) => (
                     <tr key={p._id}>
                       <td><strong>{p.title}</strong></td>
                       <td>{p.destination?.name || "-"}</td>

@@ -113,3 +113,21 @@ export async function payBooking(referenceOrId, token) {
   }
   return data;
 }
+
+export async function cancelBooking(referenceOrId, token) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/bookings/${encodeURIComponent(referenceOrId)}/cancel`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || `Cancellation failed (${response.status})`);
+  }
+  return data;
+}

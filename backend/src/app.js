@@ -15,7 +15,11 @@ app.set('trust proxy', 1);
 
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 const ALLOWED_ORIGINS = Array.from(
-  new Set([CLIENT_URL, 'http://localhost:3000', 'http://localhost:5173'])
+  new Set([
+    ...CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean),
+    'http://localhost:3000',
+    'http://localhost:5173',
+  ])
 );
 const LAN_ORIGIN_REGEX =
   /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:\d+)?$/;

@@ -252,3 +252,147 @@
     align-items: flex-start;
   }
 }
+
+/* Day 7 My Trips Tabs, Status Badges & Cancel Action */
+
+.dashboard-subtitle {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 4px 0 0;
+}
+
+.trip-filter-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.trip-tab-btn {
+  border: 1px solid #dce2ec;
+  background: #f8fafd;
+  color: #071b49;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.trip-tab-btn:hover {
+  border-color: #2d8cff;
+}
+
+.trip-tab-btn.active {
+  background: #2d8cff;
+  color: #ffffff;
+  border-color: #2d8cff;
+}
+
+.dashboard-notice {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.dashboard-notice.success {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.dashboard-notice.error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.trip-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.trip-badges-row .dashboard-badge {
+  margin-bottom: 0;
+}
+
+.status-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+}
+
+.status-badge.status-confirmed {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.status-badge.status-pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.status-badge.status-cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-badge.status-upcoming {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-badge.status-completed {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.status-badge.payment-paid {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-badge.payment-refunded {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.status-badge.payment-unpaid {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.trip-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.trip-cancel-btn:hover:not(:disabled) {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.trip-cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

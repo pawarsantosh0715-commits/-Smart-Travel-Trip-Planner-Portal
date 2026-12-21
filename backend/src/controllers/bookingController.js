@@ -413,15 +413,8 @@ export async function createBooking(req, res, next) {
         ? createdResult[0]
         : createdResult;
 
-<<<<<<< HEAD
-      await session.commitTransaction();
-
-      return res.status(201).json({
-        message: 'Booking request submitted successfully',
-=======
       return {
         bookingReference,
->>>>>>> bd2163216af8b421c6db9e1e3ab8b2c105425cbe
         booking: createdBooking?.toObject
           ? createdBooking.toObject()
           : createdBooking,
@@ -546,10 +539,7 @@ export async function cancelBooking(req, res, next) {
       ? { _id: referenceOrId }
       : { bookingReference: String(referenceOrId).trim().toUpperCase() };
 
-    const session = await mongoose.startSession();
-    session.startTransaction();
-
-    try {
+    const executeCancel = async (session) => {
       const booking = await execWithSession(Booking.findOne(filter), session);
       if (!booking) {
         throw new HttpError(404, 'Booking not found');
@@ -569,15 +559,33 @@ export async function cancelBooking(req, res, next) {
         booking.paymentStatus = 'Refunded';
       }
 
-      await booking.save({ session });
+      await booking.save(session ? { session } : undefined);
+      return booking?.toObject ? booking.toObject() : booking;
+    };
+
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
+    try {
+      const cancelled = await executeCancel(session);
       await session.commitTransaction();
 
       return res.json({
         message: 'Booking cancelled successfully',
-        booking: booking?.toObject ? booking.toObject() : booking,
+        booking: cancelled,
       });
     } catch (txError) {
       await session.abortTransaction().catch(() => { });
+      const isStandaloneTxError =
+        txError?.code === 20 ||
+        String(txError?.message || '').includes('replica set');
+      if (isStandaloneTxError) {
+        const cancelled = await executeCancel(null);
+        return res.json({
+          message: 'Booking cancelled successfully',
+          booking: cancelled,
+        });
+      }
       throw txError;
     } finally {
       await session.endSession();

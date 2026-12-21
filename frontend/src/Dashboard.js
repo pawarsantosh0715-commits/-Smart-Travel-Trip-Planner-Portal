@@ -1,8 +1,17 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Calendar, CreditCard, LogOut, MapPin, PlusCircle, Shield, Trash2 } from "lucide-react";
+import {
+  Calendar,
+  CreditCard,
+  LogOut,
+  MapPin,
+  PlusCircle,
+  Shield,
+  Trash2,
+  XCircle,
+} from "lucide-react";
 import { useAuth } from "./context/AuthContext";
-import { fetchMyBookings, payBooking } from "./api/bookingsApi";
+import { cancelBooking, fetchMyBookings, payBooking } from "./api/bookingsApi";
 import "./Dashboard.css";
 
 const STORAGE_KEY = "saved_custom_itineraries";
@@ -17,13 +26,24 @@ function loadSavedItineraries() {
   }
 }
 
+function isPastDate(travelDate) {
+  if (!travelDate) return false;
+  const tripDate = new Date(travelDate);
+  if (Number.isNaN(tripDate.getTime())) return false;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return tripDate < today;
+}
+
 function Dashboard() {
   const { user, token, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const [savedTrips, setSavedTrips] = useState(() => loadSavedItineraries());
   const [liveBookings, setLiveBookings] = useState([]);
+  const [tripFilter, setTripFilter] = useState("all");
   const [payingId, setPayingId] = useState("");
-  const [payNotice, setPayNotice] = useState("");
+  const [cancellingId, setCancellingId] = useState("");
+  const [actionNotice, setActionNotice] = useState({ type: "", text: "" });
 
   const loadBookings = useCallback(async () => {
     if (!token) return;
@@ -41,17 +61,66 @@ function Dashboard() {
     return () => clearInterval(timer);
   }, [loadBookings]);
 
+  const upcomingBookings = useMemo(
+    () =>
+      liveBookings.filter(
+        (b) => b.bookingStatus !== "Cancelled" && !isPastDate(b.travelDate)
+      ),
+    [liveBookings]
+  );
+
+  const pastOrCancelledBookings = useMemo(
+    () =>
+      liveBookings.filter(
+        (b) => b.bookingStatus === "Cancelled" || isPastDate(b.travelDate)
+      ),
+    [liveBookings]
+  );
+
+  const displayedBookings = useMemo(() => {
+    if (tripFilter === "upcoming") return upcomingBookings;
+    if (tripFilter === "past") return pastOrCancelledBookings;
+    return liveBookings;
+  }, [tripFilter, liveBookings, upcomingBookings, pastOrCancelledBookings]);
+
   const handlePayNow = async (booking) => {
     setPayingId(booking._id);
-    setPayNotice("");
+    setActionNotice({ type: "", text: "" });
     try {
       await payBooking(booking.bookingReference || booking._id, token);
-      setPayNotice(`Payment successful for ${booking.bookingReference}!`);
+      setActionNotice({
+        type: "success",
+        text: `Payment successful for ${booking.bookingReference}!`,
+      });
       await loadBookings();
     } catch (err) {
-      setPayNotice(err.message || "Payment failed");
+      setActionNotice({
+        type: "error",
+        text: err.message || "Payment failed",
+      });
     } finally {
       setPayingId("");
+    }
+  };
+
+  const handleCancelTrip = async (booking) => {
+    const idKey = booking.bookingReference || booking._id;
+    setCancellingId(idKey);
+    setActionNotice({ type: "", text: "" });
+    try {
+      await cancelBooking(idKey, token);
+      setActionNotice({
+        type: "success",
+        text: `Booking ${booking.bookingReference} has been cancelled.`,
+      });
+      await loadBookings();
+    } catch (err) {
+      setActionNotice({
+        type: "error",
+        text: err.message || "Could not cancel booking",
+      });
+    } finally {
+      setCancellingId("");
     }
   };
 
@@ -99,80 +168,178 @@ function Dashboard() {
 
         <div className="dashboard-grid">
           <div className="dashboard-stat-card">
-            <span>My Bookings</span>
-            <strong>{liveBookings.length}</strong>
+            <span>Upcoming Trips</span>
+            <strong>{upcomingBookings.length}</strong>
+          </div>
+          <div className="dashboard-stat-card">
+            <span>Past / Cancelled</span>
+            <strong>{pastOrCancelledBookings.length}</strong>
           </div>
           <div className="dashboard-stat-card">
             <span>Saved Itineraries</span>
             <strong>{savedTrips.length}</strong>
           </div>
-          <div className="dashboard-stat-card">
-            <span>Account Role</span>
-            <strong style={{ textTransform: "capitalize" }}>{user?.role}</strong>
-          </div>
         </div>
 
-        {liveBookings.length > 0 && (
-          <div className="dashboard-card">
-            <div className="dashboard-section-head">
-              <h2>My Bookings (Live Status)</h2>
-              <Link to="/booking" className="dashboard-link">
-                New Booking →
+        {/* Day 7: My Trips (Upcoming & Past with Status Badges + One-Click Cancel) */}
+        <div className="dashboard-card">
+          <div className="dashboard-section-head">
+            <div>
+              <h2>My Trips</h2>
+              <p className="dashboard-subtitle">
+                Manage upcoming journeys, view past trips, or cancel with one click.
+              </p>
+            </div>
+            <Link to="/booking" className="dashboard-link">
+              + Book New Trip
+            </Link>
+          </div>
+
+          <div className="trip-filter-tabs" role="tablist" aria-label="Filter trips">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tripFilter === "all"}
+              className={`trip-tab-btn${tripFilter === "all" ? " active" : ""}`}
+              onClick={() => setTripFilter("all")}
+            >
+              All Trips ({liveBookings.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tripFilter === "upcoming"}
+              className={`trip-tab-btn${tripFilter === "upcoming" ? " active" : ""}`}
+              onClick={() => setTripFilter("upcoming")}
+            >
+              Upcoming ({upcomingBookings.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tripFilter === "past"}
+              className={`trip-tab-btn${tripFilter === "past" ? " active" : ""}`}
+              onClick={() => setTripFilter("past")}
+            >
+              Past &amp; Cancelled ({pastOrCancelledBookings.length})
+            </button>
+          </div>
+
+          {actionNotice.text && (
+            <div
+              role="status"
+              className={`dashboard-notice ${actionNotice.type || "success"}`}
+            >
+              {actionNotice.text}
+            </div>
+          )}
+
+          {displayedBookings.length === 0 ? (
+            <div className="dashboard-empty">
+              <MapPin size={32} />
+              <h3>
+                {tripFilter === "upcoming"
+                  ? "No upcoming trips"
+                  : tripFilter === "past"
+                    ? "No past or cancelled trips"
+                    : "No booked trips yet"}
+              </h3>
+              <p>
+                Explore our tour packages and confirm your next adventure in
+                seconds.
+              </p>
+              <Link to="/booking" className="dashboard-primary-btn">
+                Book a Trip
               </Link>
             </div>
-            {payNotice && (
-              <p style={{ color: "#0d9488", fontWeight: 600, marginBottom: "12px" }}>
-                {payNotice}
-              </p>
-            )}
+          ) : (
             <div className="saved-trips-list">
-              {liveBookings.map((b) => (
-                <div className="saved-trip-row" key={b._id || b.bookingReference}>
-                  <div>
-                    <span className="dashboard-badge" style={{ marginBottom: "6px" }}>
-                      REF: {b.bookingReference} · {b.bookingStatus}
-                    </span>
-                    <h3>{b.package?.title || "Tour Package"}</h3>
-                    <p>
-                      <Calendar size={14} />{" "}
-                      {b.travelDate
-                        ? new Date(b.travelDate).toLocaleDateString("en-IN")
-                        : "-"}{" "}
-                      · {b.numTravelers} Travelers · {b.hotelTier}
-                      {b.cabAddon ? " · Private Cab" : ""}
-                    </p>
+              {displayedBookings.map((b) => {
+                const past = isPastDate(b.travelDate);
+                const isCancelled = b.bookingStatus === "Cancelled";
+                const canCancel = !isCancelled && !past;
+                const cancelKey = b.bookingReference || b._id;
+
+                return (
+                  <div className="saved-trip-row" key={b._id || b.bookingReference}>
+                    <div>
+                      <div className="trip-badges-row">
+                        <span className="dashboard-badge">
+                          REF: {b.bookingReference}
+                        </span>
+                        <span
+                          className={`status-badge status-${(
+                            b.bookingStatus || "pending"
+                          ).toLowerCase()}`}
+                        >
+                          {b.bookingStatus}
+                        </span>
+                        {!isCancelled && (
+                          <span
+                            className={`status-badge ${past ? "status-completed" : "status-upcoming"
+                              }`}
+                          >
+                            {past ? "Past Trip" : "Upcoming"}
+                          </span>
+                        )}
+                        <span
+                          className={`status-badge payment-${(
+                            b.paymentStatus || "unpaid"
+                          ).toLowerCase()}`}
+                        >
+                          {b.paymentStatus || "Unpaid"}
+                        </span>
+                      </div>
+
+                      <h3>{b.package?.title || "Tour Package"}</h3>
+                      <p>
+                        <Calendar size={14} />{" "}
+                        {b.travelDate
+                          ? new Date(b.travelDate).toLocaleDateString("en-IN")
+                          : "-"}{" "}
+                        · {b.numTravelers} Travelers · {b.hotelTier}
+                        {b.cabAddon ? " · Private Cab" : ""}
+                      </p>
+                    </div>
+
+                    <div className="saved-trip-right">
+                      <strong>
+                        ₹{Number(b.totalAmount || 0).toLocaleString("en-IN")}
+                      </strong>
+
+                      {b.bookingStatus === "Confirmed" &&
+                        b.paymentStatus !== "Paid" && (
+                          <button
+                            type="button"
+                            className="dashboard-primary-btn"
+                            disabled={payingId === b._id}
+                            onClick={() => handlePayNow(b)}
+                          >
+                            <CreditCard size={15} />{" "}
+                            {payingId === b._id ? "Processing..." : "Pay Now"}
+                          </button>
+                        )}
+
+                      {canCancel && (
+                        <button
+                          type="button"
+                          className="trip-cancel-btn"
+                          disabled={cancellingId === cancelKey}
+                          onClick={() => handleCancelTrip(b)}
+                        >
+                          <XCircle size={15} />{" "}
+                          {cancellingId === cancelKey
+                            ? "Cancelling..."
+                            : "Cancel Trip"}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div className="saved-trip-right" style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                    <strong>
-                      ₹{Number(b.totalAmount || 0).toLocaleString("en-IN")}
-                    </strong>
-                    {b.bookingStatus === "Pending" && (
-                      <span className="dashboard-badge" style={{ background: "#fef3c7", color: "#b45309" }}>
-                        Awaiting Admin Confirm
-                      </span>
-                    )}
-                    {b.bookingStatus === "Confirmed" && b.paymentStatus !== "Paid" && (
-                      <button
-                        type="button"
-                        className="dashboard-primary-btn"
-                        disabled={payingId === b._id}
-                        onClick={() => handlePayNow(b)}
-                      >
-                        <CreditCard size={15} />{" "}
-                        {payingId === b._id ? "Processing..." : "Pay Now"}
-                      </button>
-                    )}
-                    {b.paymentStatus === "Paid" && (
-                      <span className="dashboard-badge" style={{ background: "#d1fae5", color: "#047857" }}>
-                        Paid
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         <div className="dashboard-card">
           <div className="dashboard-section-head">
@@ -185,7 +352,7 @@ function Dashboard() {
           {savedTrips.length === 0 ? (
             <div className="dashboard-empty">
               <MapPin size={32} />
-              <h3>No saved trips yet</h3>
+              <h3>No saved itineraries yet</h3>
               <p>
                 Build a custom day-by-day trip in the Itinerary Builder to see it
                 listed here.
@@ -201,7 +368,9 @@ function Dashboard() {
                   className="saved-trip-row"
                   key={trip.id}
                   onClick={() =>
-                    navigate(`/itinerary-builder?planId=${encodeURIComponent(trip.id)}`)
+                    navigate(
+                      `/itinerary-builder?planId=${encodeURIComponent(trip.id)}`
+                    )
                   }
                   style={{ cursor: "pointer" }}
                   title="Click to open in Itinerary Builder"
@@ -220,13 +389,20 @@ function Dashboard() {
                     onClick={(e) => e.stopPropagation()}
                   >
                     <strong>
-                      ₹{Number(trip.totalEstimated ?? trip.breakdown?.grandTotal ?? 0).toLocaleString("en-IN")}
+                      ₹
+                      {Number(
+                        trip.totalEstimated ?? trip.breakdown?.grandTotal ?? 0
+                      ).toLocaleString("en-IN")}
                     </strong>
                     <button
                       type="button"
                       className="dashboard-secondary-btn"
                       onClick={() =>
-                        navigate(`/itinerary-builder?planId=${encodeURIComponent(trip.id)}`)
+                        navigate(
+                          `/itinerary-builder?planId=${encodeURIComponent(
+                            trip.id
+                          )}`
+                        )
                       }
                     >
                       Open Builder →
