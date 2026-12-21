@@ -574,48 +574,6 @@
     padding: 17px;
   }
 }
-<<<<<<< HEAD
-.details-booking-buttons {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  flex-wrap: wrap;
-}
-
-.details-book-btn,
-.details-package-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 15px 23px;
-  border-radius: 10px;
-  text-decoration: none;
-  font-weight: 700;
-  transition: 0.3s ease;
-}
-
-.details-book-btn {
-  background: #0e9f91;
-  color: white;
-}
-
-.details-book-btn:hover {
-  background: #087f74;
-  transform: translateY(-3px);
-}
-
-.details-package-btn {
-  background: white;
-  color: #0e9f91;
-  border: 1px solid #0e9f91;
-}
-
-.details-package-btn:hover {
-  background: #e9f8f6;
-  transform: translateY(-3px);
-}
-=======
 
 /* Dark Theme */
 html[data-theme="dark"] .destination-details-page,
@@ -683,4 +641,3 @@ html[data-theme="dark"] .details-food:hover,
 html[data-theme="dark"] .itinerary-item:hover {
   border-color: #5ce8d5;
 }
->>>>>>> f0c6acccb22ff7b42e08914a0e19f608187212d9

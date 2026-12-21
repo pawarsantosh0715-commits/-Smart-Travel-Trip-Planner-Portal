@@ -17,13 +17,8 @@ import BookingCheckout from "./BookingCheckout";
 import Dashboard from "./Dashboard";
 import AdminDashboard from "./AdminDashboard";
 import PackageDetails from "./PackageDetails";
-<<<<<<< HEAD
-import Booking from "./Booking";
-import Payment from "./Payment";
-=======
 import Settings from "./Settings";
->>>>>>> f0c6acccb22ff7b42e08914a0e19f608187212d9
-
+import Booking from "./Booking";
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -55,12 +50,8 @@ function AppLayout() {
         <Route path="/planner" element={<Planner />} />
         <Route path="/booking" element={<Booking />} />
         <Route path="/itinerary-builder" element={<ItineraryBuilder />} />
-<<<<<<< HEAD
-    <Route path="/payment" element={<Payment />} />
-=======
         <Route path="/booking" element={<BookingCheckout />} />
         <Route path="/booking/:packageId" element={<BookingCheckout />} />
->>>>>>> f0c6acccb22ff7b42e08914a0e19f608187212d9
         <Route
           path="/dashboard"
           element={
