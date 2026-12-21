@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
  * Connect to MongoDB using MONGO_URI from environment variables.
  * Falls back to local smart_travel_portal database if not specified.
  */
+
 export async function connectDB() {
   const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/smart_travel_portal';
 
@@ -14,6 +15,7 @@ export async function connectDB() {
   }
 
   try {
+    console.log("MongoDB URI loaded:", !!process.env.MONGO_URI);
     const conn = await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 5000,
       family: 4,
