@@ -574,6 +574,7 @@
     padding: 17px;
   }
 }
+<<<<<<< HEAD
 .details-booking-buttons {
   display: flex;
   align-items: center;
@@ -614,3 +615,72 @@
   background: #e9f8f6;
   transform: translateY(-3px);
 }
+=======
+
+/* Dark Theme */
+html[data-theme="dark"] .destination-details-page,
+html[data-theme="dark"] .details-not-found {
+  background-color: #030709;
+  background-image:
+    radial-gradient(circle 420px at 14% 22%, transparent 46%, rgba(92, 232, 213, 0.18) 63%, rgba(14, 170, 154, 0.08) 73%, transparent 85%),
+    radial-gradient(circle 460px at 86% 30%, transparent 46%, rgba(14, 170, 154, 0.2) 63%, rgba(92, 232, 213, 0.07) 73%, transparent 85%),
+    radial-gradient(circle 380px at 24% 82%, transparent 48%, rgba(92, 232, 213, 0.12) 65%, transparent 84%);
+  background-attachment: fixed;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .details-back,
+html[data-theme="dark"] .details-eyebrow,
+html[data-theme="dark"] .details-fact-icon,
+html[data-theme="dark"] .details-place svg,
+html[data-theme="dark"] .details-food svg {
+  color: #5ce8d5;
+}
+
+html[data-theme="dark"] .details-back:hover {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .details-overview h2,
+html[data-theme="dark"] .details-section h2,
+html[data-theme="dark"] .details-fact-card strong,
+html[data-theme="dark"] .itinerary-content h3,
+html[data-theme="dark"] .details-not-found h2 {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .details-overview p,
+html[data-theme="dark"] .details-fact-card > span,
+html[data-theme="dark"] .details-section-description,
+html[data-theme="dark"] .itinerary-content p,
+html[data-theme="dark"] .details-not-found p {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .details-rating {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+}
+
+html[data-theme="dark"] .details-fact-card,
+html[data-theme="dark"] .details-place,
+html[data-theme="dark"] .details-food,
+html[data-theme="dark"] .itinerary-item {
+  background: #0f172a;
+  border-color: rgba(148, 163, 184, 0.16);
+  color: #e2e8f0;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="dark"] .details-fact-icon {
+  background: rgba(92, 232, 213, 0.14);
+}
+
+html[data-theme="dark"] .details-fact-card:hover,
+html[data-theme="dark"] .details-place:hover,
+html[data-theme="dark"] .details-food:hover,
+html[data-theme="dark"] .itinerary-item:hover {
+  border-color: #5ce8d5;
+}
+>>>>>>> f0c6acccb22ff7b42e08914a0e19f608187212d9

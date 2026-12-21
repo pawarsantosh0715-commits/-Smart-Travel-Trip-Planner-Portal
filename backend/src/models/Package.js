@@ -26,6 +26,7 @@ const packageSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
+      index: true,
     },
     maxGroupSize: {
       type: Number,
@@ -39,5 +40,8 @@ const packageSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+packageSchema.index({ destination: 1, pricePerPerson: 1 });
+packageSchema.index({ isAvailable: 1, pricePerPerson: 1 });
 
 export default mongoose.model('Package', packageSchema);

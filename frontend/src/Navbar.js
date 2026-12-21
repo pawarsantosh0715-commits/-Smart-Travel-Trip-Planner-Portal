@@ -28,9 +28,21 @@ function Navbar() {
 
   useEffect(() => {
     const theme = darkMode ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", theme);
+    if (document.documentElement.getAttribute("data-theme") !== theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+    }
     localStorage.setItem("theme", theme);
+    window.dispatchEvent(new CustomEvent("themechange", { detail: theme }));
   }, [darkMode]);
+
+  useEffect(() => {
+    const handleThemeChange = (e) => {
+      const nextDark = (e?.detail || document.documentElement.getAttribute("data-theme")) === "dark";
+      setDarkMode((prev) => (prev === nextDark ? prev : nextDark));
+    };
+    window.addEventListener("themechange", handleThemeChange);
+    return () => window.removeEventListener("themechange", handleThemeChange);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen && !profileOpen) return undefined;

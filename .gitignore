@@ -16,6 +16,9 @@ dist/
 frontend/dist/
 build/
 
+# Database backups
+backend/backups/
+
 # Logs & OS files
 *.log
 npm-debug.log*

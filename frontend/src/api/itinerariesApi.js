@@ -89,7 +89,8 @@ export async function fetchDestinationById(id, { signal } = {}) {
     signal,
   });
   if (!response.ok) {
-    throw new Error(`Failed to load destination (${response.status})`);
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.message || `Failed to load destination (${response.status})`);
   }
   return response.json();
 }

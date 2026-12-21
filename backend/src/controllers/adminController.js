@@ -602,8 +602,9 @@ export async function listAllSessions(_req, res, next) {
     const missingIds = [
       ...new Set(
         sessions
-          .filter((s) => !s.email || !s.fullName)
+          .filter((s) => (!s.email || !s.fullName) && s.userId)
           .map((s) => String(s.userId))
+          .filter((id) => mongoose.Types.ObjectId.isValid(id))
       ),
     ];
 

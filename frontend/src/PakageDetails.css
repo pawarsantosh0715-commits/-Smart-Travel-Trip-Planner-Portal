@@ -488,3 +488,69 @@
     font-size: 22px;
   }
 }
+
+/* Dark Theme */
+html[data-theme="dark"] .package-details-page,
+html[data-theme="dark"] .package-not-found {
+  background-color: #030709;
+  background-image:
+    radial-gradient(circle 420px at 14% 22%, transparent 46%, rgba(92, 232, 213, 0.18) 63%, rgba(14, 170, 154, 0.08) 73%, transparent 85%),
+    radial-gradient(circle 460px at 86% 30%, transparent 46%, rgba(14, 170, 154, 0.2) 63%, rgba(92, 232, 213, 0.07) 73%, transparent 85%),
+    radial-gradient(circle 380px at 24% 82%, transparent 48%, rgba(92, 232, 213, 0.12) 65%, transparent 84%);
+  background-attachment: fixed;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .package-back,
+html[data-theme="dark"] .package-eyebrow,
+html[data-theme="dark"] .package-price-card h2,
+html[data-theme="dark"] .package-facts svg,
+html[data-theme="dark"] .hotel-time-details svg,
+html[data-theme="dark"] .package-day-info span {
+  color: #5ce8d5;
+}
+
+html[data-theme="dark"] .package-overview h2,
+html[data-theme="dark"] .package-detail-section h2,
+html[data-theme="dark"] .package-facts strong,
+html[data-theme="dark"] .package-hotel-content h3,
+html[data-theme="dark"] .hotel-time-details strong,
+html[data-theme="dark"] .package-day-content h3 {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .package-overview p,
+html[data-theme="dark"] .package-price-card span,
+html[data-theme="dark"] .package-facts span,
+html[data-theme="dark"] .package-hotel-content > p,
+html[data-theme="dark"] .hotel-time-details span,
+html[data-theme="dark"] .package-day-content > p,
+html[data-theme="dark"] .package-inclusion p,
+html[data-theme="dark"] .package-exclusion p {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .package-price-card,
+html[data-theme="dark"] .package-facts > div,
+html[data-theme="dark"] .package-hotel-card,
+html[data-theme="dark"] .package-inclusion,
+html[data-theme="dark"] .package-exclusion {
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .hotel-facilities span,
+html[data-theme="dark"] .package-day-number {
+  background: rgba(92, 232, 213, 0.14);
+  color: #5ce8d5;
+}
+
+html[data-theme="dark"] .package-itinerary {
+  border-left-color: rgba(92, 232, 213, 0.28);
+}
+
+html[data-theme="dark"] .package-day::before {
+  background: #5ce8d5;
+  border-color: #0f172a;
+}

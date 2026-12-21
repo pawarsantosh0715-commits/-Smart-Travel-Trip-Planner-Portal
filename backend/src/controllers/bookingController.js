@@ -413,15 +413,8 @@ export async function createBooking(req, res, next) {
         ? createdResult[0]
         : createdResult;
 
-<<<<<<< HEAD
-      await session.commitTransaction();
-
-      return res.status(201).json({
-        message: 'Booking request submitted successfully',
-=======
       return {
         bookingReference,
->>>>>>> bd2163216af8b421c6db9e1e3ab8b2c105425cbe
         booking: createdBooking?.toObject
           ? createdBooking.toObject()
           : createdBooking,
@@ -469,16 +462,51 @@ export async function createBooking(req, res, next) {
   }
 }
 
+const ALLOWED_BOOKING_HISTORY_TYPES = new Set(['all', 'upcoming', 'past']);
+const ALLOWED_BOOKING_STATUSES = new Set(['Pending', 'Confirmed', 'Cancelled']);
+
+function getUtcTodayStart() {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  return today;
+}
+
+function isUpcomingBooking(booking, todayUtc) {
+  if (!booking || booking.bookingStatus === 'Cancelled') {
+    return false;
+  }
+  const travel = booking.travelDate ? new Date(booking.travelDate) : null;
+  if (!travel || Number.isNaN(travel.getTime())) {
+    return false;
+  }
+  const travelUtc = new Date(travel);
+  travelUtc.setUTCHours(0, 0, 0, 0);
+  return travelUtc >= todayUtc;
+}
+
 /**
  * GET /api/bookings
- * Returns bookings for the authenticated user (or all bookings for admin when ?all=true).
+ * Returns upcoming/past booking history for the authenticated user
+ * (or all bookings for admin when ?all=true).
+ * Supports ?type=upcoming|past|all and ?status=Pending|Confirmed|Cancelled.
  */
 export async function getMyBookings(req, res, next) {
   try {
-    const filter =
-      req.user.role === 'admin' && req.query.all === 'true'
-        ? {}
-        : { user: req.user.userId };
+    const rawType = req.query?.type ? String(req.query.type).trim().toLowerCase() : 'all';
+    if (!ALLOWED_BOOKING_HISTORY_TYPES.has(rawType)) {
+      throw new HttpError(400, 'type must be one of: upcoming, past, all');
+    }
+
+    const rawStatus = req.query?.status ? String(req.query.status).trim() : '';
+    if (rawStatus && !ALLOWED_BOOKING_STATUSES.has(rawStatus)) {
+      throw new HttpError(400, 'status must be one of: Pending, Confirmed, Cancelled');
+    }
+
+    const isAdminAll = req.user.role === 'admin' && req.query.all === 'true';
+    const filter = isAdminAll ? {} : { user: req.user.userId };
+    if (rawStatus) {
+      filter.bookingStatus = rawStatus;
+    }
 
     let query = Booking.find(filter);
     if (query && typeof query.populate === 'function') {
@@ -491,8 +519,38 @@ export async function getMyBookings(req, res, next) {
       query = query.lean();
     }
 
-    const bookings = await query;
-    return res.json({ count: bookings.length, bookings });
+    const dbBookings = (await query) || [];
+    const matchingSeedBookings = Array.from(seedBookings.values()).filter((b) => {
+      const ownerMatch = isAdminAll || String(b.user) === String(req.user.userId);
+      const statusMatch = !rawStatus || b.bookingStatus === rawStatus;
+      return ownerMatch && statusMatch;
+    });
+
+    const allBookings = [...matchingSeedBookings, ...dbBookings];
+    const todayUtc = getUtcTodayStart();
+
+    const upcomingBookings = allBookings.filter((b) => isUpcomingBooking(b, todayUtc));
+    const pastBookings = allBookings.filter((b) => !isUpcomingBooking(b, todayUtc));
+
+    const bookings =
+      rawType === 'upcoming'
+        ? upcomingBookings
+        : rawType === 'past'
+          ? pastBookings
+          : allBookings;
+
+    return res.json({
+      count: bookings.length,
+      type: rawType,
+      bookings,
+      upcomingBookings,
+      pastBookings,
+      summary: {
+        total: allBookings.length,
+        upcoming: upcomingBookings.length,
+        past: pastBookings.length,
+      },
+    });
   } catch (error) {
     return next(error);
   }
@@ -536,20 +594,58 @@ export async function getBookingByReference(req, res, next) {
 
 /**
  * PATCH /api/bookings/:referenceOrId/cancel
- * Cancels a booking inside a transaction.
+ * Cancels a booking inside a transaction (with standalone & seed fallback).
  */
 export async function cancelBooking(req, res, next) {
   try {
     const { referenceOrId } = req.params;
+    const normalizedRef = String(referenceOrId).trim().toUpperCase();
+
+    const seedBooking =
+      seedBookings.get(normalizedRef) ||
+      Array.from(seedBookings.values()).find((b) => String(b._id) === String(referenceOrId));
+
+    if (seedBooking) {
+      if (
+        req.user.role !== 'admin' &&
+        String(seedBooking.user) !== String(req.user.userId)
+      ) {
+        throw new HttpError(403, 'Not authorized to cancel this booking');
+      }
+      if (seedBooking.bookingStatus === 'Cancelled') {
+        throw new HttpError(409, 'Booking is already cancelled');
+      }
+
+      seedBooking.bookingStatus = 'Cancelled';
+      if (seedBooking.paymentStatus === 'Paid') {
+        seedBooking.paymentStatus = 'Refunded';
+      }
+
+      const pkgId = seedBooking.package?._id;
+      const dateStr = seedBooking.travelDate
+        ? new Date(seedBooking.travelDate).toISOString().slice(0, 10)
+        : '';
+      if (pkgId && dateStr) {
+        const seatKey = `${pkgId}:${dateStr}`;
+        const reserved = seedReservedSeats.get(seatKey) || 0;
+        seedReservedSeats.set(
+          seatKey,
+          Math.max(0, reserved - (Number(seedBooking.numTravelers) || 0))
+        );
+      }
+
+      return res.json({
+        message: 'Booking cancelled successfully',
+        booking: seedBooking,
+      });
+    }
+
     const isObjectId = mongoose.Types.ObjectId.isValid(referenceOrId);
     const filter = isObjectId
       ? { _id: referenceOrId }
-      : { bookingReference: String(referenceOrId).trim().toUpperCase() };
+      : { bookingReference: normalizedRef };
 
-    const session = await mongoose.startSession();
-    session.startTransaction();
-
-    try {
+    const executeCancel = async (session) => {
       const booking = await execWithSession(Booking.findOne(filter), session);
       if (!booking) {
         throw new HttpError(404, 'Booking not found');
@@ -569,15 +665,33 @@ export async function cancelBooking(req, res, next) {
         booking.paymentStatus = 'Refunded';
       }
 
-      await booking.save({ session });
+      await (session ? booking.save({ session }) : booking.save());
+      return booking?.toObject ? booking.toObject() : booking;
+    };
+
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
+    try {
+      const booking = await executeCancel(session);
       await session.commitTransaction();
 
       return res.json({
         message: 'Booking cancelled successfully',
-        booking: booking?.toObject ? booking.toObject() : booking,
+        booking,
       });
     } catch (txError) {
       await session.abortTransaction().catch(() => { });
+      const isStandaloneTxError =
+        txError?.code === 20 ||
+        String(txError?.message || '').includes('replica set');
+      if (isStandaloneTxError) {
+        const booking = await executeCancel(null);
+        return res.json({
+          message: 'Booking cancelled successfully',
+          booking,
+        });
+      }
       throw txError;
     } finally {
       await session.endSession();

@@ -197,13 +197,26 @@ export function buildTripAggregationPipeline(filters) {
   }
 
   if (filters.search) {
-    const regex = new RegExp(escapeRegex(filters.search), 'i');
-    postLookupMatch.$or = [
-      { title: regex },
-      { 'destination.name': regex },
-      { 'destination.city': regex },
-      { 'destination.country': regex },
-    ];
+    const terms = filters.search
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
+
+    const buildTermOr = (term) => {
+      const regex = new RegExp(escapeRegex(term), 'i');
+      return [
+        { title: regex },
+        { 'destination.name': regex },
+        { 'destination.city': regex },
+        { 'destination.country': regex },
+      ];
+    };
+
+    if (terms.length > 1) {
+      postLookupMatch.$and = terms.map((term) => ({ $or: buildTermOr(term) }));
+    } else {
+      postLookupMatch.$or = buildTermOr(terms[0] || filters.search);
+    }
   }
 
   if (Object.keys(postLookupMatch).length > 0) {

@@ -29,6 +29,11 @@ const originals = {
   DestAgg: Destination.aggregate,
   BookingAgg: Booking.aggregate,
   BookingFindById: Booking.findById,
+  PkgFind: Package.find,
+  PkgCreate: Package.create,
+  PkgFindById: Package.findById,
+  PkgFindByIdAndUpdate: Package.findByIdAndUpdate,
+  PkgFindByIdAndDelete: Package.findByIdAndDelete,
 };
 
 function authHeader(role = 'admin') {
@@ -75,6 +80,11 @@ describe('Admin Panel Management API', () => {
     Destination.aggregate = originals.DestAgg;
     Booking.aggregate = originals.BookingAgg;
     Booking.findById = originals.BookingFindById;
+    Package.find = originals.PkgFind;
+    Package.create = originals.PkgCreate;
+    Package.findById = originals.PkgFindById;
+    Package.findByIdAndUpdate = originals.PkgFindByIdAndUpdate;
+    Package.findByIdAndDelete = originals.PkgFindByIdAndDelete;
   });
 
   it('blocks non-admin users with 403 and unauthenticated with 401', async () => {
@@ -184,6 +194,124 @@ describe('Admin Panel Management API', () => {
     assert.equal(saved, true);
     assert.equal(body.booking.bookingStatus, 'Confirmed');
     assert.equal(body.booking.paymentStatus, 'Paid');
+  });
+
+  it('GET /api/admin/stats returns totalRevenue and booking counts (Day 8)', async () => {
+    User.countDocuments = async () => 5;
+    Admin.countDocuments = async () => 1;
+    Booking.countDocuments = async (filter = {}) => {
+      if (filter.bookingStatus === 'Pending') return 2;
+      if (filter.bookingStatus === 'Confirmed') return 4;
+      if (filter.bookingStatus === 'Cancelled') return 1;
+      if (filter.paymentStatus === 'Paid') return 3;
+      return 7;
+    };
+    Destination.countDocuments = async () => 4;
+    Package.countDocuments = async () => 10;
+    Itinerary.countDocuments = async () => 20;
+    Session.countDocuments = async () => 3;
+    Booking.find = () => ({
+      populate: () => ({
+        populate: () => ({
+          sort: () => ({
+            limit: () => ({
+              lean: async () => [],
+            }),
+          }),
+        }),
+      }),
+    });
+    User.find = () => ({
+      select: () => ({ sort: () => ({ limit: () => ({ lean: async () => [] }) }) }),
+    });
+    Admin.find = () => ({
+      select: () => ({ sort: () => ({ limit: () => ({ lean: async () => [] }) }) }),
+    });
+    Booking.aggregate = async () => [{ totalRevenue: 125000 }];
+
+    const { status, body } = await request('/api/admin/stats', {
+      headers: authHeader('admin'),
+    });
+
+    assert.equal(status, 200);
+    assert.equal(body.stats.totalRevenue, 125000);
+    assert.equal(body.stats.totalBookings, 7);
+    assert.equal(body.stats.totalPackages, 10);
+  });
+
+  it('supports Admin Package CRUD: list, create, update, and delete (Day 8)', async () => {
+    const destId = new mongoose.Types.ObjectId().toString();
+    const pkgId = new mongoose.Types.ObjectId().toString();
+
+    Package.find = () => ({
+      populate: () => ({
+        sort: () => ({
+          lean: async () => [{ _id: pkgId, title: 'Goa Escape', pricePerPerson: 12000 }],
+        }),
+      }),
+    });
+    const listRes = await request('/api/admin/packages', {
+      headers: authHeader('admin'),
+    });
+    assert.equal(listRes.status, 200);
+    assert.equal(listRes.body.packages.length, 1);
+
+    Package.create = async (doc) => ({ _id: pkgId, ...doc });
+    Package.findById = () => ({
+      populate: () => ({
+        lean: async () => ({
+          _id: pkgId,
+          destination: { _id: destId, name: 'Goa' },
+          title: 'Goa Escape',
+          durationDays: 4,
+          pricePerPerson: 12000,
+          maxGroupSize: 15,
+          isAvailable: true,
+        }),
+      }),
+    });
+
+    const createRes = await request('/api/admin/packages', {
+      method: 'POST',
+      headers: authHeader('admin'),
+      body: JSON.stringify({
+        destination: destId,
+        title: 'Goa Escape',
+        durationDays: 4,
+        pricePerPerson: 12000,
+        maxGroupSize: 15,
+      }),
+    });
+    assert.equal(createRes.status, 201);
+    assert.equal(createRes.body.package.title, 'Goa Escape');
+
+    Package.findByIdAndUpdate = () => ({
+      populate: () => ({
+        lean: async () => ({
+          _id: pkgId,
+          title: 'Goa Luxury Escape',
+          pricePerPerson: 18000,
+        }),
+      }),
+    });
+
+    const updateRes = await request(`/api/admin/packages/${pkgId}`, {
+      method: 'PATCH',
+      headers: authHeader('admin'),
+      body: JSON.stringify({ title: 'Goa Luxury Escape', pricePerPerson: 18000 }),
+    });
+    assert.equal(updateRes.status, 200);
+    assert.equal(updateRes.body.package.title, 'Goa Luxury Escape');
+
+    Package.findByIdAndDelete = () => ({
+      lean: async () => ({ _id: pkgId }),
+    });
+    const deleteRes = await request(`/api/admin/packages/${pkgId}`, {
+      method: 'DELETE',
+      headers: authHeader('admin'),
+    });
+    assert.equal(deleteRes.status, 200);
+    assert.equal(deleteRes.body.message, 'Package deleted');
   });
 });
 

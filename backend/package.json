@@ -8,6 +8,10 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "seed": "node src/scripts/seed.js",
+    "db:backup": "node src/scripts/backupDb.js",
+    "db:migrate": "node src/scripts/migrateLive.js",
+    "db:migrate:seed": "node src/scripts/migrateLive.js --seed",
+    "api:verify": "node src/scripts/verifyLiveApi.js",
     "test": "node --test"
   },
   "dependencies": {

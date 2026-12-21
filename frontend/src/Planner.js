@@ -131,14 +131,26 @@ function Planner() {
 
     setGenerating(true);
     try {
-      const searchRes = await fetch(
-        `${API_BASE}/api/trips/search?q=${encodeURIComponent(formData.destination)}&limit=5`
-      );
-      if (!searchRes.ok) {
-        throw new Error("Could not fetch packages for this destination.");
+      const primaryQuery = formData.destination.split(",")[0].trim();
+      const firstWord = primaryQuery.split(/\s+/)[0] || primaryQuery;
+
+      const queryTrips = async (term) => {
+        const res = await fetch(
+          `${API_BASE}/api/trips/search?q=${encodeURIComponent(term)}&limit=5`
+        );
+        if (!res.ok) {
+          throw new Error("Could not fetch packages for this destination.");
+        }
+        const data = await res.json();
+        return data.trips || [];
+      };
+
+      let trips = await queryTrips(primaryQuery);
+      if (trips.length === 0 && firstWord !== primaryQuery) {
+        trips = await queryTrips(firstWord);
       }
-      const searchData = await searchRes.json();
-      const matchedTrip = (searchData.trips || [])[0];
+
+      const matchedTrip = trips[0];
 
       if (!matchedTrip) {
         setMessage(

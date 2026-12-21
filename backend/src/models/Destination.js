@@ -42,4 +42,7 @@ const destinationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+destinationSchema.index({ name: 1, country: 1 });
+destinationSchema.index({ category: 1 });
+
 export default mongoose.model('Destination', destinationSchema);
