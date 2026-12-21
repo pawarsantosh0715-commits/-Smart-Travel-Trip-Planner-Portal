@@ -30,6 +30,7 @@ const router = Router();
 router.use(authenticateToken, requireRole('admin'));
 
 router.get('/overview', getAdminOverview);
+router.get('/stats', getAdminOverview);
 
 // Users & Admins
 router.get('/users', listAccounts);

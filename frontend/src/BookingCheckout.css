@@ -379,3 +379,92 @@
     grid-column: span 1;
   }
 }
+
+/* Dark Theme */
+html[data-theme="dark"] .checkout-page {
+  background-color: #030709;
+  background-image:
+    radial-gradient(circle 420px at 14% 22%, transparent 46%, rgba(92, 232, 213, 0.18) 63%, rgba(14, 170, 154, 0.08) 73%, transparent 85%),
+    radial-gradient(circle 460px at 86% 30%, transparent 46%, rgba(14, 170, 154, 0.2) 63%, rgba(92, 232, 213, 0.07) 73%, transparent 85%),
+    radial-gradient(circle 380px at 24% 82%, transparent 48%, rgba(92, 232, 213, 0.12) 65%, transparent 84%);
+  background-attachment: fixed;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .checkout-card,
+html[data-theme="dark"] .confirmation-card {
+  background: #0f172a;
+  border-color: rgba(148, 163, 184, 0.16);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .checkout-back-link,
+html[data-theme="dark"] .checkout-card h2,
+html[data-theme="dark"] .checkout-card h3,
+html[data-theme="dark"] .checkout-field label,
+html[data-theme="dark"] .checkout-cab-toggle span,
+html[data-theme="dark"] .summary-pkg-meta strong,
+html[data-theme="dark"] .breakdown-line strong,
+html[data-theme="dark"] .checkout-total-row span,
+html[data-theme="dark"] .confirmation-card h1,
+html[data-theme="dark"] .booking-ref-row strong,
+html[data-theme="dark"] .confirmation-grid strong {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .checkout-badge,
+html[data-theme="dark"] .booking-ref-box span,
+html[data-theme="dark"] .checkout-total-row h2 {
+  color: #5ce8d5;
+}
+
+html[data-theme="dark"] .checkout-badge {
+  background: rgba(92, 232, 213, 0.14);
+}
+
+html[data-theme="dark"] .checkout-cab-toggle,
+html[data-theme="dark"] .summary-pkg-meta,
+html[data-theme="dark"] .confirmation-grid,
+html[data-theme="dark"] .copy-ref-btn {
+  background: #131c2e;
+  border-color: rgba(148, 163, 184, 0.18);
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .summary-pkg-meta span,
+html[data-theme="dark"] .breakdown-line,
+html[data-theme="dark"] .confirmation-sub,
+html[data-theme="dark"] .confirmation-grid span {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .checkout-breakdown {
+  border-bottom-color: rgba(148, 163, 184, 0.16);
+}
+
+html[data-theme="dark"] .booking-ref-box {
+  background: rgba(92, 232, 213, 0.08);
+  border-color: rgba(92, 232, 213, 0.4);
+}
+
+html[data-theme="dark"] .checkout-primary-btn,
+html[data-theme="dark"] .checkout-confirm-btn {
+  background: #5ce8d5;
+  color: #052530;
+}
+
+html[data-theme="dark"] .checkout-confirm-btn:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+html[data-theme="dark"] .checkout-secondary-btn {
+  background: #131c2e;
+  border: 1px solid rgba(92, 232, 213, 0.25);
+  color: #5ce8d5;
+}
+
+html[data-theme="dark"] .checkout-error {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.35);
+}

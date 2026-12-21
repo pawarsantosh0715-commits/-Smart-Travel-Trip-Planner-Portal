@@ -144,4 +144,7 @@ const bookingSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+bookingSchema.index({ package: 1, travelDate: 1 });
+bookingSchema.index({ createdAt: -1 });
+
 export default mongoose.model('Booking', bookingSchema);
