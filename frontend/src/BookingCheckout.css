@@ -1,8 +1,8 @@
 .checkout-page {
   min-height: 100vh;
-  background: #f4f7fb;
-  padding: 115px 6% 60px;
-  font-family: "Poppins", sans-serif;
+  background: linear-gradient(180deg, #f0fdfa 0%, #f6faf9 40%, #f8fafc 100%);
+  padding: 112px 6% 72px;
+  font-family: "Poppins", "DM Sans", sans-serif;
 }
 
 .checkout-container {
@@ -23,19 +23,25 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #071b49;
+  color: #183b3a;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.checkout-back-link:hover {
+  color: #0e9f91;
 }
 
 .checkout-badge {
   display: inline-block;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 1.5px;
-  color: #2d8cff;
-  background: #eaf3ff;
+  letter-spacing: 1.4px;
+  color: #087f74;
+  background: #e6f7f4;
+  border: 1px solid #bfe6de;
   padding: 5px 12px;
   border-radius: 999px;
 }
@@ -60,23 +66,23 @@
 
 .summary-sticky {
   position: sticky;
-  top: 24px;
+  top: 96px;
 }
 
 .checkout-card,
 .confirmation-card {
   background: #ffffff;
-  border: 1px solid #e6eaf0;
-  border-radius: 16px;
+  border: 1px solid #d9ebe7;
+  border-radius: 18px;
   padding: 26px;
-  box-shadow: 0 6px 22px rgba(7, 27, 73, 0.05);
+  box-shadow: 0 10px 28px rgba(14, 159, 145, 0.06);
 }
 
 .checkout-card h2,
 .checkout-card h3 {
   font-size: 19px;
   font-weight: 700;
-  color: #071b49;
+  color: #183b3a;
   margin: 0 0 18px;
 }
 
@@ -102,15 +108,27 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: #071b49;
+  color: #183b3a;
 }
 
 .checkout-field .form-control,
 .checkout-field .form-select {
-  border-radius: 9px;
-  border-color: #dce2ec;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid #cfe2de;
   padding: 10px 12px;
   font-size: 14px;
+  color: #0f172a;
+  background-color: #ffffff;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.checkout-field .form-control:focus,
+.checkout-field .form-select:focus {
+  border-color: #0e9f91;
+  box-shadow: 0 0 0 3px rgba(14, 159, 145, 0.14);
 }
 
 .cab-field {
@@ -122,16 +140,16 @@
   align-items: center;
   gap: 10px;
   padding: 11px 14px;
-  border: 1px solid #dce2ec;
+  border: 1px solid #cfe2de;
   border-radius: 10px;
-  background: #f8fafd;
+  background: #f5fbfa;
   cursor: pointer;
 }
 
 .checkout-cab-toggle input {
   width: 17px;
   height: 17px;
-  accent-color: #2d8cff;
+  accent-color: #0e9f91;
 }
 
 .checkout-cab-toggle span {
@@ -140,12 +158,13 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: #071b49;
+  color: #183b3a;
 }
 
 .summary-pkg-meta {
-  background: #f8fafd;
-  border-radius: 10px;
+  background: #f5fbfa;
+  border: 1px solid #e1f0ed;
+  border-radius: 12px;
   padding: 12px 14px;
   margin-bottom: 16px;
 }
@@ -153,7 +172,7 @@
 .summary-pkg-meta strong {
   display: block;
   font-size: 14px;
-  color: #071b49;
+  color: #183b3a;
 }
 
 .summary-pkg-meta span {
@@ -178,7 +197,7 @@
 }
 
 .breakdown-line strong {
-  color: #071b49;
+  color: #183b3a;
 }
 
 .breakdown-line.discount {
@@ -195,12 +214,12 @@
 .checkout-total-row span {
   font-size: 14px;
   font-weight: 600;
-  color: #071b49;
+  color: #183b3a;
 }
 
 .checkout-total-row h2 {
   font-size: 26px;
-  color: #2d8cff;
+  color: #0e9f91;
   margin: 0;
 }
 
@@ -217,22 +236,23 @@
 .checkout-confirm-btn {
   width: 100%;
   border: none;
-  background: #2d8cff;
+  background: #0e9f91;
   color: #ffffff;
   padding: 13px 16px;
-  border-radius: 10px;
-  font-size: 14px;
+  border-radius: 11px;
+  font-size: 14.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  transition: 0.2s;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .checkout-confirm-btn:hover:not(:disabled) {
-  background: #071b49;
+  background: #087f74;
+  transform: translateY(-1px);
 }
 
 .checkout-confirm-btn:disabled {
@@ -256,7 +276,7 @@
 .confirmation-card h1 {
   font-size: 30px;
   font-weight: 700;
-  color: #071b49;
+  color: #183b3a;
   margin: 12px 0 8px;
 }
 
@@ -267,8 +287,8 @@
 }
 
 .booking-ref-box {
-  background: #eaf3ff;
-  border: 1.5px dashed #2d8cff;
+  background: #effaf7;
+  border: 1.5px dashed #0e9f91;
   border-radius: 12px;
   padding: 16px 20px;
   margin-bottom: 24px;
@@ -279,7 +299,7 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
-  color: #2d8cff;
+  color: #087f74;
   margin-bottom: 6px;
 }
 
@@ -292,13 +312,13 @@
 .booking-ref-row strong {
   font-size: 24px;
   letter-spacing: 1px;
-  color: #071b49;
+  color: #183b3a;
 }
 
 .copy-ref-btn {
-  border: 1px solid #bcd6ff;
+  border: 1px solid #bfe6de;
   background: #ffffff;
-  color: #071b49;
+  color: #183b3a;
   border-radius: 8px;
   padding: 6px 10px;
   font-size: 12px;
@@ -314,7 +334,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   text-align: left;
-  background: #f8fafd;
+  background: #f5fbfa;
   border-radius: 12px;
   padding: 18px;
   margin-bottom: 24px;
@@ -328,7 +348,7 @@
 
 .confirmation-grid strong {
   font-size: 13px;
-  color: #071b49;
+  color: #183b3a;
 }
 
 .confirmation-actions {
@@ -350,13 +370,13 @@
 }
 
 .checkout-primary-btn {
-  background: #2d8cff;
+  background: #0e9f91;
   color: #ffffff;
 }
 
 .checkout-secondary-btn {
-  background: #eaf3ff;
-  color: #071b49;
+  background: #effaf7;
+  color: #087f74;
 }
 
 @media (max-width: 992px) {
@@ -516,4 +536,34 @@ html[data-theme="dark"] .checkout-error {
   background: rgba(239, 68, 68, 0.16);
   color: #fca5a5;
   border-color: rgba(239, 68, 68, 0.35);
+}
+
+html[data-theme="dark"] .checkout-field .form-control,
+html[data-theme="dark"] .checkout-field .form-select {
+  background-color: #131c2e;
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .checkout-field .form-control:focus,
+html[data-theme="dark"] .checkout-field .form-select:focus {
+  border-color: #5ce8d5;
+  box-shadow: 0 0 0 3px rgba(92, 232, 213, 0.16);
+}
+
+html[data-theme="dark"] .traveler-subcard {
+  background: #131c2e;
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+html[data-theme="dark"] .traveler-subcard-head {
+  border-bottom-color: rgba(148, 163, 184, 0.18);
+}
+
+html[data-theme="dark"] .traveler-subcard-head strong {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .checkout-helper-text {
+  color: #94a3b8;
 }
