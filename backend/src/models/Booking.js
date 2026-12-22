@@ -137,8 +137,29 @@ const bookingSchema = new mongoose.Schema(
     },
     paymentStatus: {
       type: String,
-      enum: ['Unpaid', 'Paid', 'Refunded'],
+      enum: ['Unpaid', 'Paid', 'Refund Requested', 'Refunded'],
       default: 'Unpaid',
+    },
+    cancellationReason: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+    },
+    cancellationFee: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
+    refundAmount: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
+    refundRequestedAt: {
+      type: Date,
+    },
+    refundedAt: {
+      type: Date,
     },
   },
   { timestamps: true }

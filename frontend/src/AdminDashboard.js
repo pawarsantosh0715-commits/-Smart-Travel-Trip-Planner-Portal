@@ -74,7 +74,7 @@ function formatDate(val) {
 
 function statusBadgeClass(status) {
   if (status === "Confirmed" || status === "Paid" || status === "admin") return "green";
-  if (status === "Pending" || status === "Unpaid") return "amber";
+  if (status === "Pending" || status === "Unpaid" || status === "Refund Requested") return "amber";
   if (status === "Cancelled" || status === "Refunded") return "red";
   return "blue";
 }
@@ -311,12 +311,32 @@ function AdminDashboard() {
     }
   };
 
+  const handleApproveRefund = async (booking) => {
+    setError("");
+    const total = Number(booking.totalAmount || 0);
+    const refundAmt =
+      booking.refundAmount || Math.max(0, total - Math.round(total * 0.01));
+    try {
+      await updateAdminBooking(token, booking._id, {
+        paymentStatus: "Refunded",
+      });
+      showNotice(
+        `Refund of ${formatCurrency(refundAmt)} approved for ${
+          booking.bookingReference || booking._id
+        }!`
+      );
+      await loadTabData(activeTab);
+    } catch (err) {
+      setError(err.message || "Could not approve refund");
+    }
+  };
+
   const handleCancelBooking = async (booking) => {
     setError("");
     try {
       await updateAdminBooking(token, booking._id, {
         bookingStatus: "Cancelled",
-        ...(booking.paymentStatus === "Paid" ? { paymentStatus: "Refunded" } : {}),
+        ...(booking.paymentStatus === "Paid" ? { paymentStatus: "Refund Requested" } : {}),
       });
       showNotice(
         `Booking ${booking.bookingReference || booking._id} cancelled.`
@@ -347,7 +367,12 @@ function AdminDashboard() {
   const filteredBookings = useMemo(() => {
     const q = searchTerm.toLowerCase();
     return bookings.filter((b) => {
-      if (bookingStatusFilter !== "all" && b.bookingStatus !== bookingStatusFilter) {
+      if (bookingStatusFilter === "Refund Requested") {
+        if (b.paymentStatus !== "Refund Requested") return false;
+      } else if (
+        bookingStatusFilter !== "all" &&
+        b.bookingStatus !== bookingStatusFilter
+      ) {
         return false;
       }
       return (
@@ -574,7 +599,21 @@ function AdminDashboard() {
                         {(overview?.recentBookings || []).map((b) => (
                           <tr key={b._id}>
                             <td><strong>{b.bookingReference || String(b._id).slice(-6)}</strong></td>
-                            <td>{b.package?.title || "-"}</td>
+                            <td>
+                        <div>{b.package?.title || "-"}</div>
+                        {b.cancellationReason && (
+                          <small
+                            style={{
+                              display: "block",
+                              color: "#b91c1c",
+                              marginTop: 2,
+                              maxWidth: 240,
+                            }}
+                          >
+                            Reason: {b.cancellationReason}
+                          </small>
+                        )}
+                      </td>
                             <td>
                             {b.user?.fullName ||
                               b.travelerDetails?.fullName ||
@@ -660,6 +699,7 @@ function AdminDashboard() {
                   <option value="Pending">Pending</option>
                   <option value="Confirmed">Confirmed</option>
                   <option value="Cancelled">Cancelled</option>
+                  <option value="Refund Requested">Refund Pending</option>
                 </select>
               </div>
               <span>{filteredBookings.length} bookings</span>
@@ -684,7 +724,21 @@ function AdminDashboard() {
                   {filteredBookings.map((b) => (
                     <tr key={b._id}>
                       <td><strong>{b.bookingReference || String(b._id).slice(-8)}</strong></td>
-                      <td>{b.package?.title || "-"}</td>
+                      <td>
+                        <div>{b.package?.title || "-"}</div>
+                        {b.cancellationReason && (
+                          <small
+                            style={{
+                              display: "block",
+                              color: "#b91c1c",
+                              marginTop: 2,
+                              maxWidth: 240,
+                            }}
+                          >
+                            Reason: {b.cancellationReason}
+                          </small>
+                        )}
+                      </td>
                       <td>
                         <div>
                           {b.user?.fullName ||
@@ -710,7 +764,9 @@ function AdminDashboard() {
                       </td>
                       <td>
                         <span className={`ap-badge ${statusBadgeClass(b.paymentStatus)}`}>
-                          {b.paymentStatus}
+                          {b.paymentStatus === "Refund Requested"
+                            ? "Refund Pending"
+                            : b.paymentStatus}
                         </span>
                       </td>
                       <td>
@@ -730,6 +786,16 @@ function AdminDashboard() {
                               onClick={() => handleConfirmBooking(b)}
                             >
                               Approve
+                            </button>
+                          )}
+                          {b.paymentStatus === "Refund Requested" && (
+                            <button
+                              type="button"
+                              className="ap-btn sm primary"
+                              onClick={() => handleApproveRefund(b)}
+                              title="Confirm & Approve 99% Refund"
+                            >
+                              Approve Refund
                             </button>
                           )}
                           <button
@@ -1175,6 +1241,35 @@ function AdminDashboard() {
                   </div>
                 )}
 
+                {(modal.data.cancellationReason ||
+                  modal.data.paymentStatus === "Refund Requested" ||
+                  modal.data.paymentStatus === "Refunded") && (
+                  <div className="ap-detail-note">
+                    <div>
+                      <span>Cancellation Reason:</span>{" "}
+                      {modal.data.cancellationReason || "Not specified"}
+                    </div>
+                    <div style={{ marginTop: 4 }}>
+                      <span>Cancellation Fee (1%):</span>{" "}
+                      {formatCurrency(
+                        modal.data.cancellationFee ??
+                          Math.round(Number(modal.data.totalAmount || 0) * 0.01)
+                      )}{" "}
+                      · <span>Refund Amount (99%):</span>{" "}
+                      <strong>
+                        {formatCurrency(
+                          modal.data.refundAmount ??
+                            Math.max(
+                              0,
+                              Number(modal.data.totalAmount || 0) -
+                                Math.round(Number(modal.data.totalAmount || 0) * 0.01)
+                            )
+                        )}
+                      </strong>
+                    </div>
+                  </div>
+                )}
+
                 {/* Travelers List */}
                 <div className="ap-detail-section-title">
                   Travelers ({(modal.data.travelers || []).length})
@@ -1338,6 +1433,7 @@ function AdminDashboard() {
                       >
                         <option value="Unpaid">Unpaid</option>
                         <option value="Paid">Paid</option>
+                        <option value="Refund Requested">Refund Requested</option>
                         <option value="Refunded">Refunded</option>
                       </select>
                     </div>

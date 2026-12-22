@@ -40,6 +40,8 @@ function BookingCheckout() {
 
   const paramPackageId =
     routePackageId || searchParams.get("packageId") || searchParams.get("destinationId") || "";
+  const paramDestination = (searchParams.get("destination") || "").trim().toLowerCase();
+  const paramPackageName = (searchParams.get("package") || "").trim().toLowerCase();
   const paramTravelers = Math.max(1, Number(searchParams.get("travelers")) || 2);
   const paramHotelTier = searchParams.get("hotelTier") || "Standard";
   const paramCabAddon = searchParams.get("cabAddon") === "true";
@@ -103,6 +105,12 @@ function BookingCheckout() {
           const matched =
             mapped.find((p) => p.packageId === String(paramPackageId)) ||
             mapped.find((p) => p.destinationId === String(paramPackageId)) ||
+            (paramPackageName &&
+              mapped.find((p) => (p.title || "").toLowerCase() === paramPackageName)) ||
+            (paramDestination &&
+              mapped.find((p) =>
+                (p.destinationName || "").toLowerCase().includes(paramDestination)
+              )) ||
             mapped[0];
           setSelectedPackageId(matched.packageId);
           setLoadingCatalog(false);
@@ -137,6 +145,12 @@ function BookingCheckout() {
           const matched =
             flatPackages.find((p) => p.packageId === String(paramPackageId)) ||
             flatPackages.find((p) => p.destinationId === String(paramPackageId)) ||
+            (paramPackageName &&
+              flatPackages.find((p) => (p.title || "").toLowerCase() === paramPackageName)) ||
+            (paramDestination &&
+              flatPackages.find((p) =>
+                (p.destinationName || "").toLowerCase().includes(paramDestination)
+              )) ||
             flatPackages[0];
           setSelectedPackageId(matched.packageId);
         }
@@ -149,7 +163,7 @@ function BookingCheckout() {
       });
 
     return () => controller.abort();
-  }, [paramPackageId]);
+  }, [paramPackageId, paramDestination, paramPackageName]);
 
   const selectedPackage = useMemo(
     () =>

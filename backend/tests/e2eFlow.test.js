@@ -243,7 +243,7 @@ describe('Day 9 End-to-End QA (Search → Customize Itinerary → Book → Admin
     );
     assert.equal(cancelRes.status, 200);
     assert.equal(cancelRes.body.booking.bookingStatus, 'Cancelled');
-    assert.equal(cancelRes.body.booking.paymentStatus, 'Refunded');
+    assert.equal(cancelRes.body.booking.paymentStatus, 'Refund Requested');
 
     const doubleCancel = await api(
       `/api/bookings/${bookRes.body.bookingReference}/cancel`,

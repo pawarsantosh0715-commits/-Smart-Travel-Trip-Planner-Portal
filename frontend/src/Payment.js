@@ -13,6 +13,8 @@ import {
   X,
 } from "lucide-react";
 
+import { useAuth } from "./context/AuthContext";
+import { payBooking } from "./api/bookingsApi";
 import "./Payment.css";
 
 function generateReceiptId() {
@@ -197,10 +199,13 @@ function buildPrintableHtml({ booking, amount, paymentMethod, receiptId, paidAt 
 function Payment() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { token } = useAuth();
 
   const booking = location.state?.bookingData;
 
   const [paymentMethod, setPaymentMethod] = useState("upi");
+  const [processing, setProcessing] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
   const [receiptMeta, setReceiptMeta] = useState(null);
 
@@ -218,7 +223,21 @@ function Payment() {
 
   const amount = Number(booking.totalPrice) || 0;
 
-  const handlePayment = () => {
+  const handlePayment = async () => {
+    setPaymentError("");
+    const bookingKey = booking.bookingReference || booking._id;
+    if (bookingKey && token) {
+      setProcessing(true);
+      try {
+        await payBooking(bookingKey, token);
+      } catch (err) {
+        setPaymentError(err.message || "Payment failed. Please try again.");
+        setProcessing(false);
+        return;
+      }
+      setProcessing(false);
+    }
+
     setReceiptMeta({
       receiptId: booking.bookingReference || generateReceiptId(),
       paidAt: new Date().toLocaleString("en-IN", {
@@ -384,11 +403,20 @@ function Payment() {
                 </p>
               </div>
 
+              {paymentError && (
+                <p style={{ color: "#b91c1c", fontSize: "14px", marginBottom: "10px" }}>
+                  {paymentError}
+                </p>
+              )}
+
               <button
                 className="payment-confirm-btn"
+                disabled={processing}
                 onClick={handlePayment}
               >
-                Pay ₹{amount.toLocaleString("en-IN")}
+                {processing
+                  ? "Processing Payment..."
+                  : `Pay ₹${amount.toLocaleString("en-IN")}`}
                 <ArrowLeft className="payment-arrow" size={19} />
               </button>
             </section>
@@ -576,9 +604,17 @@ function Payment() {
                 <button
                   type="button"
                   className="receipt-home-link"
-                  onClick={() => navigate("/")}
+                  onClick={() =>
+                    navigate(
+                      booking.bookingReference || booking._id
+                        ? "/dashboard"
+                        : "/"
+                    )
+                  }
                 >
-                  Back to Home
+                  {booking.bookingReference || booking._id
+                    ? "Back to Dashboard"
+                    : "Back to Home"}
                 </button>
               </div>
             </div>

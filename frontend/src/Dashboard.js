@@ -20,10 +20,18 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAuth } from "./context/AuthContext";
-import { cancelBooking, fetchMyBookings, payBooking } from "./api/bookingsApi";
+import { cancelBooking, fetchMyBookings } from "./api/bookingsApi";
 import "./Dashboard.css";
 
 const STORAGE_KEY = "saved_custom_itineraries";
+const CANCEL_REASONS = [
+  "Change of travel plans",
+  "Found a better alternative",
+  "Medical or personal emergency",
+  "Weather or travel advisory",
+  "Booked by mistake",
+  "Other",
+];
 
 function loadSavedItineraries() {
   try {
@@ -87,9 +95,13 @@ function Dashboard() {
   const [savedTrips, setSavedTrips] = useState(() => loadSavedItineraries());
   const [liveBookings, setLiveBookings] = useState([]);
   const [tripFilter, setTripFilter] = useState("all");
-  const [payingId, setPayingId] = useState("");
   const [cancellingId, setCancellingId] = useState("");
   const [actionNotice, setActionNotice] = useState({ type: "", text: "" });
+
+  const [cancelModalBooking, setCancelModalBooking] = useState(null);
+  const [cancelReasonOption, setCancelReasonOption] = useState(CANCEL_REASONS[0]);
+  const [cancelReasonNote, setCancelReasonNote] = useState("");
+  const [cancelModalError, setCancelModalError] = useState("");
 
   const [editOpen, setEditOpen] = useState(false);
   const [profileName, setProfileName] = useState("");
@@ -184,42 +196,92 @@ function Dashboard() {
     return liveBookings;
   }, [tripFilter, liveBookings, upcomingBookings, pastOrCancelledBookings]);
 
-  const handlePayNow = async (booking) => {
-    setPayingId(booking._id);
-    setActionNotice({ type: "", text: "" });
-    try {
-      await payBooking(booking.bookingReference || booking._id, token);
-      setActionNotice({
-        type: "success",
-        text: `Payment successful for ${booking.bookingReference}!`,
-      });
-      await loadBookings();
-    } catch (err) {
-      setActionNotice({
-        type: "error",
-        text: err.message || "Payment failed",
-      });
-    } finally {
-      setPayingId("");
-    }
+  const handlePayNow = (booking) => {
+    const formattedDate = booking.travelDate
+      ? new Date(booking.travelDate).toISOString().slice(0, 10)
+      : "";
+    navigate("/payment", {
+      state: {
+        bookingData: {
+          _id: booking._id,
+          bookingReference: booking.bookingReference,
+          fullName: booking.travelers?.[0]?.fullName || user?.fullName || "",
+          email: booking.contactEmail || user?.email || "",
+          phone: booking.contactPhone || user?.phone || "",
+          packageName: booking.package?.title || "Tour Package",
+          destination:
+            booking.package?.destination?.name ||
+            booking.package?.title ||
+            "Tour Package",
+          travelDate: formattedDate,
+          travellers: booking.numTravelers || 1,
+          numTravelers: booking.numTravelers || 1,
+          hotelTier: booking.hotelTier,
+          cabAddon: booking.cabAddon,
+          pricePerPerson:
+            booking.package?.pricePerPerson ||
+            Math.round(
+              Number(booking.totalAmount || 0) /
+                Math.max(1, Number(booking.numTravelers) || 1)
+            ),
+          totalPrice: booking.totalAmount || 0,
+          specialRequests: booking.specialRequests || "",
+        },
+      },
+    });
   };
 
-  const handleCancelTrip = async (booking) => {
-    const idKey = booking.bookingReference || booking._id;
+  const openCancelModal = (booking) => {
+    setCancelModalBooking(booking);
+    setCancelReasonOption(CANCEL_REASONS[0]);
+    setCancelReasonNote("");
+    setCancelModalError("");
+  };
+
+  const closeCancelModal = () => {
+    if (cancellingId) return;
+    setCancelModalBooking(null);
+    setCancelReasonNote("");
+    setCancelModalError("");
+  };
+
+  const handleConfirmCancel = async (e) => {
+    e.preventDefault();
+    if (!cancelModalBooking) return;
+
+    const note = cancelReasonNote.trim();
+    if (cancelReasonOption === "Other" && !note) {
+      setCancelModalError("Please write your cancellation reason.");
+      return;
+    }
+
+    const finalReason = note
+      ? `${cancelReasonOption}: ${note}`
+      : cancelReasonOption;
+    const idKey = cancelModalBooking.bookingReference || cancelModalBooking._id;
+    const totalAmount = Number(cancelModalBooking.totalAmount || 0);
+    const feeAmount = Math.round(totalAmount * 0.01);
+    const refundAmount = Math.max(0, totalAmount - feeAmount);
+    const wasPaid = cancelModalBooking.paymentStatus === "Paid";
+
     setCancellingId(idKey);
+    setCancelModalError("");
     setActionNotice({ type: "", text: "" });
     try {
-      await cancelBooking(idKey, token);
+      await cancelBooking(idKey, token, { reason: finalReason });
       setActionNotice({
         type: "success",
-        text: `Booking ${booking.bookingReference} has been cancelled.`,
+        text: wasPaid
+          ? `Booking ${cancelModalBooking.bookingReference} cancelled. Refund request for ${formatInr(
+              refundAmount
+            )} (after 1% cancellation fee) has been sent to Admin and will be refunded within 24 hours after confirmation.`
+          : `Booking ${cancelModalBooking.bookingReference} cancelled.`,
       });
+      setCancelModalBooking(null);
+      setCancelReasonNote("");
       await loadBookings();
     } catch (err) {
-      setActionNotice({
-        type: "error",
-        text: err.message || "Could not cancel booking",
-      });
+      setCancelModalError(err.message || "Could not cancel booking");
     } finally {
       setCancellingId("");
     }
@@ -457,7 +519,9 @@ function Dashboard() {
                             b.paymentStatus || "unpaid"
                           ).toLowerCase()}`}
                         >
-                          {b.paymentStatus || "Unpaid"}
+                          {b.paymentStatus === "Refund Requested"
+                            ? "Refund Pending"
+                            : b.paymentStatus || "Unpaid"}
                         </span>
                       </div>
 
@@ -486,11 +550,9 @@ function Dashboard() {
                           <button
                             type="button"
                             className="dashboard-primary-btn"
-                            disabled={payingId === b._id}
                             onClick={() => handlePayNow(b)}
                           >
-                            <CreditCard size={15} />{" "}
-                            {payingId === b._id ? "Processing..." : "Pay Now"}
+                            <CreditCard size={15} /> Pay Now
                           </button>
                         )}
 
@@ -499,7 +561,7 @@ function Dashboard() {
                           type="button"
                           className="trip-cancel-btn"
                           disabled={cancellingId === cancelKey}
-                          onClick={() => handleCancelTrip(b)}
+                          onClick={() => openCancelModal(b)}
                         >
                           <XCircle size={15} />{" "}
                           {cancellingId === cancelKey
@@ -733,6 +795,145 @@ function Dashboard() {
           </div>
         </div>
       )}
+
+      {cancelModalBooking && (() => {
+        const totalAmt = Number(cancelModalBooking.totalAmount || 0);
+        const deductionAmt = Math.round(totalAmt * 0.01);
+        const refundAmt = Math.max(0, totalAmt - deductionAmt);
+        const isPaid = cancelModalBooking.paymentStatus === "Paid";
+        const activeKey =
+          cancelModalBooking.bookingReference || cancelModalBooking._id;
+
+        return (
+          <div
+            className="profile-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-trip-title"
+            onClick={closeCancelModal}
+          >
+            <div
+              className="profile-modal-card"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="profile-modal-head">
+                <div>
+                  <h2 id="cancel-trip-title">Cancel Booking</h2>
+                  <p>
+                    {cancelModalBooking.package?.title || "Tour Package"} ·{" "}
+                    <strong>{cancelModalBooking.bookingReference}</strong>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="profile-modal-close"
+                  onClick={closeCancelModal}
+                  aria-label="Close modal"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <form onSubmit={handleConfirmCancel} className="profile-modal-form">
+                <div className="cancel-reason-group">
+                  <span className="cancel-field-label">
+                    Select Reason for Cancellation
+                  </span>
+                  <div className="cancel-reason-list">
+                    {CANCEL_REASONS.map((reason) => (
+                      <label
+                        key={reason}
+                        className={`cancel-reason-option ${
+                          cancelReasonOption === reason ? "selected" : ""
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="cancelReason"
+                          value={reason}
+                          checked={cancelReasonOption === reason}
+                          onChange={() => {
+                            setCancelReasonOption(reason);
+                            setCancelModalError("");
+                          }}
+                        />
+                        <span>{reason}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <label className="profile-field">
+                  <span>
+                    Additional Details{" "}
+                    {cancelReasonOption === "Other" ? "(Required)" : "(Optional)"}
+                  </span>
+                  <textarea
+                    rows={3}
+                    value={cancelReasonNote}
+                    onChange={(e) => {
+                      setCancelReasonNote(e.target.value);
+                      if (cancelModalError) setCancelModalError("");
+                    }}
+                    placeholder="Write your reason or additional comments..."
+                    maxLength={400}
+                  />
+                </label>
+
+                <div className="cancel-refund-box">
+                  <div className="cancel-refund-row">
+                    <span>Total Booking Amount</span>
+                    <strong>{formatInr(totalAmt)}</strong>
+                  </div>
+                  <div className="cancel-refund-row deduction">
+                    <span>Cancellation Fee (1%)</span>
+                    <strong>- {formatInr(deductionAmt)}</strong>
+                  </div>
+                  <div className="cancel-refund-divider" />
+                  <div className="cancel-refund-row net">
+                    <span>
+                      {isPaid
+                        ? "Refundable Amount (99%)"
+                        : "Estimated Refund (if paid)"}
+                    </span>
+                    <strong>{formatInr(refundAmt)}</strong>
+                  </div>
+                  <p className="cancel-refund-note">
+                    {isPaid
+                      ? "After confirmation, your refund will be credited within 24 hours."
+                      : "This booking is currently unpaid. Once paid & cancelled, 99% is refunded within 24 hours."}
+                  </p>
+                </div>
+
+                {cancelModalError && (
+                  <p className="profile-modal-error">{cancelModalError}</p>
+                )}
+
+                <div className="profile-modal-footer">
+                  <button
+                    type="button"
+                    className="dashboard-secondary-btn"
+                    onClick={closeCancelModal}
+                    disabled={cancellingId === activeKey}
+                  >
+                    Keep Trip
+                  </button>
+                  <button
+                    type="submit"
+                    className="trip-cancel-confirm-btn"
+                    disabled={cancellingId === activeKey}
+                  >
+                    <XCircle size={15} />{" "}
+                    {cancellingId === activeKey
+                      ? "Cancelling..."
+                      : "Confirm Cancellation"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

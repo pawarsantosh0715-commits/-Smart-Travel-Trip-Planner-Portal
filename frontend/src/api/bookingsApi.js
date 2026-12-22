@@ -97,7 +97,7 @@ export async function fetchMyBookings(token, type = "all") {
   return data;
 }
 
-export async function cancelBooking(referenceOrId, token) {
+export async function cancelBooking(referenceOrId, token, payload = {}) {
   const response = await fetch(
     `${API_BASE_URL}/api/bookings/${encodeURIComponent(referenceOrId)}/cancel`,
     {
@@ -106,6 +106,7 @@ export async function cancelBooking(referenceOrId, token) {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
+      body: JSON.stringify(payload),
     }
   );
   const data = await response.json().catch(() => ({}));

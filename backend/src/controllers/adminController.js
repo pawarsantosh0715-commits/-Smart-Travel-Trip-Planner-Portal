@@ -328,10 +328,19 @@ export async function updateBookingAdmin(req, res, next) {
       booking.bookingStatus = body.bookingStatus;
     }
     if (body.paymentStatus !== undefined) {
-      if (!['Unpaid', 'Paid', 'Refunded'].includes(body.paymentStatus)) {
+      if (!['Unpaid', 'Paid', 'Refund Requested', 'Refunded'].includes(body.paymentStatus)) {
         throw new HttpError(400, 'Invalid paymentStatus');
       }
       booking.paymentStatus = body.paymentStatus;
+      if (body.paymentStatus === 'Refunded') {
+        const total = Number(booking.totalAmount || 0);
+        if (!booking.refundAmount) {
+          const fee = Math.round(total * 0.01);
+          booking.cancellationFee = fee;
+          booking.refundAmount = Math.max(0, total - fee);
+        }
+        booking.refundedAt = new Date();
+      }
     }
     if (body.hotelTier !== undefined) {
       if (!['Standard', 'Deluxe', 'Luxury'].includes(body.hotelTier)) {
