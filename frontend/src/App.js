@@ -12,6 +12,7 @@ import Register from "./Register";
 import Destinations from "./Destinations";
 import Packages from "./Packages";
 import Planner from "./Planner";
+import Payment from "./Payment";
 import ItineraryBuilder from "./ItineraryBuilder";
 import BookingCheckout from "./BookingCheckout";
 import Dashboard from "./Dashboard";
@@ -52,6 +53,7 @@ function AppLayout() {
         <Route path="/itinerary-builder" element={<ItineraryBuilder />} />
         <Route path="/booking" element={<BookingCheckout />} />
         <Route path="/booking/:packageId" element={<BookingCheckout />} />
+        <Route path="/payment" element={<Payment />} />
         <Route
           path="/dashboard"
           element={
