@@ -343,9 +343,8 @@ function Payment() {
               </div>
 
               <label
-                className={`payment-option ${
-                  paymentMethod === "upi" ? "active" : ""
-                }`}
+                className={`payment-option ${paymentMethod === "upi" ? "active" : ""
+                  }`}
               >
                 <input
                   type="radio"
@@ -368,9 +367,8 @@ function Payment() {
               </label>
 
               <label
-                className={`payment-option ${
-                  paymentMethod === "card" ? "active" : ""
-                }`}
+                className={`payment-option ${paymentMethod === "card" ? "active" : ""
+                  }`}
               >
                 <input
                   type="radio"
@@ -393,9 +391,8 @@ function Payment() {
               </label>
 
               <label
-                className={`payment-option ${
-                  paymentMethod === "netbanking" ? "active" : ""
-                }`}
+                className={`payment-option ${paymentMethod === "netbanking" ? "active" : ""
+                  }`}
               >
                 <input
                   type="radio"
