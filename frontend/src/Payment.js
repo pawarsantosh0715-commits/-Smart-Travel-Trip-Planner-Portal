@@ -207,11 +207,7 @@ function Payment() {
   const [processing, setProcessing] = useState(false);
   const [paymentError, setPaymentError] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
-<<<<<<< HEAD
-  const [isPayLater, setIsPayLater] = useState(false);
-=======
   const [receiptMeta, setReceiptMeta] = useState(null);
->>>>>>> bce1ad27fbf2193f56422468727fde0f273643ca
 
   if (!booking) {
     return (
@@ -227,16 +223,6 @@ function Payment() {
 
   const amount = Number(booking.totalPrice) || 0;
 
-<<<<<<< HEAD
- const handlePayment = () => {
-  setIsPayLater(false);
-  setShowSuccess(true);
-};
-  const handlePayLater = () => {
-  setIsPayLater(true);
-  setShowSuccess(true);
-};
-=======
   const handlePayment = async () => {
     setPaymentError("");
     const bookingKey = booking.bookingReference || booking._id;
@@ -264,7 +250,6 @@ function Payment() {
     });
     setShowSuccess(true);
   };
->>>>>>> bce1ad27fbf2193f56422468727fde0f273643ca
 
   const handleDownloadPdf = () => {
     const receiptId = receiptMeta?.receiptId || generateReceiptId();
@@ -303,11 +288,6 @@ function Payment() {
   return (
     <>
       <main className="payment-page">
-<<<<<<< HEAD
-
-        {/* PAYMENT HEADER WITH VIDEO */}
-=======
->>>>>>> bce1ad27fbf2193f56422468727fde0f273643ca
         <section className="payment-header">
 
           <video
@@ -461,17 +441,6 @@ function Payment() {
                   : `Pay ₹${amount.toLocaleString("en-IN")}`}
                 <ArrowLeft className="payment-arrow" size={19} />
               </button>
-<<<<<<< HEAD
-                <button
-  type="button"
-  className="payment-later-btn"
-  onClick={handlePayLater}
->
-  Pay Later
-  <ArrowLeft size={19} />
-</button>
-=======
->>>>>>> bce1ad27fbf2193f56422468727fde0f273643ca
             </section>
 
             {/* ORDER SUMMARY */}
@@ -536,11 +505,7 @@ function Payment() {
           </div>
         </div>
 
-<<<<<<< HEAD
-        {/* PAYMENT SUCCESS POPUP */}
-=======
         {/* PAYMENT SUCCESS & RECEIPT TICKET MODAL */}
->>>>>>> bce1ad27fbf2193f56422468727fde0f273643ca
         {showSuccess && (
           <div className="payment-success-overlay">
             <div className="receipt-ticket-modal">
@@ -555,48 +520,8 @@ function Payment() {
                   <X size={18} />
                 </button>
 
-<<<<<<< HEAD
-              <button
-                className="success-close-btn"
-                onClick={() => setShowSuccess(false)}
-                aria-label="Close popup"
-              >
-                <X size={20} />
-              </button>
-
-              <div className="success-icon">
-                <CheckCircle size={55} />
-              </div>
-
-             <span className="success-label">
-  {isPayLater ? "PAYMENT PENDING" : "PAYMENT CONFIRMATION"}
-</span>
-
-              <h2>
-  {isPayLater ? "Booking Reserved!" : "Payment Successful!"}
-</h2>
-
-              <p>
-                Thank you for choosing us. Your journey booking
-                has been confirmed successfully.
-              </p>
-
-              <div className="success-amount">
-                ₹{amount.toLocaleString("en-IN")}
-              </div>
-
-              <span className="success-method">
-                Payment Method: {paymentMethod.toUpperCase()}
-              </span>
-
-              <div className="success-booking-info">
-                <div>
-                  <span>Traveller</span>
-                  <strong>{booking.fullName}</strong>
-=======
                 <div className="receipt-check-halo">
                   <CheckCircle size={30} />
->>>>>>> bce1ad27fbf2193f56422468727fde0f273643ca
                 </div>
 
                 <span className="receipt-head-tag">PAYMENT CONFIRMED</span>
