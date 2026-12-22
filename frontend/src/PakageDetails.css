@@ -1,4 +1,3 @@
-
 /* =====================================
    PACKAGE DETAILS PAGE
 ===================================== */
@@ -9,7 +8,7 @@
   box-sizing: border-box;
   background: #f7fbfa;
   color: #183b3a;
-  padding: 105px 6% 40px;
+  padding: 120px 6% 40px;
   font-family: "DM Sans", sans-serif;
 }
 
@@ -272,14 +271,17 @@
 }
 
 .package-hotel-image {
-  min-height: 350px;
+  height: 100%;
+  min-height: 240px;
   overflow: hidden;
 }
 
 .package-hotel-image img {
   width: 100%;
   height: 100%;
+  min-height: 240px;
   object-fit: cover;
+  display: block;
   transition: transform 0.5s ease;
 }
 
@@ -358,26 +360,42 @@
 }
 
 /* =====================================
-   ITINERARY
+   ITINERARY (CARD-FRAMED TIMELINE)
 ===================================== */
 
 .package-itinerary {
   border-left: 2px solid #cce9e2;
   margin: 25px 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .package-day {
   position: relative;
   display: flex;
+  align-items: flex-start;
   gap: 22px;
-  padding: 0 0 30px 25px;
+  margin-left: 24px;
+  padding: 18px 22px;
+  background: #ffffff;
+  border: 1px solid rgba(7, 155, 142, 0.12);
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(0, 60, 55, 0.04);
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.package-day:hover {
+  border-color: rgba(7, 155, 142, 0.45);
+  transform: translateX(4px);
+  box-shadow: 0 8px 22px rgba(0, 60, 55, 0.07);
 }
 
 .package-day::before {
   content: "";
   position: absolute;
-  left: -7px;
-  top: 5px;
+  left: -32px;
+  top: 24px;
   width: 12px;
   height: 12px;
   background: #0e9f91;
@@ -398,12 +416,13 @@
 }
 
 .package-day-content h3 {
-  margin: 3px 0 9px;
+  margin: 2px 0 8px;
 }
 
 .package-day-content > p {
   color: #70817e;
   line-height: 1.7;
+  margin: 0;
 }
 
 .package-day-info {
@@ -538,7 +557,7 @@
 
 @media (max-width: 800px) {
   .package-details-page {
-    padding: 100px 4% 30px;
+    padding: 105px 4% 30px;
   }
 
   .package-details-hero {
@@ -596,7 +615,12 @@
 
   .package-day {
     gap: 12px;
-    padding-left: 18px;
+    margin-left: 18px;
+    padding: 15px 16px;
+  }
+
+  .package-day::before {
+    left: -26px;
   }
 
   .package-day-number {
@@ -669,11 +693,16 @@ html[data-theme="dark"] .package-exclusion p {
 html[data-theme="dark"] .package-price-card,
 html[data-theme="dark"] .package-facts > div,
 html[data-theme="dark"] .package-hotel-card,
+html[data-theme="dark"] .package-day,
 html[data-theme="dark"] .package-inclusion,
 html[data-theme="dark"] .package-exclusion {
   background: #0f172a;
   border: 1px solid rgba(148, 163, 184, 0.16);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .package-day:hover {
+  border-color: rgba(92, 232, 213, 0.45);
 }
 
 html[data-theme="dark"] .hotel-facilities span,

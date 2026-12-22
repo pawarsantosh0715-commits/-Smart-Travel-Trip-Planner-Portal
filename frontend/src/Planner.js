@@ -270,6 +270,25 @@ function Planner() {
 
       {/* PAGE HEADER */}
       <section className="planner-header">
+      <div className="planner-flight-layer" aria-hidden="true">
+  <svg
+    className="flight-path-svg"
+    viewBox="0 0 1200 320"
+    preserveAspectRatio="none"
+  >
+    <path
+      d="M-60,250 C240,60 480,290 780,120 C960,20 1120,160 1280,55"
+      fill="none"
+      stroke="rgba(98, 230, 213, 0.28)"
+      strokeWidth="2"
+      strokeDasharray="8 10"
+    />
+  </svg>
+
+  <span className="flying-plane">
+    <Plane size={22} />
+  </span>
+</div>
         <div className="planner-header-content">
           <span className="planner-tag">
             <Sparkles size={16} /> SMART TRIP PLANNER

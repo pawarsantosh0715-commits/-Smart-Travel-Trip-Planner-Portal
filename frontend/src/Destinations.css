@@ -7,7 +7,7 @@
 
 .destinations-page {
   min-height: 100vh;
-  padding: 125px 5% 70px;
+  padding: 135px 5% 70px;
   background: #f5f9f8;
   color: #092f3b;
   font-family: "DM Sans", sans-serif;
@@ -279,19 +279,27 @@
 }
 
 /* =========================
-   DESTINATION GRID
+   DESTINATION GRID (3 + 3 BALANCED)
 ========================= */
 
 .destinations-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px;
   align-items: start;
 }
 
-/* =========================
-   DESTINATION CARD
-========================= */
+@media (max-width: 1024px) {
+  .destinations-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .destinations-grid {
+    grid-template-columns: 1fr;
+  }
+}
 
 /* =========================
    DESTINATION CARD (BIG)
@@ -299,7 +307,7 @@
 
 .destination-card {
   width: 100%;
-  height: 580px; /* Big card height so the photo dominates */
+  height: 540px;
   position: relative;
   overflow: hidden;
   border-radius: 26px;
@@ -502,6 +510,7 @@
   transform: translateX(4px);
   box-shadow: 0 0 18px rgba(14, 170, 154, 0.5);
 }
+
 /* =========================
    DESTINATION IMAGE PATHS
 ========================= */

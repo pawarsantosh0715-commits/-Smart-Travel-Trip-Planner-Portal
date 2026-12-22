@@ -171,16 +171,19 @@
 
 /* OVERVIEW */
 
+/* OVERVIEW */
+
 .details-overview {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 25px;
-  max-width: 1200px;
-  margin: 0 auto 35px;
+  width: 100%;
+  margin: 0 0 35px;
 }
 
 .details-overview-content {
+  flex: 1;
   max-width: 850px;
 }
 

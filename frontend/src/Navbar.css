@@ -1,10 +1,12 @@
 nav.navbar {
-  position: sticky;
-  top: 10px;
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 9999;
 
   width: min(94%, 1400px);
-  margin: 10px auto -80px;
+  margin: 0;
   min-height: 62px;
   padding: 8px 24px;
 
@@ -13,14 +15,14 @@ nav.navbar {
   justify-content: space-between;
   gap: 20px;
 
-  background: rgba(5, 37, 48, 0.56);
+  background: rgba(5, 37, 48, 0.72); /* Slightly darker so text stays crisp when scrolling over cards */
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
 
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 18px;
 
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
 
   container-type: inline-size;
 }
