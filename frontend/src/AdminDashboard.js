@@ -135,6 +135,7 @@ function AdminDashboard() {
 
   // Modals
   const [modal, setModal] = useState(null); // { type, mode, data }
+  const [confirmAction, setConfirmAction] = useState(null); // { kind: "cancel" | "refund", booking }
   const [formState, setFormState] = useState({});
   const [saving, setSaving] = useState(false);
 
@@ -313,6 +314,7 @@ function AdminDashboard() {
 
   const handleApproveRefund = async (booking) => {
     setError("");
+    setSaving(true);
     const total = Number(booking.totalAmount || 0);
     const refundAmt =
       booking.refundAmount || Math.max(0, total - Math.round(total * 0.01));
@@ -324,14 +326,18 @@ function AdminDashboard() {
         `Refund of ${formatCurrency(refundAmt)} approved for ${booking.bookingReference || booking._id
         }!`
       );
+      setConfirmAction(null);
       await loadTabData(activeTab);
     } catch (err) {
       setError(err.message || "Could not approve refund");
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleCancelBooking = async (booking) => {
     setError("");
+    setSaving(true);
     try {
       await updateAdminBooking(token, booking._id, {
         bookingStatus: "Cancelled",
@@ -340,9 +346,12 @@ function AdminDashboard() {
       showNotice(
         `Booking ${booking.bookingReference || booking._id} cancelled.`
       );
+      setConfirmAction(null);
       await loadTabData(activeTab);
     } catch (err) {
       setError(err.message || "Failed to cancel booking");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -791,7 +800,7 @@ function AdminDashboard() {
                             <button
                               type="button"
                               className="ap-btn sm primary"
-                              onClick={() => handleApproveRefund(b)}
+                              onClick={() => setConfirmAction({ kind: "refund", booking: b })}
                               title="Confirm & Approve 99% Refund"
                             >
                               Approve Refund
@@ -809,7 +818,7 @@ function AdminDashboard() {
                             <button
                               type="button"
                               className="ap-btn sm danger"
-                              onClick={() => handleCancelBooking(b)}
+                              onClick={() => setConfirmAction({ kind: "cancel", booking: b })}
                               title="Cancel Booking"
                             >
                               Cancel
@@ -1636,6 +1645,96 @@ function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {confirmAction && (() => {
+        const b = confirmAction.booking;
+        const isRefund = confirmAction.kind === "refund";
+        const total = Number(b.totalAmount || 0);
+        const fee = b.cancellationFee ?? Math.round(total * 0.01);
+        const refundAmt = b.refundAmount ?? Math.max(0, total - fee);
+
+        return (
+          <div
+            className="ap-modal-backdrop"
+            onClick={() => !saving && setConfirmAction(null)}
+          >
+            <div className="ap-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="ap-modal-head">
+                <h3>
+                  {isRefund
+                    ? `Confirm Refund (${b.bookingReference || "Booking"})`
+                    : `Confirm Cancellation (${b.bookingReference || "Booking"})`}
+                </h3>
+                <button
+                  type="button"
+                  className="ap-btn sm"
+                  onClick={() => !saving && setConfirmAction(null)}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="ap-modal-body">
+                <p style={{ margin: "0 0 12px", fontSize: 14 }}>
+                  {isRefund
+                    ? "Are you sure you want to approve and mark this refund as Paid/Refunded?"
+                    : "Are you sure you want to cancel this booking?"}
+                </p>
+
+                <div className="ap-detail-note" style={{ marginBottom: 12 }}>
+                  <div>
+                    <span>Package:</span> {b.package?.title || "-"}
+                  </div>
+                  <div>
+                    <span>Total Amount:</span> {formatCurrency(total)}
+                  </div>
+                  {isRefund && (
+                    <>
+                      <div>
+                        <span>Cancellation Fee (1%):</span> - {formatCurrency(fee)}
+                      </div>
+                      <div>
+                        <span>Refund Amount (99%):</span>{" "}
+                        <strong>{formatCurrency(refundAmt)}</strong>
+                      </div>
+                    </>
+                  )}
+                  {b.cancellationReason && (
+                    <div>
+                      <span>User Reason:</span> {b.cancellationReason}
+                    </div>
+                  )}
+                </div>
+
+                <div className="ap-modal-foot">
+                  <button
+                    type="button"
+                    className="ap-btn"
+                    disabled={saving}
+                    onClick={() => setConfirmAction(null)}
+                  >
+                    {isRefund ? "Cancel" : "Keep Booking"}
+                  </button>
+                  <button
+                    type="button"
+                    className={`ap-btn ${isRefund ? "primary" : "danger"}`}
+                    disabled={saving}
+                    onClick={() =>
+                      isRefund ? handleApproveRefund(b) : handleCancelBooking(b)
+                    }
+                  >
+                    {saving
+                      ? "Processing..."
+                      : isRefund
+                      ? "Confirm Refund"
+                      : "Confirm Cancel"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
