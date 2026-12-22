@@ -67,6 +67,22 @@ export async function fetchCurrentUser(token) {
   return data;
 }
 
+export async function updateProfileRequest(token, payload) {
+  const response = await fetchWithTimeout(`${API_BASE_URL}/api/auth/me`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || `Failed to update profile (${response.status})`);
+  }
+  return data;
+}
+
 export async function fetchSessions(token) {
   const response = await fetch(`${API_BASE_URL}/api/auth/sessions`, {
     headers: {

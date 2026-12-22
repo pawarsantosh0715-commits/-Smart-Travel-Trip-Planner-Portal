@@ -74,7 +74,7 @@ function formatDate(val) {
 
 function statusBadgeClass(status) {
   if (status === "Confirmed" || status === "Paid" || status === "admin") return "green";
-  if (status === "Pending" || status === "Unpaid") return "amber";
+  if (status === "Pending" || status === "Unpaid" || status === "Refund Requested") return "amber";
   if (status === "Cancelled" || status === "Refunded") return "red";
   return "blue";
 }
@@ -311,12 +311,31 @@ function AdminDashboard() {
     }
   };
 
+  const handleApproveRefund = async (booking) => {
+    setError("");
+    const total = Number(booking.totalAmount || 0);
+    const refundAmt =
+      booking.refundAmount || Math.max(0, total - Math.round(total * 0.01));
+    try {
+      await updateAdminBooking(token, booking._id, {
+        paymentStatus: "Refunded",
+      });
+      showNotice(
+        `Refund of ${formatCurrency(refundAmt)} approved for ${booking.bookingReference || booking._id
+        }!`
+      );
+      await loadTabData(activeTab);
+    } catch (err) {
+      setError(err.message || "Could not approve refund");
+    }
+  };
+
   const handleCancelBooking = async (booking) => {
     setError("");
     try {
       await updateAdminBooking(token, booking._id, {
         bookingStatus: "Cancelled",
-        ...(booking.paymentStatus === "Paid" ? { paymentStatus: "Refunded" } : {}),
+        ...(booking.paymentStatus === "Paid" ? { paymentStatus: "Refund Requested" } : {}),
       });
       showNotice(
         `Booking ${booking.bookingReference || booking._id} cancelled.`
@@ -347,7 +366,12 @@ function AdminDashboard() {
   const filteredBookings = useMemo(() => {
     const q = searchTerm.toLowerCase();
     return bookings.filter((b) => {
-      if (bookingStatusFilter !== "all" && b.bookingStatus !== bookingStatusFilter) {
+      if (bookingStatusFilter === "Refund Requested") {
+        if (b.paymentStatus !== "Refund Requested") return false;
+      } else if (
+        bookingStatusFilter !== "all" &&
+        b.bookingStatus !== bookingStatusFilter
+      ) {
         return false;
       }
       return (
@@ -574,13 +598,27 @@ function AdminDashboard() {
                         {(overview?.recentBookings || []).map((b) => (
                           <tr key={b._id}>
                             <td><strong>{b.bookingReference || String(b._id).slice(-6)}</strong></td>
-                            <td>{b.package?.title || "-"}</td>
                             <td>
-                            {b.user?.fullName ||
-                              b.travelerDetails?.fullName ||
-                              b.travelers?.[0]?.fullName ||
-                              "-"}
-                          </td>
+                              <div>{b.package?.title || "-"}</div>
+                              {b.cancellationReason && (
+                                <small
+                                  style={{
+                                    display: "block",
+                                    color: "#b91c1c",
+                                    marginTop: 2,
+                                    maxWidth: 240,
+                                  }}
+                                >
+                                  Reason: {b.cancellationReason}
+                                </small>
+                              )}
+                            </td>
+                            <td>
+                              {b.user?.fullName ||
+                                b.travelerDetails?.fullName ||
+                                b.travelers?.[0]?.fullName ||
+                                "-"}
+                            </td>
                             <td>{formatCurrency(b.totalAmount)}</td>
                             <td>
                               <span className={`ap-badge ${statusBadgeClass(b.bookingStatus)}`}>
@@ -660,6 +698,7 @@ function AdminDashboard() {
                   <option value="Pending">Pending</option>
                   <option value="Confirmed">Confirmed</option>
                   <option value="Cancelled">Cancelled</option>
+                  <option value="Refund Requested">Refund Pending</option>
                 </select>
               </div>
               <span>{filteredBookings.length} bookings</span>
@@ -684,7 +723,21 @@ function AdminDashboard() {
                   {filteredBookings.map((b) => (
                     <tr key={b._id}>
                       <td><strong>{b.bookingReference || String(b._id).slice(-8)}</strong></td>
-                      <td>{b.package?.title || "-"}</td>
+                      <td>
+                        <div>{b.package?.title || "-"}</div>
+                        {b.cancellationReason && (
+                          <small
+                            style={{
+                              display: "block",
+                              color: "#b91c1c",
+                              marginTop: 2,
+                              maxWidth: 240,
+                            }}
+                          >
+                            Reason: {b.cancellationReason}
+                          </small>
+                        )}
+                      </td>
                       <td>
                         <div>
                           {b.user?.fullName ||
@@ -710,7 +763,9 @@ function AdminDashboard() {
                       </td>
                       <td>
                         <span className={`ap-badge ${statusBadgeClass(b.paymentStatus)}`}>
-                          {b.paymentStatus}
+                          {b.paymentStatus === "Refund Requested"
+                            ? "Refund Pending"
+                            : b.paymentStatus}
                         </span>
                       </td>
                       <td>
@@ -730,6 +785,16 @@ function AdminDashboard() {
                               onClick={() => handleConfirmBooking(b)}
                             >
                               Approve
+                            </button>
+                          )}
+                          {b.paymentStatus === "Refund Requested" && (
+                            <button
+                              type="button"
+                              className="ap-btn sm primary"
+                              onClick={() => handleApproveRefund(b)}
+                              title="Confirm & Approve 99% Refund"
+                            >
+                              Approve Refund
                             </button>
                           )}
                           <button
@@ -1108,48 +1173,191 @@ function AdminDashboard() {
       {/* MODALS */}
       {modal && (
         <div className="ap-modal-backdrop" onClick={() => setModal(null)}>
-          <div className="ap-modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            className={`ap-modal${modal.type === "travelers" ? " ap-modal-wide" : ""}`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="ap-modal-head">
-              <h3>
-                {modal.type === "travelers"
-                  ? `Travelers — ${modal.data.bookingReference || ""}`
-                  : `${modal.mode === "create" ? "Add" : "Edit"} ${modal.type}`}
-              </h3>
+              <div>
+                <h3>
+                  {modal.type === "travelers"
+                    ? `Booking Details — ${modal.data.bookingReference || ""}`
+                    : `${modal.mode === "create" ? "Add" : "Edit"} ${modal.type}`}
+                </h3>
+                {modal.type === "travelers" && (
+                  <p className="ap-modal-sub">
+                    {modal.data.package?.title || "Tour Package"} ·{" "}
+                    {formatDate(modal.data.travelDate)}
+                  </p>
+                )}
+              </div>
               <button type="button" className="ap-btn sm" onClick={() => setModal(null)}>
                 <X size={15} />
               </button>
             </div>
 
             {modal.type === "travelers" ? (
-              <div>
-                <p style={{ color: "var(--ap-text-muted)", fontSize: "0.86rem" }}>
-                  Package: <strong>{modal.data.package?.title || "-"}</strong> · Total:{" "}
-                  <strong>{formatCurrency(modal.data.totalAmount)}</strong>
-                </p>
-                {(modal.data.travelers || []).length === 0 ? (
-                  <p>No individual traveler records attached to this booking.</p>
-                ) : (
-                  <table className="ap-table">
-                    <thead>
-                      <tr>
-                        <th>Name</th>
-                        <th>Age</th>
-                        <th>Gender</th>
-                        <th>ID</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {modal.data.travelers.map((t, idx) => (
-                        <tr key={idx}>
-                          <td><strong>{t.fullName}</strong></td>
-                          <td>{t.age}</td>
-                          <td>{t.gender || "-"}</td>
-                          <td>{t.idType ? `${t.idType}: ${t.idNumber || ""}` : "-"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+              <div className="ap-booking-detail">
+                {/* Summary Chips */}
+                <div className="ap-detail-grid">
+                  <div className="ap-detail-box">
+                    <span>Booking Status</span>
+                    <span className={`ap-badge ${statusBadgeClass(modal.data.bookingStatus)}`}>
+                      {modal.data.bookingStatus}
+                    </span>
+                  </div>
+                  <div className="ap-detail-box">
+                    <span>Payment Status</span>
+                    <span className={`ap-badge ${statusBadgeClass(modal.data.paymentStatus)}`}>
+                      {modal.data.paymentStatus}
+                    </span>
+                  </div>
+                  <div className="ap-detail-box">
+                    <span>Hotel Tier</span>
+                    <strong>{modal.data.hotelTier || "Standard"}</strong>
+                  </div>
+                  <div className="ap-detail-box">
+                    <span>Private Cab</span>
+                    <strong>{modal.data.cabAddon ? "Included" : "Not Added"}</strong>
+                  </div>
+                  <div className="ap-detail-box">
+                    <span>Contact Email</span>
+                    <strong>
+                      {modal.data.contactEmail || modal.data.user?.email || "-"}
+                    </strong>
+                  </div>
+                  <div className="ap-detail-box">
+                    <span>Contact Phone</span>
+                    <strong>
+                      {modal.data.contactPhone || modal.data.user?.phone || "-"}
+                    </strong>
+                  </div>
+                </div>
+
+                {modal.data.specialRequests && (
+                  <div className="ap-detail-note">
+                    <span>Special Requests:</span> {modal.data.specialRequests}
+                  </div>
                 )}
+
+                {(modal.data.cancellationReason ||
+                  modal.data.paymentStatus === "Refund Requested" ||
+                  modal.data.paymentStatus === "Refunded") && (
+                    <div className="ap-detail-note">
+                      <div>
+                        <span>Cancellation Reason:</span>{" "}
+                        {modal.data.cancellationReason || "Not specified"}
+                      </div>
+                      <div style={{ marginTop: 4 }}>
+                        <span>Cancellation Fee (1%):</span>{" "}
+                        {formatCurrency(
+                          modal.data.cancellationFee ??
+                          Math.round(Number(modal.data.totalAmount || 0) * 0.01)
+                        )}{" "}
+                        · <span>Refund Amount (99%):</span>{" "}
+                        <strong>
+                          {formatCurrency(
+                            modal.data.refundAmount ??
+                            Math.max(
+                              0,
+                              Number(modal.data.totalAmount || 0) -
+                              Math.round(Number(modal.data.totalAmount || 0) * 0.01)
+                            )
+                          )}
+                        </strong>
+                      </div>
+                    </div>
+                  )}
+
+                {/* Travelers List */}
+                <div className="ap-detail-section-title">
+                  Travelers ({(modal.data.travelers || []).length})
+                </div>
+
+                {(modal.data.travelers || []).length === 0 ? (
+                  <p className="ap-empty-text">
+                    No individual traveler records attached to this booking.
+                  </p>
+                ) : (
+                  <div className="ap-traveler-list">
+                    {modal.data.travelers.map((t, idx) => {
+                      const isLead = idx === 0;
+                      const initial = (t.fullName || "T").trim().charAt(0).toUpperCase();
+                      return (
+                        <div className="ap-traveler-card" key={idx}>
+                          <div className="ap-traveler-avatar">{initial}</div>
+                          <div className="ap-traveler-info">
+                            <div className="ap-traveler-name-row">
+                              <strong>{t.fullName || `Guest ${idx + 1}`}</strong>
+                              <span className={`ap-badge ${isLead ? "purple" : "blue"}`}>
+                                {isLead ? "Lead Traveler" : `Guest ${idx + 1}`}
+                              </span>
+                            </div>
+                            <div className="ap-traveler-meta">
+                              <span>Age: <strong>{t.age ?? "-"}</strong></span>
+                              <span>Gender: <strong>{t.gender || "Not specified"}</strong></span>
+                              {t.email && <span>Email: <strong>{t.email}</strong></span>}
+                              {t.phone && <span>Phone: <strong>{t.phone}</strong></span>}
+                              {t.idType && (
+                                <span>
+                                  ID: <strong>{t.idType}{t.idNumber ? ` (${t.idNumber})` : ""}</strong>
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Pricing Breakdown */}
+                <div className="ap-detail-pricing">
+                  <div className="ap-detail-section-title" style={{ marginTop: 0 }}>
+                    Pricing Breakdown
+                  </div>
+                  {modal.data.pricingBreakdown ? (
+                    <div className="ap-pricing-rows">
+                      <div>
+                        <span>Base Package ({modal.data.numTravelers} travelers)</span>
+                        <strong>{formatCurrency(modal.data.pricingBreakdown.basePackageTotal)}</strong>
+                      </div>
+                      <div>
+                        <span>Hotel Upgrade ({modal.data.hotelTier || "Standard"})</span>
+                        <strong>{formatCurrency(modal.data.pricingBreakdown.hotelUpgradeCost)}</strong>
+                      </div>
+                      <div>
+                        <span>Private Cab Add-On</span>
+                        <strong>{formatCurrency(modal.data.pricingBreakdown.cabAddonCost)}</strong>
+                      </div>
+                      {Number(modal.data.pricingBreakdown.groupDiscountAmount) > 0 && (
+                        <div className="discount">
+                          <span>
+                            Group Discount ({modal.data.pricingBreakdown.groupDiscountPercent || 0}%)
+                          </span>
+                          <strong>
+                            -{formatCurrency(modal.data.pricingBreakdown.groupDiscountAmount)}
+                          </strong>
+                        </div>
+                      )}
+                      <div>
+                        <span>GST (5%)</span>
+                        <strong>{formatCurrency(modal.data.pricingBreakdown.gstAmount)}</strong>
+                      </div>
+                      <div className="total">
+                        <span>Total Amount</span>
+                        <strong>{formatCurrency(modal.data.totalAmount)}</strong>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="ap-pricing-rows">
+                      <div className="total">
+                        <span>Total Amount</span>
+                        <strong>{formatCurrency(modal.data.totalAmount)}</strong>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             ) : (
               <form className="ap-form-grid" onSubmit={handleModalSubmit}>
@@ -1224,6 +1432,7 @@ function AdminDashboard() {
                       >
                         <option value="Unpaid">Unpaid</option>
                         <option value="Paid">Paid</option>
+                        <option value="Refund Requested">Refund Requested</option>
                         <option value="Refunded">Refunded</option>
                       </select>
                     </div>

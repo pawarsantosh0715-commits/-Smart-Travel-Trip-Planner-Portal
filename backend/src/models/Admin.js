@@ -25,6 +25,11 @@ const adminSchema = new mongoose.Schema(
       trim: true,
       maxlength: 15,
     },
+    profileImage: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     role: {
       type: String,
       enum: ['admin'],

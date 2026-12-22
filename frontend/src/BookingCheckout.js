@@ -33,6 +33,19 @@ function getTodayDate() {
   return new Date().toISOString().slice(0, 10);
 }
 
+function createEmptyTraveler(overrides = {}) {
+  return {
+    fullName: "",
+    email: "",
+    phone: "",
+    age: "",
+    gender: "Prefer not to say",
+    idType: "",
+    idNumber: "",
+    ...overrides,
+  };
+}
+
 function BookingCheckout() {
   const { packageId: routePackageId } = useParams();
   const [searchParams] = useSearchParams();
@@ -40,6 +53,8 @@ function BookingCheckout() {
 
   const paramPackageId =
     routePackageId || searchParams.get("packageId") || searchParams.get("destinationId") || "";
+  const paramDestination = (searchParams.get("destination") || "").trim().toLowerCase();
+  const paramPackageName = (searchParams.get("package") || "").trim().toLowerCase();
   const paramTravelers = Math.max(1, Number(searchParams.get("travelers")) || 2);
   const paramHotelTier = searchParams.get("hotelTier") || "Standard";
   const paramCabAddon = searchParams.get("cabAddon") === "true";
@@ -53,14 +68,18 @@ function BookingCheckout() {
   );
   const [cabAddon, setCabAddon] = useState(paramCabAddon);
 
-  const [travelerDetails, setTravelerDetails] = useState({
-    fullName: user?.fullName || "",
-    email: user?.email || "",
-    phone: "",
-    age: "28",
-    gender: "Prefer not to say",
-    specialRequests: "",
-  });
+  const [travelers, setTravelers] = useState(() =>
+    Array.from({ length: paramTravelers }, (_, idx) =>
+      idx === 0
+        ? createEmptyTraveler({
+            fullName: user?.fullName || "",
+            email: user?.email || "",
+            phone: user?.phone || "",
+          })
+        : createEmptyTraveler()
+    )
+  );
+  const [specialRequests, setSpecialRequests] = useState("");
 
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -68,13 +87,36 @@ function BookingCheckout() {
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [copiedRef, setCopiedRef] = useState(false);
 
+  // Sync travelers list length when numTravelers changes, preserving entered details
+  useEffect(() => {
+    const count = Math.max(1, Math.min(20, Number(numTravelers) || 1));
+    setTravelers((prev) => {
+      if (prev.length === count) return prev;
+      if (prev.length > count) return prev.slice(0, count);
+      return [
+        ...prev,
+        ...Array.from({ length: count - prev.length }, () =>
+          createEmptyTraveler()
+        ),
+      ];
+    });
+  }, [numTravelers]);
+
+  // Pre-fill Lead Traveler (Traveler 1) from logged-in user
   useEffect(() => {
     if (user) {
-      setTravelerDetails((prev) => ({
-        ...prev,
-        fullName: prev.fullName || user.fullName || "",
-        email: prev.email || user.email || "",
-      }));
+      setTravelers((prev) =>
+        prev.map((t, idx) =>
+          idx === 0
+            ? {
+                ...t,
+                fullName: t.fullName || user.fullName || "",
+                email: t.email || user.email || "",
+                phone: t.phone || user.phone || "",
+              }
+            : t
+        )
+      );
     }
   }, [user]);
 
@@ -103,6 +145,12 @@ function BookingCheckout() {
           const matched =
             mapped.find((p) => p.packageId === String(paramPackageId)) ||
             mapped.find((p) => p.destinationId === String(paramPackageId)) ||
+            (paramPackageName &&
+              mapped.find((p) => (p.title || "").toLowerCase() === paramPackageName)) ||
+            (paramDestination &&
+              mapped.find((p) =>
+                (p.destinationName || "").toLowerCase().includes(paramDestination)
+              )) ||
             mapped[0];
           setSelectedPackageId(matched.packageId);
           setLoadingCatalog(false);
@@ -137,6 +185,12 @@ function BookingCheckout() {
           const matched =
             flatPackages.find((p) => p.packageId === String(paramPackageId)) ||
             flatPackages.find((p) => p.destinationId === String(paramPackageId)) ||
+            (paramPackageName &&
+              flatPackages.find((p) => (p.title || "").toLowerCase() === paramPackageName)) ||
+            (paramDestination &&
+              flatPackages.find((p) =>
+                (p.destinationName || "").toLowerCase().includes(paramDestination)
+              )) ||
             flatPackages[0];
           setSelectedPackageId(matched.packageId);
         }
@@ -149,7 +203,7 @@ function BookingCheckout() {
       });
 
     return () => controller.abort();
-  }, [paramPackageId]);
+  }, [paramPackageId, paramDestination, paramPackageName]);
 
   const selectedPackage = useMemo(
     () =>
@@ -170,8 +224,10 @@ function BookingCheckout() {
     [selectedPackage, numTravelers, hotelTier, cabAddon]
   );
 
-  const handleDetailChange = (e) => {
-    setTravelerDetails((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const handleTravelerChange = (index, field, value) => {
+    setTravelers((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item))
+    );
     if (error) setError("");
   };
 
@@ -184,20 +240,38 @@ function BookingCheckout() {
       return;
     }
 
+    const count = Math.max(1, Number(numTravelers) || 1);
+    const activeTravelers = travelers.slice(0, count);
+
+    for (let i = 0; i < activeTravelers.length; i += 1) {
+      const t = activeTravelers[i];
+      if (!t.fullName.trim() || t.fullName.trim().length < 2) {
+        setError(`Please enter a valid full name for Traveler ${i + 1}.`);
+        return;
+      }
+      if (!t.age || Number(t.age) < 1 || Number(t.age) > 120) {
+        setError(`Please enter a valid age (1–120) for ${t.fullName.trim()}.`);
+        return;
+      }
+      if (!t.email.trim() || !t.email.includes("@")) {
+        setError(`Please enter a valid email address for ${t.fullName.trim()}.`);
+        return;
+      }
+    }
+
     setSubmitting(true);
 
-    const count = Math.max(1, Number(numTravelers) || 1);
-    const travelersPayload = Array.from({ length: count }, (_, idx) => ({
-      fullName:
-        idx === 0
-          ? travelerDetails.fullName.trim()
-          : `${travelerDetails.fullName.trim()} (Guest ${idx + 1})`,
-      age: Math.max(0, Math.min(120, Number(travelerDetails.age) || 28)),
-      gender: travelerDetails.gender || "Prefer not to say",
-      email: travelerDetails.email.trim(),
-      phone: travelerDetails.phone.trim(),
-      ...(idx === 0 && travelerDetails.specialRequests.trim()
-        ? { specialRequests: travelerDetails.specialRequests.trim() }
+    const lead = activeTravelers[0];
+    const travelersPayload = activeTravelers.map((t, idx) => ({
+      fullName: t.fullName.trim(),
+      age: Number(t.age),
+      gender: t.gender || "Prefer not to say",
+      email: t.email.trim().toLowerCase(),
+      ...(t.phone.trim() ? { phone: t.phone.trim() } : {}),
+      ...(t.idType ? { idType: t.idType } : {}),
+      ...(t.idNumber.trim() ? { idNumber: t.idNumber.trim() } : {}),
+      ...(idx === 0 && specialRequests.trim()
+        ? { specialRequests: specialRequests.trim() }
         : {}),
     }));
 
@@ -210,9 +284,9 @@ function BookingCheckout() {
           travelers: travelersPayload,
           hotelTier,
           cabAddon,
-          contactEmail: travelerDetails.email.trim(),
-          contactPhone: travelerDetails.phone.trim(),
-          specialRequests: travelerDetails.specialRequests.trim() || undefined,
+          contactEmail: lead.email.trim().toLowerCase(),
+          contactPhone: lead.phone.trim(),
+          specialRequests: specialRequests.trim() || undefined,
         },
         token
       );
@@ -305,7 +379,7 @@ function BookingCheckout() {
               </div>
               <div>
                 <span>Lead Traveler</span>
-                <strong>{travelerDetails.fullName}</strong>
+                <strong>{travelers[0]?.fullName || "-"}</strong>
               </div>
               <div>
                 <span>Travel Date</span>
@@ -441,100 +515,172 @@ function BookingCheckout() {
             </div>
 
             <div className="checkout-card">
-              <h2>2. Traveler Details</h2>
+              <h2>2. Traveler Details ({numTravelers} Separate Travelers)</h2>
+              <p className="checkout-helper-text">
+                Enter each traveler&apos;s own name, age, email, phone, and gender
+                so every ticket and booking record shows individual details.
+              </p>
 
-              <div className="checkout-grid">
-                <div className="checkout-field">
-                  <label htmlFor="traveler-name">Full Name</label>
-                  <input
-                    id="traveler-name"
-                    type="text"
-                    name="fullName"
-                    className="form-control"
-                    placeholder="Lead traveler full name"
-                    value={travelerDetails.fullName}
-                    onChange={handleDetailChange}
-                    minLength={2}
-                    required
-                  />
-                </div>
+              <div className="travelers-form-stack">
+                {travelers.map((traveler, index) => (
+                  <div className="traveler-subcard" key={index}>
+                    <div className="traveler-subcard-head">
+                      <strong>
+                        {index === 0
+                          ? "Traveler 1 (Lead Traveler)"
+                          : `Traveler ${index + 1}`}
+                      </strong>
+                      <span className={`traveler-role-pill${index === 0 ? " lead" : ""}`}>
+                        {index === 0 ? "Lead" : "Co-Traveler"}
+                      </span>
+                    </div>
 
-                <div className="checkout-field">
-                  <label htmlFor="traveler-email">Email Address</label>
-                  <input
-                    id="traveler-email"
-                    type="email"
-                    name="email"
-                    className="form-control"
-                    placeholder="traveler@example.com"
-                    value={travelerDetails.email}
-                    onChange={handleDetailChange}
-                    required
-                  />
-                </div>
+                    <div className="checkout-grid">
+                      <div className="checkout-field">
+                        <label htmlFor={`traveler-name-${index}`}>Full Name</label>
+                        <input
+                          id={`traveler-name-${index}`}
+                          type="text"
+                          className="form-control"
+                          placeholder={
+                            index === 0
+                              ? "Lead traveler full name"
+                              : `Traveler ${index + 1} full name`
+                          }
+                          value={traveler.fullName}
+                          onChange={(e) =>
+                            handleTravelerChange(index, "fullName", e.target.value)
+                          }
+                          minLength={2}
+                          required
+                        />
+                      </div>
 
-                <div className="checkout-field">
-                  <label htmlFor="traveler-phone">Phone Number</label>
-                  <input
-                    id="traveler-phone"
-                    type="tel"
-                    name="phone"
-                    className="form-control"
-                    placeholder="+91 98765 43210"
-                    value={travelerDetails.phone}
-                    onChange={handleDetailChange}
-                    minLength={7}
-                    maxLength={20}
-                    required
-                  />
-                </div>
+                      <div className="checkout-field">
+                        <label htmlFor={`traveler-email-${index}`}>Email Address</label>
+                        <input
+                          id={`traveler-email-${index}`}
+                          type="email"
+                          className="form-control"
+                          placeholder={`traveler${index + 1}@example.com`}
+                          value={traveler.email}
+                          onChange={(e) =>
+                            handleTravelerChange(index, "email", e.target.value)
+                          }
+                          required
+                        />
+                      </div>
 
-                <div className="checkout-field">
-                  <label htmlFor="traveler-age">Lead Traveler Age</label>
-                  <input
-                    id="traveler-age"
-                    type="number"
-                    name="age"
-                    className="form-control"
-                    min="1"
-                    max="120"
-                    value={travelerDetails.age}
-                    onChange={handleDetailChange}
-                    required
-                  />
-                </div>
+                      <div className="checkout-field">
+                        <label htmlFor={`traveler-phone-${index}`}>
+                          Phone Number{index === 0 ? "" : " (Optional)"}
+                        </label>
+                        <input
+                          id={`traveler-phone-${index}`}
+                          type="tel"
+                          className="form-control"
+                          placeholder="+91 98765 43210"
+                          value={traveler.phone}
+                          onChange={(e) =>
+                            handleTravelerChange(index, "phone", e.target.value)
+                          }
+                          minLength={index === 0 ? 7 : undefined}
+                          maxLength={20}
+                          required={index === 0}
+                        />
+                      </div>
 
-                <div className="checkout-field">
-                  <label htmlFor="traveler-gender">Gender</label>
-                  <select
-                    id="traveler-gender"
-                    name="gender"
-                    className="form-select"
-                    value={travelerDetails.gender}
-                    onChange={handleDetailChange}
-                  >
-                    <option value="Prefer not to say">Prefer not to say</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
+                      <div className="checkout-field">
+                        <label htmlFor={`traveler-age-${index}`}>Age</label>
+                        <input
+                          id={`traveler-age-${index}`}
+                          type="number"
+                          className="form-control"
+                          placeholder="e.g. 25"
+                          min="1"
+                          max="120"
+                          value={traveler.age}
+                          onChange={(e) =>
+                            handleTravelerChange(index, "age", e.target.value)
+                          }
+                          required
+                        />
+                      </div>
 
-                <div className="checkout-field span-2">
-                  <label htmlFor="traveler-requests">
-                    Special Requests (Optional)
-                  </label>
-                  <textarea
-                    id="traveler-requests"
-                    name="specialRequests"
-                    rows="2"
-                    className="form-control"
-                    placeholder="Dietary needs, room preferences, or pickup notes..."
-                    value={travelerDetails.specialRequests}
-                    onChange={handleDetailChange}
-                    maxLength={500}
-                  />
-                </div>
+                      <div className="checkout-field">
+                        <label htmlFor={`traveler-gender-${index}`}>Gender</label>
+                        <select
+                          id={`traveler-gender-${index}`}
+                          className="form-select"
+                          value={traveler.gender}
+                          onChange={(e) =>
+                            handleTravelerChange(index, "gender", e.target.value)
+                          }
+                        >
+                          <option value="Prefer not to say">Prefer not to say</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
+
+                      <div className="checkout-field">
+                        <label htmlFor={`traveler-idtype-${index}`}>
+                          ID Type (Optional)
+                        </label>
+                        <select
+                          id={`traveler-idtype-${index}`}
+                          className="form-select"
+                          value={traveler.idType}
+                          onChange={(e) =>
+                            handleTravelerChange(index, "idType", e.target.value)
+                          }
+                        >
+                          <option value="">Select ID</option>
+                          <option value="Passport">Passport</option>
+                          <option value="Aadhaar">Aadhaar</option>
+                          <option value="Driving License">Driving License</option>
+                          <option value="National ID">National ID</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
+
+                      {traveler.idType && (
+                        <div className="checkout-field span-2">
+                          <label htmlFor={`traveler-idnum-${index}`}>
+                            {traveler.idType} Number
+                          </label>
+                          <input
+                            id={`traveler-idnum-${index}`}
+                            type="text"
+                            className="form-control"
+                            placeholder={`Enter ${traveler.idType} number`}
+                            value={traveler.idNumber}
+                            onChange={(e) =>
+                              handleTravelerChange(index, "idNumber", e.target.value)
+                            }
+                            maxLength={50}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="checkout-field span-2" style={{ marginTop: "16px" }}>
+                <label htmlFor="traveler-requests">
+                  Special Requests (Optional)
+                </label>
+                <textarea
+                  id="traveler-requests"
+                  rows="2"
+                  className="form-control"
+                  placeholder="Dietary needs, room preferences, or pickup notes..."
+                  value={specialRequests}
+                  onChange={(e) => setSpecialRequests(e.target.value)}
+                  maxLength={500}
+                />
               </div>
             </div>
           </div>

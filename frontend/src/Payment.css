@@ -740,6 +740,7 @@
     font-size: 11px;
   }
 }
+<<<<<<< HEAD
 .payment-later-btn {
   width: 100%;
   min-height: 64px;
@@ -916,3 +917,228 @@ html[data-theme="dark"] .payment-later-btn {
 html[data-theme="dark"] .payment-later-btn:hover {
   background: rgba(92, 232, 213, 0.12);
 }
+=======
+
+/* Ticket-Style Payment Receipt Modal */
+.receipt-ticket-modal {
+  width: 100%;
+  max-width: 470px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 24px 65px rgba(5, 35, 37, 0.35);
+  animation: successPopup 0.3s ease;
+}
+
+.receipt-ticket-head {
+  position: relative;
+  background: linear-gradient(135deg, #0e9f91 0%, #087f74 100%);
+  color: #ffffff;
+  padding: 26px 26px 22px;
+  text-align: center;
+}
+
+.receipt-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.receipt-close-btn:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.receipt-check-halo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.receipt-head-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  opacity: 0.92;
+  margin-bottom: 4px;
+}
+
+.receipt-ticket-head h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.receipt-ticket-head p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.receipt-tear-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  background: #ffffff;
+}
+
+.receipt-dash {
+  width: 100%;
+  border-top: 2px dashed #d3e8e4;
+}
+
+.receipt-notch {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(5, 35, 37, 0.72);
+}
+
+.receipt-notch.left {
+  left: -9px;
+}
+
+.receipt-notch.right {
+  right: -9px;
+}
+
+.receipt-ticket-body {
+  padding: 16px 24px 22px;
+}
+
+.receipt-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  background: #f5fbfa;
+  border: 1px solid #e1efec;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.receipt-info-grid > div {
+  min-width: 0;
+}
+
+.receipt-info-grid span {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #829294;
+  margin-bottom: 2px;
+}
+
+.receipt-info-grid strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #183b3a;
+  overflow-wrap: anywhere;
+}
+
+.receipt-paid-text {
+  color: #0e9f91 !important;
+}
+
+.receipt-note-box {
+  background: #effaf7;
+  border: 1px solid #d3ebe5;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  color: #183b3a;
+  margin-bottom: 14px;
+}
+
+.receipt-note-box span {
+  font-weight: 700;
+  color: #087f74;
+}
+
+.receipt-action-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.receipt-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.receipt-action-btn.primary {
+  background: #0e9f91;
+  color: #ffffff;
+  border: 1px solid #0e9f91;
+}
+
+.receipt-action-btn.primary:hover {
+  background: #087f74;
+  transform: translateY(-1px);
+}
+
+.receipt-action-btn.secondary {
+  background: #effaf7;
+  color: #087f74;
+  border: 1px solid #bfe6de;
+}
+
+.receipt-action-btn.secondary:hover {
+  background: #dcf3ed;
+}
+
+.receipt-home-link {
+  width: 100%;
+  padding: 9px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.receipt-home-link:hover {
+  color: #0e9f91;
+}
+
+@media (max-width: 480px) {
+  .receipt-info-grid,
+  .receipt-action-row {
+    grid-template-columns: 1fr;
+  }
+}
+>>>>>>> bce1ad27fbf2193f56422468727fde0f273643ca
