@@ -3,6 +3,7 @@ import {
   register,
   login,
   getProfile,
+  updateProfile,
   verifySession,
   getSessions,
   revokeSession,
@@ -23,6 +24,9 @@ router.post('/logout', authenticateToken, logoutSession);
 
 // GET /api/auth/me - fetch authenticated user profile
 router.get('/me', authenticateToken, getProfile);
+
+// PATCH /api/auth/me - update authenticated user profile (fullName, phone, profileImage)
+router.patch('/me', authenticateToken, updateProfile);
 
 // GET /api/auth/verify - verify active JWT session token
 router.get('/verify', authenticateToken, verifySession);

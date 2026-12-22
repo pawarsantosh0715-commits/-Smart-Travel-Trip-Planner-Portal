@@ -4,6 +4,7 @@ import {
   loginRequest,
   logoutRequest,
   registerRequest,
+  updateProfileRequest,
 } from "../api/authApi";
 
 const TOKEN_KEY = "smart_travel_auth_token";
@@ -122,6 +123,19 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  const updateProfile = useCallback(
+    async (payload) => {
+      const activeToken = token || readStoredSession().token;
+      const data = await updateProfileRequest(activeToken, payload);
+      if (data?.user) {
+        persistSession(activeToken, data.user);
+        setUser(data.user);
+      }
+      return data?.user;
+    },
+    [token]
+  );
+
   const logout = useCallback(() => {
     const activeToken = token || readStoredSession().token;
     logoutRequest(activeToken);
@@ -138,6 +152,7 @@ export function AuthProvider({ children }) {
     isAdmin: user?.role === "admin",
     login,
     register,
+    updateProfile,
     logout,
   };
 
