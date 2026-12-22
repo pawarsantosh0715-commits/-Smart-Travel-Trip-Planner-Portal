@@ -125,7 +125,23 @@ function Navbar() {
                 aria-expanded={profileOpen}
                 aria-label="Open profile menu"
               >
-                <span className="profile-avatar">{getInitials(user.fullName)}</span>
+                <span className="profile-avatar">
+                  {user.profileImage ? (
+                    <img
+                      src={user.profileImage}
+                      alt={user.fullName || "Profile"}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        borderRadius: "50%",
+                        display: "block",
+                      }}
+                    />
+                  ) : (
+                    getInitials(user.fullName)
+                  )}
+                </span>
                 <span className="profile-label">Profile</span>
                 <ChevronDown size={14} />
               </button>

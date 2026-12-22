@@ -166,7 +166,7 @@ function Login() {
             className="auth-plain-input"
             placeholder="ENTER CAPTCHA CODE ABOVE"
             value={captchaInput}
-            onChange={(e) => setCaptchaInput(e.target.value)}
+            onChange={(e) => setCaptchaInput(e.target.value.toUpperCase())}
             required
           />
 

@@ -23,6 +23,7 @@ function sanitizeUser(user) {
     fullName: user.fullName,
     email: user.email,
     phone: user.phone ?? null,
+    profileImage: user.profileImage ?? '',
     role: user.role,
     createdAt: user.createdAt,
   };
@@ -211,6 +212,81 @@ export async function getProfile(req, res, next) {
     }
 
     res.json({ user: sanitizeUser(user) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * PATCH /api/auth/me
+ * Update the authenticated user's fullName, phone, or profileImage in MongoDB.
+ */
+export async function updateProfile(req, res, next) {
+  try {
+    const body = req.body ?? {};
+    const updates = {};
+
+    if (body.fullName !== undefined) {
+      const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
+      if (!fullName || fullName.length < 2) {
+        throw new HttpError(400, 'fullName must be at least 2 characters');
+      }
+      if (fullName.length > 100) {
+        throw new HttpError(400, 'fullName cannot exceed 100 characters');
+      }
+      updates.fullName = fullName;
+    }
+
+    if (body.phone !== undefined) {
+      const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+      if (phone.length > 15) {
+        throw new HttpError(400, 'phone cannot exceed 15 characters');
+      }
+      updates.phone = phone;
+    }
+
+    if (body.profileImage !== undefined) {
+      const img = typeof body.profileImage === 'string' ? body.profileImage.trim() : '';
+      if (img.length > 1_500_000) {
+        throw new HttpError(400, 'Profile image is too large (max ~1MB)');
+      }
+      if (
+        img &&
+        !/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,)/i.test(img)
+      ) {
+        throw new HttpError(400, 'profileImage must be an image URL or base64 data URI');
+      }
+      updates.profileImage = img;
+    }
+
+    if (Object.keys(updates).length === 0) {
+      throw new HttpError(400, 'No valid profile fields provided');
+    }
+
+    const AccountModel = req.user.role === 'admin' ? Admin : User;
+    const updated = await AccountModel.findByIdAndUpdate(
+      req.user.userId,
+      { $set: updates },
+      { returnDocument: 'after', runValidators: true }
+    )
+      .select('-passwordHash')
+      .lean();
+
+    if (!updated) {
+      throw new HttpError(404, 'User not found');
+    }
+
+    if (updates.fullName && mongoose.connection.readyState === 1) {
+      await Session.updateMany(
+        { userId: updated._id, isActive: true },
+        { $set: { fullName: updated.fullName } }
+      ).catch(() => {});
+    }
+
+    res.json({
+      message: 'Profile updated successfully',
+      user: sanitizeUser(updated),
+    });
   } catch (error) {
     next(error);
   }
