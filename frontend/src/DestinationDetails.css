@@ -470,22 +470,16 @@
   font-size: 14px;
 }
 
-.details-book-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+.details-booking-buttons .details-book-btn {
+  background: transparent;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+}
 
-  padding: 15px 23px;
-  border-radius: 30px;
-
-  background: white;
-  color: #087f78;
-  text-decoration: none;
-
-  font-size: 13px;
-  font-weight: 800;
-  transition: 0.3s ease;
+.details-booking-buttons .details-package-btn {
+  background: transparent;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
 }
 
 .details-book-btn:hover {
@@ -640,4 +634,66 @@ html[data-theme="dark"] .details-place:hover,
 html[data-theme="dark"] .details-food:hover,
 html[data-theme="dark"] .itinerary-item:hover {
   border-color: #5ce8d5;
+}
+
+/* BOOKING CTA BUTTONS */
+
+
+/* BOOKING CTA BUTTONS */
+
+/* BOOKING CTA BUTTONS */
+
+.details-booking-buttons {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  flex-wrap: nowrap;
+  width: max-content;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 5;
+}
+
+.details-booking-buttons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 23px;
+  min-height: 48px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.details-booking-buttons .details-book-btn {
+  background: transparent;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+}
+
+.details-booking-buttons .details-package-btn {
+  background: transparent;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+}
+
+.details-booking-buttons a:hover {
+  background: #a5f1e5;
+  color: #087f78;
+  border-color: #a5f1e5;
+  transform: translateY(-3px);
+}
+
+.details-booking-buttons svg {
+  transition: transform 0.3s ease;
+}
+
+.details-booking-buttons a:hover svg {
+  transform: translateX(4px);
 }

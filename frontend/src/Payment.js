@@ -21,6 +21,7 @@ function Payment() {
 
   const [paymentMethod, setPaymentMethod] = useState("upi");
   const [showSuccess, setShowSuccess] = useState(false);
+  const [isPayLater, setIsPayLater] = useState(false);
 
   if (!booking) {
     return (
@@ -36,22 +37,49 @@ function Payment() {
 
   const amount = Number(booking.totalPrice) || 0;
 
-  const handlePayment = () => {
-    // Demo payment simulation only
-    setShowSuccess(true);
-  };
+ const handlePayment = () => {
+  setIsPayLater(false);
+  setShowSuccess(true);
+};
+  const handlePayLater = () => {
+  setIsPayLater(true);
+  setShowSuccess(true);
+};
 
   return (
     <>
       <main className="payment-page">
 
+        {/* PAYMENT HEADER WITH VIDEO */}
         <section className="payment-header">
-          <span>YOUR NEXT ADVENTURE</span>
-          <h1>Complete Your Payment</h1>
-          <p>
-            Review your booking and select your preferred
-            payment method.
-          </p>
+
+          <video
+            className="payment-header-video"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+          >
+            <source
+              src="/payment.mp4"
+              type="video/mp4"
+            />
+          </video>
+
+          <div className="payment-header-overlay"></div>
+
+          <div className="payment-header-content">
+            <span>YOUR NEXT ADVENTURE</span>
+
+            <h1>Complete Your Payment</h1>
+
+            <p>
+              Review your booking and select your preferred
+              payment method.
+            </p>
+          </div>
+
         </section>
 
         <div className="payment-container">
@@ -67,7 +95,6 @@ function Payment() {
           <div className="payment-layout">
 
             {/* PAYMENT METHODS */}
-
             <section className="payment-method-card">
 
               <div className="payment-title">
@@ -159,11 +186,17 @@ function Payment() {
                 Pay ₹{amount.toLocaleString("en-IN")}
                 <ArrowLeft className="payment-arrow" size={19} />
               </button>
-
+                <button
+  type="button"
+  className="payment-later-btn"
+  onClick={handlePayLater}
+>
+  Pay Later
+  <ArrowLeft size={19} />
+</button>
             </section>
 
             {/* ORDER SUMMARY */}
-
             <aside className="payment-summary">
 
               <span className="payment-summary-label">
@@ -231,7 +264,6 @@ function Payment() {
         </div>
 
         {/* PAYMENT SUCCESS POPUP */}
-
         {showSuccess && (
           <div className="payment-success-overlay">
             <div className="payment-success-modal">
@@ -248,11 +280,13 @@ function Payment() {
                 <CheckCircle size={55} />
               </div>
 
-              <span className="success-label">
-                PAYMENT CONFIRMATION
-              </span>
+             <span className="success-label">
+  {isPayLater ? "PAYMENT PENDING" : "PAYMENT CONFIRMATION"}
+</span>
 
-              <h2>Payment Successful!</h2>
+              <h2>
+  {isPayLater ? "Booking Reserved!" : "Payment Successful!"}
+</h2>
 
               <p>
                 Thank you for choosing us. Your journey booking

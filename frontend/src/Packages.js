@@ -15,7 +15,7 @@ export const packageData = [
     price: "₹28,999",
     rating: "4.9",
     category: "International",
-    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=900",
+    image: "https://t3.ftcdn.net/jpg/02/63/19/78/360_F_263197896_NqmJWfTm7pljAVDfwl1U1gBAm3D08kCM.jpg",
     description: "Experience beautiful beaches, temples and tropical stays.",
     hotel: {
       name: "Bali Garden Resort",
