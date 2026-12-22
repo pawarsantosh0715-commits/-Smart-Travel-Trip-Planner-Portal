@@ -349,7 +349,7 @@ describe('Atomic Tour Booking Transaction API (Day 6)', () => {
 
     assert.equal(res.status, 200);
     assert.equal(res.body.booking.bookingStatus, 'Cancelled');
-    assert.equal(res.body.booking.paymentStatus, 'Refunded');
+    assert.equal(res.body.booking.paymentStatus, 'Refund Requested');
     assert.equal(mockSession.calls.commitTransaction, 1);
 
     const secondTry = await request('/api/bookings/ST-20261225-CAN123/cancel', {

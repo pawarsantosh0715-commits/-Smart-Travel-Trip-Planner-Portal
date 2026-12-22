@@ -600,6 +600,9 @@ export async function cancelBooking(req, res, next) {
   try {
     const { referenceOrId } = req.params;
     const normalizedRef = String(referenceOrId).trim().toUpperCase();
+    const reason = req.body?.reason
+      ? String(req.body.reason).trim().slice(0, 500)
+      : '';
 
     const seedBooking =
       seedBookings.get(normalizedRef) ||
@@ -617,8 +620,15 @@ export async function cancelBooking(req, res, next) {
       }
 
       seedBooking.bookingStatus = 'Cancelled';
+      if (reason) {
+        seedBooking.cancellationReason = reason;
+      }
       if (seedBooking.paymentStatus === 'Paid') {
-        seedBooking.paymentStatus = 'Refunded';
+        const fee = Math.round(Number(seedBooking.totalAmount || 0) * 0.01);
+        seedBooking.paymentStatus = 'Refund Requested';
+        seedBooking.cancellationFee = fee;
+        seedBooking.refundAmount = Math.max(0, Number(seedBooking.totalAmount || 0) - fee);
+        seedBooking.refundRequestedAt = new Date();
       }
 
       const pkgId = seedBooking.package?._id;
@@ -661,8 +671,15 @@ export async function cancelBooking(req, res, next) {
       }
 
       booking.bookingStatus = 'Cancelled';
+      if (reason) {
+        booking.cancellationReason = reason;
+      }
       if (booking.paymentStatus === 'Paid') {
-        booking.paymentStatus = 'Refunded';
+        const fee = Math.round(Number(booking.totalAmount || 0) * 0.01);
+        booking.paymentStatus = 'Refund Requested';
+        booking.cancellationFee = fee;
+        booking.refundAmount = Math.max(0, Number(booking.totalAmount || 0) - fee);
+        booking.refundRequestedAt = new Date();
       }
 
       await (session ? booking.save({ session }) : booking.save());

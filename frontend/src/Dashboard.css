@@ -747,3 +747,169 @@
     flex-wrap: wrap;
   }
 }
+
+/* Cancel Booking Modal */
+.cancel-reason-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cancel-field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.cancel-reason-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cancel-reason-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #1e293b;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.cancel-reason-option input {
+  accent-color: #0f766e;
+  margin: 0;
+}
+
+.cancel-reason-option.selected {
+  border-color: #0f766e;
+  background: #f0fdfa;
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.profile-field textarea {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 13px;
+  font-family: inherit;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  resize: vertical;
+}
+
+.profile-field textarea:focus {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+.cancel-refund-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cancel-refund-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #475569;
+}
+
+.cancel-refund-row.deduction strong {
+  color: #b91c1c;
+}
+
+.cancel-refund-row.net {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.cancel-refund-row.net strong {
+  color: #0f766e;
+  font-size: 15px;
+}
+
+.cancel-refund-divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 2px 0;
+}
+
+.cancel-refund-note {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.trip-cancel-confirm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  border: none;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trip-cancel-confirm-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.status-badge.payment-refund {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+[data-theme="dark"] .cancel-field-label,
+[data-theme="dark"] .cancel-refund-row {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .cancel-reason-option,
+[data-theme="dark"] .profile-field textarea,
+[data-theme="dark"] .cancel-refund-box {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .cancel-reason-option.selected {
+  border-color: #14b8a6;
+  background: rgba(20, 184, 166, 0.14);
+  color: #5eead4;
+}
+
+[data-theme="dark"] .cancel-refund-row.net {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .cancel-refund-divider {
+  background: #334155;
+}
+
+@media (max-width: 520px) {
+  .cancel-reason-list {
+    grid-template-columns: 1fr;
+  }
+}
