@@ -23,9 +23,11 @@ function Booking() {
 
   const destination = searchParams.get("destination") || "";
   const packageName = searchParams.get("package") || "";
-  const priceValue = searchParams.get("price") || "0";
+const priceValue = searchParams.get("price");
 
-  const price = Number(priceValue.replace(/[^\d.]/g, "")) || 0;
+const price = priceValue
+  ? Number(priceValue.replace(/[^\d.]/g, ""))
+  : 0;
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -104,20 +106,41 @@ function Booking() {
       <main className="booking-page">
 
         {/* PAGE HEADER */}
-        <section className="booking-header">
-          <div className="booking-header-content">
-            <span className="booking-eyebrow">
-              YOUR NEXT ADVENTURE
-            </span>
+        
+{/* PAGE HEADER */}
+<section className="booking-header">
 
-            <h1>Book Your Journey</h1>
+  {/* Background Travel Video */}
+  <video
+    className="booking-header-video"
+    autoPlay
+    muted
+    loop
+    playsInline
+    preload="auto"
+  >
+    <source src="/travel4.mp4" type="video/mp4" />
+  </video>
 
-            <p>
-              Complete your travel details and get ready
-              for an unforgettable experience.
-            </p>
-          </div>
-        </section>
+  {/* Video Overlay */}
+  <div className="booking-header-overlay"></div>
+
+  {/* Header Content */}
+  <div className="booking-header-content">
+    <span className="booking-eyebrow">
+      YOUR NEXT ADVENTURE
+    </span>
+
+    <h1>Book Your Journey</h1>
+
+    <p>
+      Complete your travel details and get ready
+      for an unforgettable experience.
+    </p>
+  </div>
+
+</section>
+
 
         <div className="booking-container">
 

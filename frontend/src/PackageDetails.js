@@ -6,8 +6,7 @@ import {
   Hotel, Utensils, CheckCircle, XCircle, Wifi, Users
 } from "lucide-react";
 
-import Navbar from "./Navbar";
-import Footer from "./Footer";
+
 import { packageData } from "./Packages";
 import "./PakageDetails.css";
 
@@ -21,7 +20,7 @@ function PackageDetails() {
   if (!pkg) {
     return (
       <>
-        <Navbar />
+       
         <div className="package-not-found">
           <h2>Package Not Found</h2>
           <p>This package is not available.</p>

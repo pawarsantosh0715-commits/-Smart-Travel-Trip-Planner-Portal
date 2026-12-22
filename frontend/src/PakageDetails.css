@@ -1,10 +1,19 @@
 
+/* =====================================
+   PACKAGE DETAILS PAGE
+===================================== */
+
 .package-details-page {
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
   background: #f7fbfa;
   color: #183b3a;
-  padding: 30px 6%;
+  padding: 105px 6% 40px;
   font-family: "DM Sans", sans-serif;
 }
+
+/* BACK BUTTON */
 
 .package-back {
   display: inline-flex;
@@ -14,63 +23,111 @@
   color: #0e9f91;
   font-weight: 600;
   margin-bottom: 22px;
+  transition: 0.3s ease;
 }
+
+.package-back:hover {
+  color: #087d73;
+  transform: translateX(-4px);
+}
+
+/* =====================================
+   HERO SECTION
+===================================== */
 
 .package-details-hero {
-  height: 430px;
+  width: 100%;
+  height: 460px;
   position: relative;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 24px;
+  isolation: isolate;
+  box-shadow: 0 12px 35px rgba(0, 60, 55, 0.12);
 }
 
-.package-details-hero img {
+.package-details-hero > img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
+  filter: none;
+  z-index: -1;
 }
 
 .package-hero-overlay {
   position: absolute;
   inset: 0;
-  padding: 45px;
+  padding: 50px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  align-items: flex-start;
   color: white;
-  background: linear-gradient(transparent, rgba(0, 30, 35, 0.85));
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 25, 32, 0.65),
+      rgba(0, 30, 35, 0.12)
+    ),
+    linear-gradient(
+      0deg,
+      rgba(0, 25, 32, 0.75),
+      transparent 85%
+    );
 }
 
 .package-hero-overlay > span {
-  background: #0e9f91;
-  padding: 7px 14px;
-  border-radius: 20px;
+  background: rgba(14, 159, 145, 0.9);
+  padding: 8px 16px;
+  border-radius: 30px;
   width: fit-content;
   font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
 .package-hero-overlay h1 {
-  font-size: clamp(30px, 5vw, 48px);
-  margin: 15px 0 8px;
+  font-size: clamp(32px, 5vw, 50px);
+  font-weight: 800;
+  margin: 16px 0 10px;
+  color: #ffffff;
+  max-width: 750px;
 }
 
-.package-hero-overlay p,
-.package-hero-meta,
+.package-hero-overlay p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.package-hero-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin-top: 15px;
+}
+
 .package-hero-meta span {
   display: flex;
   align-items: center;
   gap: 9px;
+  color: #ffffff;
+  font-size: 14px;
 }
 
-.package-hero-meta {
-  flex-wrap: wrap;
-  gap: 25px;
-  margin-top: 12px;
-}
+/* =====================================
+   PACKAGE OVERVIEW
+===================================== */
 
 .package-overview {
   display: grid;
   grid-template-columns: 1fr 300px;
-  gap: 30px;
+  gap: 35px;
   align-items: center;
   padding: 55px 0;
 }
@@ -78,7 +135,7 @@
 .package-eyebrow {
   color: #0e9f91;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 2px;
 }
 
@@ -92,27 +149,40 @@
 .package-overview p {
   color: #687c7a;
   line-height: 1.8;
+  font-size: 14px;
 }
 
+/* PRICE CARD */
+
 .package-price-card {
-  padding: 25px;
+  padding: 27px;
   border-radius: 18px;
   background: white;
+  border: 1px solid #e4efec;
   box-shadow: 0 8px 30px rgba(0, 60, 55, 0.08);
+}
+
+.package-price-card small {
+  color: #778b88;
+  font-size: 13px;
 }
 
 .package-price-card h2 {
   color: #0e9f91;
   font-size: 30px;
-  margin: 8px 0;
+  margin: 10px 0;
 }
 
 .package-price-card span {
   color: #778b88;
+  font-size: 13px;
 }
 
+/* BOOK BUTTON */
+
 .package-book-now,
-.package-final-book-btn {
+.package-final-book-btn,
+.details-book-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -122,16 +192,22 @@
   background: #0e9f91;
   padding: 13px 20px;
   border-radius: 9px;
-  font-weight: 600;
+  font-weight: 700;
   margin-top: 18px;
-  transition: 0.3s;
+  transition: 0.3s ease;
 }
 
 .package-book-now:hover,
-.package-final-book-btn:hover {
+.package-final-book-btn:hover,
+.details-book-btn:hover {
   background: #087d73;
+  color: white;
   transform: translateY(-2px);
 }
+
+/* =====================================
+   QUICK FACTS
+===================================== */
 
 .package-facts {
   display: grid;
@@ -142,7 +218,7 @@
 
 .package-facts > div {
   background: white;
-  padding: 25px 15px;
+  padding: 27px 15px;
   border: 1px solid #e4efec;
   border-radius: 15px;
   display: flex;
@@ -151,6 +227,12 @@
   gap: 10px;
   text-align: center;
   box-shadow: 0 5px 20px rgba(0, 60, 55, 0.04);
+  transition: 0.3s ease;
+}
+
+.package-facts > div:hover {
+  transform: translateY(-4px);
+  border-color: #0e9f91;
 }
 
 .package-facts svg {
@@ -168,9 +250,15 @@
   font-size: 14px;
 }
 
+/* =====================================
+   DETAILS SECTIONS
+===================================== */
+
 .package-detail-section {
   margin: 55px 0;
 }
+
+/* HOTEL CARD */
 
 .package-hotel-card {
   display: grid;
@@ -179,17 +267,24 @@
   background: white;
   border-radius: 20px;
   overflow: hidden;
+  border: 1px solid #e4efec;
   box-shadow: 0 8px 30px rgba(0, 60, 55, 0.07);
 }
 
 .package-hotel-image {
   min-height: 350px;
+  overflow: hidden;
 }
 
 .package-hotel-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.package-hotel-image:hover img {
+  transform: scale(1.04);
 }
 
 .package-hotel-content {
@@ -262,6 +357,10 @@
   font-size: 12px;
 }
 
+/* =====================================
+   ITINERARY
+===================================== */
+
 .package-itinerary {
   border-left: 2px solid #cce9e2;
   margin: 25px 0 0 12px;
@@ -322,6 +421,10 @@
   color: #0e8d80;
 }
 
+/* =====================================
+   INCLUSIONS / EXCLUSIONS
+===================================== */
+
 .package-inclusion-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -362,12 +465,17 @@
   gap: 10px;
   color: #687c7a;
   margin: 14px 0;
+  line-height: 1.5;
 }
 
 .package-inclusion p svg,
 .package-exclusion p svg {
   flex-shrink: 0;
 }
+
+/* =====================================
+   FINAL BOOKING BANNER
+===================================== */
 
 .package-booking-banner {
   display: flex;
@@ -376,7 +484,7 @@
   gap: 25px;
   padding: 40px;
   color: white;
-  background: #173e49;
+  background: linear-gradient(120deg, #123640, #17645f);
   border-radius: 20px;
   margin: 60px 0 25px;
 }
@@ -392,6 +500,7 @@
   margin: 12px 0;
   color: white;
 }
+
 .package-booking-banner p {
   color: #c4d5d7;
   line-height: 1.7;
@@ -411,21 +520,31 @@
   margin: 0;
 }
 
-.package-final-book-btn:hover {
-  color: white;
-  background: #087d73;
-}
+/* NOT FOUND */
 
 .package-not-found {
   text-align: center;
-  padding: 100px 20px;
+  padding: 150px 20px 100px;
+  background: #f7fbfa;
 }
 
 .package-not-found a {
   color: #0e9f91;
 }
 
+/* =====================================
+   RESPONSIVE
+===================================== */
+
 @media (max-width: 800px) {
+  .package-details-page {
+    padding: 100px 4% 30px;
+  }
+
+  .package-details-hero {
+    height: 400px;
+  }
+
   .package-overview {
     grid-template-columns: 1fr;
   }
@@ -439,7 +558,7 @@
   }
 
   .package-hotel-image {
-    height: 260px;
+    height: 280px;
     min-height: 0;
   }
 
@@ -451,15 +570,24 @@
 
 @media (max-width: 500px) {
   .package-details-page {
-    padding: 20px 4%;
+    padding: 95px 4% 25px;
   }
 
   .package-details-hero {
-    height: 330px;
+    height: 340px;
+    border-radius: 16px;
   }
 
   .package-hero-overlay {
     padding: 22px;
+  }
+
+  .package-hero-overlay h1 {
+    font-size: 30px;
+  }
+
+  .package-hero-meta {
+    gap: 12px;
   }
 
   .package-facts {
@@ -487,9 +615,16 @@
   .package-booking-banner h2 {
     font-size: 22px;
   }
+
+  .package-hotel-content {
+    padding: 20px;
+  }
 }
 
-/* Dark Theme */
+/* =====================================
+   DARK THEME
+===================================== */
+
 html[data-theme="dark"] .package-details-page,
 html[data-theme="dark"] .package-not-found {
   background-color: #030709;
@@ -521,6 +656,7 @@ html[data-theme="dark"] .package-day-content h3 {
 
 html[data-theme="dark"] .package-overview p,
 html[data-theme="dark"] .package-price-card span,
+html[data-theme="dark"] .package-price-card small,
 html[data-theme="dark"] .package-facts span,
 html[data-theme="dark"] .package-hotel-content > p,
 html[data-theme="dark"] .hotel-time-details span,
@@ -553,4 +689,8 @@ html[data-theme="dark"] .package-itinerary {
 html[data-theme="dark"] .package-day::before {
   background: #5ce8d5;
   border-color: #0f172a;
+}
+
+html[data-theme="dark"] .package-not-found {
+  color: #e2e8f0;
 }
