@@ -321,8 +321,7 @@ function AdminDashboard() {
         paymentStatus: "Refunded",
       });
       showNotice(
-        `Refund of ${formatCurrency(refundAmt)} approved for ${
-          booking.bookingReference || booking._id
+        `Refund of ${formatCurrency(refundAmt)} approved for ${booking.bookingReference || booking._id
         }!`
       );
       await loadTabData(activeTab);
@@ -600,26 +599,26 @@ function AdminDashboard() {
                           <tr key={b._id}>
                             <td><strong>{b.bookingReference || String(b._id).slice(-6)}</strong></td>
                             <td>
-                        <div>{b.package?.title || "-"}</div>
-                        {b.cancellationReason && (
-                          <small
-                            style={{
-                              display: "block",
-                              color: "#b91c1c",
-                              marginTop: 2,
-                              maxWidth: 240,
-                            }}
-                          >
-                            Reason: {b.cancellationReason}
-                          </small>
-                        )}
-                      </td>
+                              <div>{b.package?.title || "-"}</div>
+                              {b.cancellationReason && (
+                                <small
+                                  style={{
+                                    display: "block",
+                                    color: "#b91c1c",
+                                    marginTop: 2,
+                                    maxWidth: 240,
+                                  }}
+                                >
+                                  Reason: {b.cancellationReason}
+                                </small>
+                              )}
+                            </td>
                             <td>
-                            {b.user?.fullName ||
-                              b.travelerDetails?.fullName ||
-                              b.travelers?.[0]?.fullName ||
-                              "-"}
-                          </td>
+                              {b.user?.fullName ||
+                                b.travelerDetails?.fullName ||
+                                b.travelers?.[0]?.fullName ||
+                                "-"}
+                            </td>
                             <td>{formatCurrency(b.totalAmount)}</td>
                             <td>
                               <span className={`ap-badge ${statusBadgeClass(b.bookingStatus)}`}>
@@ -1244,31 +1243,31 @@ function AdminDashboard() {
                 {(modal.data.cancellationReason ||
                   modal.data.paymentStatus === "Refund Requested" ||
                   modal.data.paymentStatus === "Refunded") && (
-                  <div className="ap-detail-note">
-                    <div>
-                      <span>Cancellation Reason:</span>{" "}
-                      {modal.data.cancellationReason || "Not specified"}
-                    </div>
-                    <div style={{ marginTop: 4 }}>
-                      <span>Cancellation Fee (1%):</span>{" "}
-                      {formatCurrency(
-                        modal.data.cancellationFee ??
-                          Math.round(Number(modal.data.totalAmount || 0) * 0.01)
-                      )}{" "}
-                      · <span>Refund Amount (99%):</span>{" "}
-                      <strong>
+                    <div className="ap-detail-note">
+                      <div>
+                        <span>Cancellation Reason:</span>{" "}
+                        {modal.data.cancellationReason || "Not specified"}
+                      </div>
+                      <div style={{ marginTop: 4 }}>
+                        <span>Cancellation Fee (1%):</span>{" "}
                         {formatCurrency(
-                          modal.data.refundAmount ??
+                          modal.data.cancellationFee ??
+                          Math.round(Number(modal.data.totalAmount || 0) * 0.01)
+                        )}{" "}
+                        · <span>Refund Amount (99%):</span>{" "}
+                        <strong>
+                          {formatCurrency(
+                            modal.data.refundAmount ??
                             Math.max(
                               0,
                               Number(modal.data.totalAmount || 0) -
-                                Math.round(Number(modal.data.totalAmount || 0) * 0.01)
+                              Math.round(Number(modal.data.totalAmount || 0) * 0.01)
                             )
-                        )}
-                      </strong>
+                          )}
+                        </strong>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
                 {/* Travelers List */}
                 <div className="ap-detail-section-title">

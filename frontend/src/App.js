@@ -19,6 +19,10 @@ import Dashboard from "./Dashboard";
 import AdminDashboard from "./AdminDashboard";
 import PackageDetails from "./PackageDetails";
 import Settings from "./Settings";
+import PrivacyPolicy from "./PrivacyPolicy";
+import TermsConditions from "./TermsConditions";
+import DataSecurity from "./DataSecurity";
+import CookiePolicy from "./CookiePolicy";
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -52,6 +56,10 @@ function AppLayout() {
         <Route path="/booking" element={<BookingCheckout />} />
         <Route path="/booking/:packageId" element={<BookingCheckout />} />
         <Route path="/payment" element={<Payment />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsConditions />} />
+        <Route path="/security" element={<DataSecurity />} />
+        <Route path="/cookie-policy" element={<CookiePolicy />} />
         <Route
           path="/dashboard"
           element={
