@@ -10,9 +10,10 @@ function Footer() {
       <div className="footer-container">
 
         <div className="footer-brand">
+
           <Link to="/" className="footer-logo">
             <span className="footer-logo-icon">
-              <Plane size={23} />
+              <img src="/logo.png" alt="SmartTravels logo" className="footer-logo-img" />
             </span>
             Smart<span>Travels</span>
           </Link>

@@ -15,7 +15,7 @@ export const packageData = [
     price: "₹28,999",
     rating: "4.9",
     category: "International",
-    image: "https://t3.ftcdn.net/jpg/02/63/19/78/360_F_263197896_NqmJWfTm7pljAVDfwl1U1gBAm3D08kCM.jpg",
+    image: "/package/bali.png",
     description: "Experience beautiful beaches, temples and tropical stays.",
     hotel: {
       name: "Bali Garden Resort",
@@ -45,7 +45,7 @@ export const packageData = [
     price: "₹79,999",
     rating: "4.9",
     category: "International",
-    image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=900",
+    image: "/package/swiss.png",
     description: "Discover amazing mountain views and peaceful villages.",
     hotel: {
       name: "Alpine View Hotel",
@@ -77,14 +77,14 @@ export const packageData = [
     price: "₹14,999",
     rating: "4.8",
     category: "Domestic",
-    image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=900",
+    image: "/package/manali.png",
     description: "Enjoy mountain scenery, local culture and nature.",
     hotel: {
       name: "Himalayan Retreat",
       location: "Manali, Himachal Pradesh",
       rating: "3 Star",
       room: "Mountain View Room",
-      image: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=900",
+      image: "/package/manali-hotel.png",
       checkIn: "12:00 PM",
       checkOut: "11:00 AM",
       facilities: ["Free Wi-Fi", "Mountain View", "Restaurant", "Room Service", "Heating"]
@@ -106,7 +106,7 @@ export const packageData = [
     price: "₹39,999",
     rating: "4.7",
     category: "International",
-    image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=900",
+    image: "/package/dubai.png",
     description: "Explore modern architecture and exciting city attractions.",
     hotel: {
       name: "Dubai Grand Stay",
@@ -136,7 +136,7 @@ export const packageData = [
     price: "₹18,999",
     rating: "4.8",
     category: "Domestic",
-    image: "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=900",
+    image: "/package/kerla.png",
     description: "Relax among green landscapes and peaceful backwaters.",
     hotel: {
       name: "Green Valley Resort",
@@ -166,7 +166,7 @@ export const packageData = [
     price: "₹49,999",
     rating: "5.0",
     category: "Luxury",
-    image: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=900",
+    image: "/package/maldiv.png",
     description: "Enjoy island views and a memorable ocean escape.",
     hotel: {
       name: "Ocean Paradise Resort",

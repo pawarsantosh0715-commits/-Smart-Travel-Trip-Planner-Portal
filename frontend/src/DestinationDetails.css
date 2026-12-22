@@ -482,10 +482,10 @@
   border: 1.5px solid rgba(255, 255, 255, 0.7);
 }
 
-.details-book-btn:hover {
+/* .details-book-btn:hover {
   background: #a5f1e5;
   transform: translateY(-3px);
-}
+} */
 
 /* NOT FOUND */
 
@@ -643,40 +643,40 @@ html[data-theme="dark"] .itinerary-item:hover {
 
 /* BOOKING CTA BUTTONS */
 
+/* BOOKING CTA BUTTONS */
+
 .details-booking-buttons {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: flex-end;
   gap: 16px;
-  flex-wrap: nowrap;
-  width: max-content;
+  flex-wrap: wrap;
   flex-shrink: 0;
   position: relative;
   z-index: 5;
 }
 
 .details-booking-buttons a {
+  box-sizing: border-box;
+  margin: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 15px 23px;
-  min-height: 48px;
+  height: 48px;
+  padding: 0 24px;
   border-radius: 30px;
   text-decoration: none;
   font-size: 13px;
   font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
-.details-booking-buttons .details-book-btn {
-  background: transparent;
-  color: #ffffff;
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
-}
-
+.details-booking-buttons .details-book-btn,
 .details-booking-buttons .details-package-btn {
   background: transparent;
   color: #ffffff;
@@ -691,6 +691,7 @@ html[data-theme="dark"] .itinerary-item:hover {
 }
 
 .details-booking-buttons svg {
+  flex-shrink: 0;
   transition: transform 0.3s ease;
 }
 

@@ -284,29 +284,31 @@
 
 .destinations-grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, 285px), 1fr)
-  );
-  gap: 25px;
-  align-items: stretch;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 28px;
+  align-items: start;
 }
 
 /* =========================
    DESTINATION CARD
 ========================= */
 
+/* =========================
+   DESTINATION CARD (BIG)
+========================= */
+
 .destination-card {
   width: 100%;
-  height: 480px;
+  height: 580px; /* Big card height so the photo dominates */
   position: relative;
   overflow: hidden;
-  border-radius: 25px;
+  border-radius: 26px;
   background: #dcebea;
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: 0 15px 35px rgba(7, 60, 65, 0.1);
   transition: transform 0.4s ease, box-shadow 0.4s ease;
 }
+
 .destination-card:hover {
   transform: translateY(-7px);
   box-shadow: 0 22px 45px rgba(7, 60, 65, 0.18);
@@ -317,15 +319,12 @@
   height: 100%;
   position: relative;
   overflow: hidden;
-  border-radius: 25px;
-
+  border-radius: 26px;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  transition: background-size 0.4s ease;
+  transition: transform 0.5s ease;
 }
-
-/* SUBTLE IMAGE OVERLAY */
 
 .destination-card-image::before {
   content: "";
@@ -333,56 +332,53 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-
   background: linear-gradient(
     to bottom,
-    rgba(4, 30, 35, 0.04) 35%,
+    rgba(4, 30, 35, 0.04) 40%,
     rgba(4, 30, 35, 0.28) 100%
   );
 }
 
-/* IMAGE HOVER */
-
 .destination-card:hover .destination-card-image {
-  background-size: 108%;
+  transform: scale(1.05);
 }
 
 /* =========================
-   CATEGORY GLASS PILL
+   CATEGORY GLASS PILL (SMALL)
 ========================= */
 
 .destination-category {
   position: absolute;
-  top: 20px;
-  left: 20px;
+  top: 18px;
+  left: 18px;
   z-index: 3;
 
-  padding: 11px 22px;
+  padding: 7px 16px;
   border-radius: 30px;
 
   color: white;
-  background: rgba(0, 92, 83, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(0, 92, 83, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.38);
 
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 700;
 }
 
 /* =========================
-   FAVOURITE BUTTON
+   FAVOURITE BUTTON (SMALL)
 ========================= */
 
 .destination-favourite {
   position: absolute;
-  top: 20px;
-  right: 20px;
+  top: 18px;
+  right: 18px;
   z-index: 3;
 
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
 
   display: flex;
@@ -390,11 +386,11 @@
   justify-content: center;
 
   color: #064b4b;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.75);
 
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 
   cursor: pointer;
   transition: 0.3s ease;
@@ -410,88 +406,83 @@
 }
 
 /* =========================
-   GLASS INFORMATION PANEL
+   GLASS INFO PANEL (SMALL)
 ========================= */
 
 .destination-glass-info {
   position: absolute;
-  left: 13px;
-  right: 13px;
-  bottom: 13px;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
   z-index: 2;
 
-  padding: 17px 19px;
-  border-radius: 21px;
+  padding: 13px 16px;
+  border-radius: 18px;
 
-  background: rgba(4, 61, 62, 0.43);
+  background: rgba(4, 52, 54, 0.5);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
 
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-
-  border: 1px solid rgba(255, 255, 255, 0.42);
-
+  border: 1px solid rgba(255, 255, 255, 0.32);
   box-shadow:
-    0 8px 25px rgba(0, 35, 38, 0.16),
-    inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    0 10px 24px rgba(0, 30, 35, 0.2),
+    inset 0 1px 1px rgba(255, 255, 255, 0.16);
 
   color: white;
-  transition: 0.4s ease;
+  transition: background 0.3s ease, border-color 0.3s ease;
 }
 
 .destination-card:hover .destination-glass-info {
-  background: rgba(4, 61, 62, 0.52);
-  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(4, 52, 54, 0.62);
+  border-color: rgba(255, 255, 255, 0.5);
 }
-
-/* GLASS PANEL TOP TEXT */
 
 .destination-kicker {
   display: block;
   color: #8af0dc;
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: 2px;
+  letter-spacing: 1.6px;
 }
-
-/* DESTINATION TITLE */
 
 .destination-glass-info h2 {
   font-family: "Playfair Display", Georgia, serif;
   color: #ffffff;
-  font-size: 32px;
+  font-size: 22px;
   font-weight: 600;
-  margin: 8px 0 13px;
+  margin: 3px 0 8px;
+  line-height: 1.15;
 }
-/* PRICE ROW */
 
 .destination-price-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
 }
+
 .destination-price-row span {
   display: block;
   color: rgba(255, 255, 255, 0.85);
-  font-size: 13px;
+  font-size: 10.5px;
 }
 
 .destination-price-row h3 {
   color: white;
-  font-size: 23px;
-  margin: 7px 0 0;
+  font-size: 18px;
+  margin: 2px 0 0;
   font-weight: 800;
 }
 
 /* =========================
-   GLASS ARROW BUTTON
+   GLASS ARROW BUTTON (SMALL)
 ========================= */
 
 .destination-arrow {
-  width: 46px;
-  height: 46px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -499,8 +490,8 @@
   border-radius: 50%;
   color: white;
   text-decoration: none;
-  background: rgba(0, 190, 168, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(0, 190, 168, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.48);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transition: 0.3s ease;
@@ -509,9 +500,8 @@
 .destination-arrow:hover {
   background: #0eaa9a;
   transform: translateX(4px);
-  box-shadow: 0 0 20px rgba(14, 170, 154, 0.5);
+  box-shadow: 0 0 18px rgba(14, 170, 154, 0.5);
 }
-
 /* =========================
    DESTINATION IMAGE PATHS
 ========================= */
@@ -666,7 +656,6 @@
 
 /* =========================
    RESPONSIVE LAYOUT
-   Uses flexible grid and wrapping
 ========================= */
 
 @media (max-width: 650px) {
